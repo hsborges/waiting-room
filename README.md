@@ -4,60 +4,45 @@
 [![Version](https://img.shields.io/github/package-json/v/hsborges/waiting-room)](CHANGELOG.md)
 [![License](https://img.shields.io/github/license/hsborges/waiting-room)](LICENSE.md)
 
-> **Em português:** uma sala de espera para reuniões e aulas virtuais. Compartilhe a tela com um título, uma contagem regressiva e música enquanto as pessoas chegam. Funciona no navegador, sem cadastro: [abra a demonstração](https://hsborges.github.io/waiting-room/). Para rodar localmente, veja os comandos em [Development](#development). O app está em português e inglês; o restante desta página, em inglês.
+> **Em português:** uma sala de espera para aulas, reuniões e outros encontros virtuais, criada em 2020, quando a pandemia de Covid-19 tornou as aulas remotas. Enquanto as pessoas chegam, ou durante um intervalo, a tela compartilhada mostra um título e uma contagem regressiva, com música. É uma instância pública, aberta a qualquer pessoa, que funciona no navegador e sem cadastro: [abra a sala de espera](https://hsborges.github.io/waiting-room/). Para rodar localmente, veja os comandos em [Development](#development). O app está em português e inglês; o restante desta página, em inglês.
 
-A waiting room for virtual meetings and classes. People who arrive early see, on the shared screen, the name of the meeting and how long until it starts, with background music, instead of an empty screen.
+A waiting room for virtual meetings and classes. While people arrive, or during a break, the shared screen shows what is happening and how long until it starts, with background music, instead of staying empty.
 
-**[Open the demo](https://hsborges.github.io/waiting-room/)**: it runs in the browser, with nothing to install and no account.
+**[Open the waiting room](https://hsborges.github.io/waiting-room/)**: a public instance, open to anyone. It runs in the browser, with nothing to install and no account.
 
-![Waiting room with the title "Algorithms class", the subtitle "Starting in a few minutes" and the countdown at 04:59, in white on a dark background](screenshot.webp)
+![Waiting room with the title "Welcome, everyone!", the subtitle "We will start in a few minutes" and the countdown at 04:59, in white on a dark background](screenshot.webp)
 
-## Features
+## Why it exists
 
-- Editable title and subtitle.
-- Countdown by duration, of up to 25 hours, or to a start time, with pause. At the end, the screen says "Starting now".
-- Looping background music: the track that comes with the app, or a YouTube video or playlist.
-- Volume control and an optional on-screen YouTube player, which can be moved and resized.
-- The screen stays on during the countdown, where the browser allows it.
-- Full screen, where the controls hide while nobody uses them.
-- Four themes, with different backgrounds.
-- Texts, music, theme and language saved in your own browser.
-- Interface in English and Portuguese: it follows the browser, and _Language_, in the settings, changes it.
-- Links that open the room with your texts, song and start time.
-- Controls that work with the keyboard alone and have names for screen readers.
-- Guided tour on the first visit.
-- Installable, and opens without a connection after the first visit.
+In 2020, the Covid-19 pandemic forced classes to move online. So that academic activities would not stop, official resolutions allowed remote classes, and everyone could keep learning from home, through communication tools such as Google Meet.
 
-## How to use
+In those classes, students were more easily distracted in the minutes before the start and during occasional breaks. The waiting room was created for those idle moments: a more inviting environment, in which students know at all times what is happening and how long until the class starts or resumes.
 
-1. Open the [demo](https://hsborges.github.io/waiting-room/), which runs the latest published version.
-2. Click the gear in the top right corner, fill in _Title_, _Subtitle_ and, if you want, _Song_, choose a _Theme_, and click _Save_. The house icon takes you back to the room.
-3. Click the stopwatch next to the countdown, enter a duration or choose _Start time_, and confirm. The start time uses the time zone of your device; a time that has already passed today counts down to tomorrow.
-4. Click the speaker to turn on the sound, which starts off.
-5. Share your screen in the meeting, with audio if you are using music.
+## How it works
 
-Good to know:
+**Before the meeting, you prepare the room.** Click the gear in the top right corner and write a title and a subtitle, to say what the meeting is and what comes next. Choose one of the four themes and the music: the track that comes with the app, or a YouTube video or playlist, whose player can stay on the screen and be moved and resized. What you save stays in your own browser for the next meeting.
 
-- In _Song_, paste the link of a YouTube video or playlist. The `watch`, `youtu.be`, `shorts`, `embed`, `live` and `playlist` formats work, with or without `https://`.
-- You can also click the title or subtitle and edit it in place. Enter or clicking elsewhere saves the change, and Esc cancels it. To leave the subtitle empty, or to fill it again, use the settings. An empty title becomes the default one.
-- Without a connection, everything works except YouTube; the track that comes with the app needs to have played once before. A new version never interrupts a countdown: when one is ready, _Update_ appears in the settings.
-- Reloading the page keeps the countdown, running or paused. Each tab has its own countdown, and closing the tab discards it.
+**While people arrive, the room keeps them informed.** Click the stopwatch next to the countdown and choose a duration, of up to 25 hours, or a start time. Click the speaker to turn on the music, which is off at first, and set its volume. Then share your screen in the meeting, with audio, so that everyone hears it. The screen stays on during the countdown, where the browser allows it, and in full screen the controls hide while nobody uses them. When the time is up, the room says "Starting now".
 
-### Links that open a room
+**During a break, the same screen says when to come back.** Click the subtitle to change it in place, and start another countdown, with shortcuts for 5, 10 and 15 minutes. You can pause it, and reloading the page keeps it, but closing the tab discards it.
 
-_Share_, in the menu of the start screen, and _Copy link_, in the settings, give a link that opens the room with the same texts, song and countdown, but not the theme. Opening it does not change the settings saved in the browser. You can also write one:
+## Open to anyone
 
-- [`https://hsborges.github.io/waiting-room/?title=Algorithms%20class&subtitle=Starting%20soon`](https://hsborges.github.io/waiting-room/?title=Algorithms%20class&subtitle=Starting%20soon) opens a room with the title "Algorithms class" and the subtitle "Starting soon".
-- Adding `&startsAt=2026-03-10T14%3A00-03%3A00` to it also counts down to 14:00 on March 10, 2026, in a place 3 hours behind UTC. This works only in the 25 hours before that time; at any other time, the countdown stays at `00:00` and a message says why. Use the date of your meeting.
+The idea proved useful beyond the pandemic, as remote meetings became more and more common. That is why the [published site](https://hsborges.github.io/waiting-room/) is more than a demo: it is a public instance, for anyone to use in a class, a work meeting, a webinar or any other online gathering.
+
+The interface is in English and Portuguese: it follows the browser, and _Language_, in the settings, changes it. The controls work with the keyboard alone and have names for screen readers, and a guided tour presents the room on the first visit. The app can be installed and, after that visit, opens without a connection. Offline, only YouTube stops working, but the track that comes with the app needs to have played once before.
+
+## Share a room by link
+
+_Share_, on the start screen, and _Copy link_, in the settings, give a link that opens the room with the same texts, song and countdown, but not the theme. Opening it does not change the settings saved in the browser. You can also write one. This opens the room of the image above, without the countdown:
+
+[`https://hsborges.github.io/waiting-room/?title=Welcome%2C%20everyone!&subtitle=We%20will%20start%20in%20a%20few%20minutes`](https://hsborges.github.io/waiting-room/?title=Welcome%2C%20everyone!&subtitle=We%20will%20start%20in%20a%20few%20minutes)
+
+A link can also have a start time, which works in the 25 hours before the meeting. All the parameters, their limits and more examples are in [`docs/url-parameters.md`](docs/url-parameters.md).
 
 > **Do not put personal or confidential data in a link.** Links stay in browser histories, messages and server logs, and whoever has one can read everything in it.
 
-All the parameters, their limits and more examples are in [`docs/url-parameters.md`](docs/url-parameters.md).
-
-### With an AI agent
-
-- **Any agent** can write a link from [`docs/url-parameters.md`](docs/url-parameters.md): it is only an address, with no API, account or key.
-- **An agent opened in a copy of this repository**, with Node.js in the version from [`.nvmrc`](.nvmrc), has the [`prepare-room`](.agents/skills/prepare-room/SKILL.md) skill. Ask it, for example, to "prepare the waiting room for my next class": it takes the title and time from you or from a calendar connected to it, shows you the content first and does not send the link to anyone.
+An AI agent can prepare the room for you. Any agent can write a link from that document, because it is only an address, with no API, account or key. An agent opened in a copy of this repository, with Node.js in the version from [`.nvmrc`](.nvmrc), also has the [`prepare-room`](.agents/skills/prepare-room/SKILL.md) skill. Ask it, for example, to "prepare the waiting room for my next class": it takes the title and time from you or from a calendar connected to it, shows you the content first and does not send the link to anyone.
 
 ## Development
 
@@ -80,15 +65,6 @@ yarn run check
 ```
 
 The app is a static site, with no backend, in [TypeScript](https://www.typescriptlang.org/), built with [Vue 3](https://vuejs.org/), [Vue Router](https://router.vuejs.org/), [Pinia](https://pinia.vuejs.org/) and [Vite](https://vite.dev/). [Biome](https://biomejs.dev/) checks the code, and [Vitest](https://vitest.dev/) and [Playwright](https://playwright.dev/) test it. The architecture and the other commands are in [`AGENTS.md`](AGENTS.md).
-
-### Google Analytics
-
-It is optional and disabled by default: without an ID, nothing is loaded from or sent to Google Analytics.
-
-- **On the published site:** create a repository variable named `ANALYTICS_ID` (_Settings > Secrets and variables > Actions > Variables_) with a GA4 measurement ID (`G-XXXXXXXXXX`). It takes effect on the next deploy.
-- **In local builds:** set `VITE_ANALYTICS`.
-
-With an ID, each page load sends a page view to Google (page address and title, language, screen size, browser and operating system) and stores the `_ga` and `_ga_<ID>` cookies, which tell visitors and sessions apart. A note in the footer tells visitors about them. The settings of the Google Analytics property may enable further events.
 
 ## Contributing
 

@@ -49,3 +49,12 @@ After each merge, the [`release`](.github/workflows/release.yml) workflow uses [
 3. Merges the PR. The `release` workflow then creates the tag and the GitHub release and publishes the site.
 
 If the deploy fails, re-run the failed jobs of that `release` run. If the tag exists but the deploy did not start, run it on the tag: `gh workflow run gh-pages.yml --ref vX.Y.Z`.
+
+## Google Analytics
+
+It is optional and disabled by default: without an ID, nothing is loaded from or sent to Google Analytics.
+
+- **On the published site:** create a repository variable named `ANALYTICS_ID` (_Settings > Secrets and variables > Actions > Variables_) with a GA4 measurement ID (`G-XXXXXXXXXX`). It takes effect on the next deploy.
+- **In local builds:** set `VITE_ANALYTICS`.
+
+With an ID, each page load sends a page view to Google (page address and title, language, screen size, browser and operating system) and stores the `_ga` and `_ga_<ID>` cookies, which tell visitors and sessions apart. A note in the footer tells visitors about them. The settings of the Google Analytics property may enable further events.

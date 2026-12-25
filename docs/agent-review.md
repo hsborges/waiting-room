@@ -90,7 +90,7 @@ The reviewer therefore uses `REPROVADO` whenever an observation is pending. If a
 
 ### Status check
 
-The [`agent-review`](../.github/workflows/agent-review.yml) workflow applies these rules and sets the `agent-review` status on the head SHA: `success` only if the PR is approved, otherwise `failure` with the reason. It is therefore red until the first approval. It runs when the PR is opened, reopened or receives a commit, and when any comment is created, edited or deleted, so a new comment is enough to evaluate the PR again.
+The [`agent-review`](../.github/workflows/agent-review.yml) workflow applies these rules and sets the `agent-review` status on the head SHA: `success` only if the PR is approved, otherwise `failure` with the reason. It runs only when a PR comment is created, edited or deleted, so any new comment evaluates the PR again. A new head SHA, including the first one, has no status until the next comment. The status is required, so the merge is blocked both while it is missing and while it is red.
 
 ### PRs opened by bots
 

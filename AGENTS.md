@@ -47,7 +47,7 @@ The E2E tests are in `tests/e2e/` and run against the production build, without 
 
 ### 1. GitHub Flow, semantic commits and SemVer
 
-- Each PR resolves one issue, comes from a branch created from `master` and goes back to it. There is no direct push to `master`.
+- Each PR resolves one issue, comes from a branch created from `master` and goes back to it. There is no direct push to `master`: a [ruleset](CONTRIBUTING.md#protection-of-master) refuses it, and agents never disable that ruleset.
 - Branch: `<type>/<N>-short-description`, for example `feat/12-short-description`.
 - Commits and PR title: `<type>: description` or `<type>(scope): description`, with type `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci` or `chore`. The scope is optional and lowercase.
 - Effect on the version: `fix` produces a patch, `feat` produces a minor, and `!` before the colon (`feat!: description`) or `BREAKING CHANGE` in the footer produces a major with any type. The other types do not change the version.
@@ -90,7 +90,7 @@ Use the templates: the forms in `.github/ISSUE_TEMPLATE/` and `.github/pull_requ
 - The approval is valid only for the reviewed SHA: a new commit requires a new review.
 - The author agent does not approve or merge its own PR.
 
-To review or revalidate a PR, use the [`review-pr`](.agents/skills/review-pr/SKILL.md) skill. The review cycle, the record format, what to do on disagreement and the changes listed for the maintainer are in [`docs/agent-review.md`](docs/agent-review.md). The `agent-review` status enforces the approval: it stays red until a valid record approves the current head SHA, also in PRs opened by bots.
+To review or revalidate a PR, use the [`review-pr`](.agents/skills/review-pr/SKILL.md) skill. The review cycle, the record format, what to do on disagreement and the changes listed for the maintainer are in [`docs/agent-review.md`](docs/agent-review.md). The `agent-review` status enforces the approval: the merge is blocked while it is missing or red, until a valid record approves the current head SHA, also in PRs opened by bots.
 
 ### 5. Information security
 

@@ -2,6 +2,7 @@
 node_modules
 /dist
 /test-results
+/.lighthouseci
 
 # local env files
 .env.local

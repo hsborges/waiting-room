@@ -3,18 +3,19 @@
     ref="dialog"
     class="unsaved"
     aria-labelledby="unsaved-text"
-    @close="$emit('choose', dialog().returnValue)"
+    @cancel.prevent="answer('')"
+    @close="$emit('choose', '')"
   >
     <p id="unsaved-text">{{ texts.unsaved }}</p>
     <p v-if="active">{{ texts.linkInSettings }}</p>
-    <button type="button" @click="dialog().close('save')">
+    <button type="button" @click="answer('save')">
       {{ texts.save }}
     </button>
-    <button type="button" class="secondary" @click="dialog().close('discard')">
+    <button type="button" class="secondary" @click="answer('discard')">
       {{ texts.discard }}
     </button>
     <!-- It has the focus first: a repeated Enter neither saves nor discards. -->
-    <button type="button" class="secondary" autofocus @click="dialog().close()">
+    <button type="button" class="secondary" autofocus @click="answer('')">
       {{ texts.keepEditing }}
     </button>
   </dialog>
@@ -33,11 +34,14 @@ export default {
     ...mapState(useLinkStore, ["active"])
   },
   mounted() {
-    this.dialog().showModal();
+    (this.$refs.dialog as HTMLDialogElement).showModal();
   },
   methods: {
-    dialog() {
-      return this.$refs.dialog as HTMLDialogElement;
+    // At once: "close" arrives later, when another request may be open. It counts
+    // only if the browser closes the dialog by itself.
+    answer(choice: string) {
+      (this.$refs.dialog as HTMLDialogElement).close();
+      this.$emit("choose", choice);
     }
   }
 };

@@ -41,6 +41,8 @@ export default {
     control?.addEventListener("blur", this.blur);
     // Before the timer and the tour, which also close with Esc.
     window.addEventListener("keydown", this.dismiss, true);
+    // From MenuFullscreen.vue. The browser may send the pointerleave much later.
+    window.addEventListener("controlshide", this.leave);
   },
   updated() {
     this.place();
@@ -48,6 +50,7 @@ export default {
   beforeUnmount() {
     this.cancel();
     window.removeEventListener("keydown", this.dismiss, true);
+    window.removeEventListener("controlshide", this.leave);
   },
   methods: {
     wait({ pointerType }: PointerEvent) {

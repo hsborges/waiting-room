@@ -88,7 +88,12 @@ for (const [language, locale] of [
           }
         };
         const player = [texts.movePlayer, texts.resizePlayer];
-        const menu = [texts.sound, texts.share, texts.options];
+        const menu = [
+          texts.sound,
+          texts.share,
+          texts.fullscreen,
+          texts.options
+        ];
 
         await page.goto("./");
         await expect(page.locator("iframe")).toBeVisible();

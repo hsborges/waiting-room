@@ -18,6 +18,7 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 - Countdown by duration, of up to 25 hours, or to a start time, with pause. At the end, the screen says "Starting now".
 - Looping background music: the track that comes with the app, or a YouTube video or playlist.
 - Volume control and an optional on-screen YouTube player, which can be moved and resized.
+- Full screen, where the controls hide while nobody uses them.
 - Four themes, with different backgrounds.
 - Texts, music, theme and language saved in your own browser.
 - Interface in English and Portuguese: it follows the browser, and _Language_, in the settings, changes it.

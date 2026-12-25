@@ -24,6 +24,7 @@ const LANGUAGES = {
     sound: "Sound",
     volume: "Volume",
     share: "Share",
+    fullscreen: "Full screen",
 
     options: "Options",
     language: "Language",
@@ -140,6 +141,7 @@ const LANGUAGES = {
     sound: "Som",
     volume: "Volume",
     share: "Compartilhar",
+    fullscreen: "Tela cheia",
 
     options: "Opções",
     language: "Idioma",

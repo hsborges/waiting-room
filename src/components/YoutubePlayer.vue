@@ -10,7 +10,12 @@
     @pointerdown.left="startDrag"
     @pointermove="drag"
   >
-    <button type="button" :aria-label="texts.movePlayer" @keydown="move">
+    <button
+      type="button"
+      class="handle"
+      :aria-label="texts.movePlayer"
+      @keydown="move"
+    >
       <Icon name="arrows-alt" />
       <Tooltip :text="texts.movePlayer" />
     </button>
@@ -18,6 +23,7 @@
     <button
       ref="resizer"
       type="button"
+      class="handle"
       :aria-label="texts.resizePlayer"
       @keydown.left.prevent="resize(width - STEP)"
       @keydown.right.prevent="resize(width + STEP)"

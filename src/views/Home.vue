@@ -3,8 +3,8 @@
     <Menu class="menu" show-volume show-config />
     <div class="message">
       <span class="header">
-        <i class="fas fa-microphone"></i>
-        <i class="fas fa-headphones"></i>
+        <Icon name="microphone" />
+        <Icon name="headphones" />
         <EditableText
           label="Title"
           :value="title"
@@ -31,11 +31,12 @@
 
 <script>
 import { mapState } from "pinia";
+import { defineAsyncComponent } from "vue";
 import EditableText from "@/components/EditableText.vue";
+import Icon from "@/components/Icon.vue";
 import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
 import Timer from "@/components/Timer.vue";
-import Tour from "@/components/Tour.vue";
 import { configSaved } from "@/store";
 import { useConfigStore } from "@/store/modules/config";
 
@@ -56,7 +57,14 @@ const TOUR_STEPS = [
 
 export default {
   name: "Home",
-  components: { EditableText, Menu, SaveError, Timer, Tour },
+  components: {
+    EditableText,
+    Icon,
+    Menu,
+    SaveError,
+    Timer,
+    Tour: defineAsyncComponent(() => import("@/components/Tour.vue"))
+  },
   data() {
     return { showTour: false, tourSteps: TOUR_STEPS, saveFailed: false };
   },
@@ -113,7 +121,7 @@ export default {
     padding: 15px;
 
     .header {
-      font-family: "Bungee", cursive;
+      font-family: "Bungee", sans-serif;
       font-weight: bold;
       padding-bottom: 15px;
       border-bottom: 2px solid white;
@@ -130,7 +138,7 @@ export default {
     }
 
     .subheader {
-      font-family: "Iceland", cursive;
+      font-family: "Waiting Room Text", sans-serif;
     }
   }
 
@@ -151,8 +159,10 @@ export default {
         display: block;
       }
 
-      i {
+      svg {
         margin-bottom: 10px;
+        // The bottom of an image includes its margin, which would raise it.
+        vertical-align: calc(-0.125em - 10px);
         float: initial !important;
       }
     }

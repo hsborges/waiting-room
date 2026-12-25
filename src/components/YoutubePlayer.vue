@@ -6,14 +6,15 @@
     @pointerdown.left="startDrag"
     @pointermove="drag"
   >
-    <i class="fas fa-arrows-alt"></i>
+    <Icon name="arrows-alt" />
     <div ref="container"></div>
-    <i ref="resizer" class="fas fa-arrows-alt-h"></i>
+    <Icon ref="resizer" name="arrows-alt-h" />
   </div>
 </template>
 
 <script>
 import { mapActions, mapState } from "pinia";
+import Icon from "@/components/Icon.vue";
 import { useConfigStore } from "@/store/modules/config";
 import { usePlayerStore } from "@/store/modules/player";
 
@@ -35,6 +36,7 @@ function loadApi() {
 
 export default {
   // Identifiers from parseYoutubeLink, never the typed address.
+  components: { Icon },
   props: { video: { type: Object, required: true } },
   data() {
     return { left: 0, top: 0, width: 200 };
@@ -60,7 +62,7 @@ export default {
     // With the capture, the moves arrive even over the iframe, until the release.
     startDrag({ target, currentTarget, pointerId, clientX, clientY }) {
       currentTarget.setPointerCapture(pointerId);
-      const resizing = target === this.$refs.resizer;
+      const resizing = this.$refs.resizer.$el.contains(target);
       this.grab = {
         resizing,
         x: clientX - (resizing ? this.width : this.left),
@@ -164,7 +166,7 @@ export default {
     height: auto;
   }
 
-  i {
+  svg {
     float: right;
     padding: 0 0 5px 5px;
     visibility: hidden;
@@ -176,7 +178,7 @@ export default {
     cursor: ew-resize;
   }
 
-  &:hover i {
+  &:hover svg {
     visibility: initial;
     opacity: 1;
   }

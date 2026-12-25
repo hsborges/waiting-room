@@ -39,10 +39,10 @@
             :aria-describedby="songError ? 'song-error' : null"
             @input="songError = false"
           />
-          <i class="fab fa-youtube"></i>
+          <Icon name="youtube" />
         </div>
         <div v-if="songError" id="song-error" class="error" role="alert">
-          <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+          <Icon name="exclamation-circle" />
           Invalid link. Paste a YouTube video URL.
         </div>
         <div class="checkbox">
@@ -58,10 +58,7 @@
         @click="restore"
       >
         Defaults
-        <i
-          class="fas"
-          :class="{ 'fa-undo': !restored, 'fa-check': restored }"
-        ></i>
+        <Icon :name="restored ? 'check' : 'undo'" />
       </div>
       <div
         class="button"
@@ -69,7 +66,7 @@
         @click="save"
       >
         {{ saved ? "Saved" : "Save" }}
-        <i class="fas" :class="{ 'fa-save': !saved, 'fa-check': saved }"></i>
+        <Icon :name="saved ? 'check' : 'save'" />
       </div>
     </div>
   </div>
@@ -77,6 +74,7 @@
 
 <script>
 import { mapActions, mapState } from "pinia";
+import Icon from "@/components/Icon.vue";
 import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
 import { configSaved } from "@/store";
@@ -88,7 +86,7 @@ import { parseYoutubeLink } from "@/youtube";
 const isInvalid = song => Boolean(song) && !parseYoutubeLink(song);
 
 export default {
-  components: { Menu, SaveError },
+  components: { Icon, Menu, SaveError },
   data() {
     return {
       config: { ...useConfigStore().$state },
@@ -132,7 +130,7 @@ export default {
 
 <style lang="scss" scoped>
 .content {
-  font-family: "Iceland", cursive;
+  font-family: "Waiting Room Text", sans-serif;
   padding-top: 10vh;
   padding-left: 30%;
   width: 40%;
@@ -177,8 +175,7 @@ export default {
           font-size: 1em;
         }
 
-        .fas,
-        .fab {
+        svg {
           justify-self: flex-end;
           font-size: 0.85em;
           margin: 0 10px;
@@ -239,7 +236,7 @@ export default {
       border-radius: 7.5px;
       cursor: pointer;
 
-      i {
+      svg {
         margin-left: 10px;
         font-size: 0.9em;
       }
@@ -260,7 +257,7 @@ export default {
     padding-left: 10%;
     width: 80%;
 
-    .options .option .input .fab {
+    .options .option .input svg {
       font-size: 1.5em;
     }
   }

@@ -31,6 +31,25 @@ test("turns the sound on and off", async ({ page }) => {
   await expectAudible(page, false);
 });
 
+test("downloads the audio only when the sound is turned on", async ({
+  page
+}) => {
+  const requests = [];
+  page.on("request", request => {
+    if (request.url().endsWith(".mp3")) requests.push(request.url());
+  });
+
+  await page.goto("./");
+  await openConfig(page);
+  await openHome(page);
+  await page.waitForLoadState("networkidle");
+  expect(requests).toEqual([]);
+
+  await toggleSound(page);
+  await expectAudible(page, true);
+  expect(requests).not.toEqual([]);
+});
+
 test("changes the volume and keeps it between screens", async ({ page }) => {
   const audio = page.locator("audio");
 

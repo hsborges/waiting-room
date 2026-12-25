@@ -41,7 +41,7 @@
           aria-label="Confirm timer"
           data-testid="timer-confirm"
         >
-          <i class="fas fa-check"></i>
+          <Icon name="check" />
         </button>
       </div>
       <p v-if="mode === 'start'" class="notice" role="status">
@@ -55,18 +55,13 @@
     <div v-else class="display">
       <span>{{ hours > 0 ? `${hours}:` : "" }}{{ minutes }}:{{ seconds }}</span>
       <div class="controls" :class="{ visible: !hasTimeLeft }">
-        <i
-          class="fas fa-cog"
-          data-testid="timer-settings"
-          @click="openPicker"
-        ></i>
-        <i
+        <Icon name="cog" data-testid="timer-settings" @click="openPicker" />
+        <Icon
           v-if="hasTimeLeft"
-          class="fas"
-          :class="{ 'fa-pause': !paused, 'fa-play': paused }"
+          :name="paused ? 'play' : 'pause'"
           data-testid="timer-toggle"
           @click="togglePause"
-        ></i>
+        />
       </div>
     </div>
   </div>
@@ -74,6 +69,7 @@
 
 <script>
 import { mapActions, mapState } from "pinia";
+import Icon from "@/components/Icon.vue";
 import { useTimerStore } from "@/store/modules/timer";
 import {
   MAX_HOURS,
@@ -84,6 +80,7 @@ import {
 } from "@/time";
 
 export default {
+  components: { Icon },
   data() {
     return {
       showPicker: false,
@@ -217,7 +214,7 @@ export default {
       flex-direction: column;
       align-items: stretch;
       margin-right: 10px;
-      font: 24px/1 "Iceland", cursive;
+      font: 24px/1 "Waiting Room Text", sans-serif;
     }
 
     .fields input {
@@ -274,7 +271,7 @@ export default {
       transition: visibility 0.1s linear, opacity 0.1s linear;
     }
 
-    i.fas {
+    svg {
       font-size: 0.4em;
       padding-left: 10px;
       cursor: pointer;
@@ -303,7 +300,7 @@ export default {
     }
 
     .display {
-      i.fas {
+      svg {
         font-size: 0.6em;
       }
 

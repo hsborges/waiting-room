@@ -18,7 +18,7 @@
 
   h1 {
     margin: 0;
-    font: 400 64px / 1 "Iceland", cursive;
+    font: 400 64px / 1 "Waiting Room Text", sans-serif;
   }
 
   p {
@@ -32,7 +32,7 @@
     border-radius: 8px;
     background-color: #cacbcc;
     color: #000000;
-    font: 400 24px / 44px "Iceland", cursive;
+    font: 400 24px / 44px "Waiting Room Text", sans-serif;
     text-decoration: none;
 
     &:hover {

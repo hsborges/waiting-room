@@ -21,7 +21,8 @@ Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 - `src/time.js`: converts between milliseconds and the hours, minutes and seconds of the timer, and gives the timer state for a start time (`timerUntil`). It has the longest time the timer accepts.
 - `src/components/EditableText.vue`: the title and subtitle edited in place on the start screen, as plain text only.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
-- `public/`: icons, audio and Font Awesome, copied to `dist/` as they are.
+- `src/components/Icon.vue`: the only icons of the app, as SVG. A new one needs its path there.
+- `public/`: icons of the site, audio and fonts, copied to `dist/` as they are.
 - `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build writes `index.html`, `config/index.html`, so that GitHub Pages answers `/config` with 200, and `404.html`, each with its own metadata, and `sitemap.xml`. A new route needs its entry in `src/metadata.mjs` and its own file.
 
 ## Commands
@@ -84,7 +85,7 @@ The `lighthouse` job measures `/` and `/config` in every PR, with the mobile pro
 | Performance | ≥ 90 |
 
 - Until the targets are met, `lighthouse-baseline.json` is the limit: the job fails when a score falls below `score - tolerance`.
-- Only Performance varies between runs of the same code. `/` tolerates 15 points because its score depends on when Google Fonts answers (#37); `/config` tolerates 3.
+- Only Performance varies between runs of the same code, so only it has a tolerance: 3 points.
 - A PR that improves a score raises the baseline, using the values from CI. Lowering a score or raising a tolerance requires a justification in the PR.
 - `lighthouse-server.js` behaves like GitHub Pages: it redirects `/config` to `/config/` and answers unknown paths with `404.html`. `lighthouse-baseline.json` uses `/config/` because LHCI silently ignores a route that redirects.
 

@@ -156,6 +156,7 @@ import { type ConfigState, useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
 import { usePlayerStore } from "@/store/modules/player";
+import { useThemeStore } from "@/store/modules/theme";
 import { useUpdateStore } from "@/store/modules/update";
 import { MAX_TEXT_LENGTH } from "@/text";
 import { THEMES } from "@/themes";
@@ -215,6 +216,9 @@ export default {
     }
   },
   watch: {
+    "config.theme"(preview) {
+      useThemeStore().$patch({ preview });
+    },
     // Only while needed: it may keep the page out of the back/forward cache.
     changed(changed) {
       if (changed) window.addEventListener("beforeunload", askToStay);
@@ -222,6 +226,7 @@ export default {
     }
   },
   beforeUnmount() {
+    useThemeStore().$patch({ preview: null });
     window.removeEventListener("beforeunload", askToStay);
   },
   methods: {

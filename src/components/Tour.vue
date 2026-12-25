@@ -8,7 +8,7 @@
       :class="placement.side"
       :style="placement.style"
       role="dialog"
-      aria-label="Tour"
+      :aria-label="texts.tour"
       aria-describedby="tour-text"
       tabindex="-1"
       @keydown.esc="$emit('cancel')"
@@ -19,10 +19,10 @@
       <p id="tour-text">{{ steps[index].text }}</p>
       <div class="buttons">
         <button v-if="index > 0" type="button" class="secondary" @click="back">
-          Previous
+          {{ texts.previous }}
         </button>
         <button type="button" @click="next">
-          {{ isLast ? "Close" : "Next" }}
+          {{ isLast ? texts.close : texts.next }}
         </button>
       </div>
     </div>
@@ -30,6 +30,9 @@
 </template>
 
 <script>
+import { mapState } from "pinia";
+import { useLanguageStore } from "@/store/modules/language";
+
 const MAX_WIDTH = 400;
 const DISTANCE = 20;
 const RADIUS = 5;
@@ -41,6 +44,7 @@ export default {
     return { index: 0, target: new DOMRect() };
   },
   computed: {
+    ...mapState(useLanguageStore, ["texts"]),
     isLast() {
       return this.index === this.steps.length - 1;
     },

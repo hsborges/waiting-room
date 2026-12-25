@@ -1,8 +1,8 @@
 <template>
   <footer class="love">
     <span>
-      made with <Icon name="heart" />
-      <span class="visually-hidden">love</span> by
+      {{ texts.madeWith }} <Icon name="heart" />
+      <span class="visually-hidden">{{ texts.love }}</span> {{ texts.by }}
       <a target="_blank" href="http://github.com/hsborges">hsborges</a>
     </span>
     <span class="separator">|</span>
@@ -10,23 +10,26 @@
       href="http://github.com/hsborges/waiting-room"
       target="_blank"
       rel="noopener noreferrer"
-      :aria-label="`Source code on GitHub, v${version}`"
+      :aria-label="`${texts.sourceCode}, v${version}`"
     >
       <Icon name="github" /> <span>v{{ version }}</span>
     </a>
     <template v-if="analytics">
       <span class="separator">|</span>
-      <span>uses Google Analytics cookies</span>
+      <span>{{ texts.analyticsCookies }}</span>
     </template>
   </footer>
 </template>
 
 <script>
+import { mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
+import { useLanguageStore } from "@/store/modules/language";
 import { version } from "../../package.json";
 
 export default {
   components: { Icon },
+  computed: mapState(useLanguageStore, ["texts"]),
   data() {
     return { version, analytics: Boolean(import.meta.env.VITE_ANALYTICS) };
   }

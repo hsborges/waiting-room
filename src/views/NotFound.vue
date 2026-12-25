@@ -1,10 +1,17 @@
 <template>
   <main class="not-found">
-    <h1>Page not found</h1>
-    <p>Check the address or go back to the home screen.</p>
-    <router-link to="/">Back to home</router-link>
+    <h1>{{ texts.pageNotFound }}</h1>
+    <p>{{ texts.pageNotFoundHelp }}</p>
+    <router-link to="/">{{ texts.backToHome }}</router-link>
   </main>
 </template>
+
+<script>
+import { mapState } from "pinia";
+import { useLanguageStore } from "@/store/modules/language";
+
+export default { computed: mapState(useLanguageStore, ["texts"]) };
+</script>
 
 <style lang="scss" scoped>
 .not-found {

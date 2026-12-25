@@ -2,36 +2,58 @@
   <main class="content">
     <Menu class="menu" show-volume show-home />
     <div class="header">
-      <h1>Options</h1>
+      <h1>{{ texts.options }}</h1>
       <span class="separator"></span>
     </div>
     <div class="options">
       <div class="option">
-        <label class="label" for="title">Title</label>
+        <label class="label" for="language">{{ texts.language }}</label>
+        <div class="input">
+          <select
+            id="language"
+            data-testid="language"
+            :value="language"
+            @change="setLanguage($event.target.value)"
+          >
+            <option
+              v-for="({ languageName }, code) in MESSAGES"
+              :key="code"
+              :value="code"
+              :lang="code"
+            >
+              {{ languageName }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="option">
+        <label class="label" for="title">{{ texts.title }}</label>
         <div class="input">
           <input
             type="text"
             id="title"
             data-testid="title"
-            v-model="config.title"
+            :value="config.title ?? texts.defaultTitle"
             :maxlength="MAX_TEXT_LENGTH"
+            @input="config.title = $event.target.value"
           />
         </div>
       </div>
       <div class="option">
-        <label class="label" for="subtitle">Subtitle</label>
+        <label class="label" for="subtitle">{{ texts.subtitle }}</label>
         <div class="input">
           <input
             type="text"
             id="subtitle"
             data-testid="subtitle"
-            v-model="config.subtitle"
+            :value="config.subtitle ?? texts.defaultSubtitle"
             :maxlength="MAX_TEXT_LENGTH"
+            @input="config.subtitle = $event.target.value"
           />
         </div>
       </div>
       <div class="option">
-        <label class="label" for="song">Song</label>
+        <label class="label" for="song">{{ texts.song }}</label>
         <div class="input" :class="{ invalid: songError }">
           <input
             type="url"
@@ -46,19 +68,20 @@
         </div>
         <div v-if="songError" id="song-error" class="error" role="alert">
           <Icon name="exclamation-circle" />
-          Invalid link. Paste a YouTube video URL.
+          {{ texts.songError }}
         </div>
         <label class="checkbox">
-          <input type="checkbox" v-model="config.showPlayer" /> Show player
+          <input type="checkbox" v-model="config.showPlayer" />
+          {{ texts.showPlayer }}
         </label>
       </div>
     </div>
     <SaveError v-if="saveFailed" />
     <p v-if="active" class="message">
-      This room came from a link. Save replaces your saved settings with it.
+      {{ texts.linkInSettings }}
     </p>
     <p v-if="uncopied" class="message" role="alert">
-      Could not copy. Select and copy this link: {{ uncopied }}
+      {{ texts.notCopied }} {{ uncopied }}
     </p>
     <div class="buttons">
       <button
@@ -67,7 +90,7 @@
         :class="{ disabled: saved || restored }"
         @click="restore"
       >
-        Defaults
+        {{ texts.defaults }}
         <Icon :name="restored ? 'check' : 'undo'" />
       </button>
       <button
@@ -76,22 +99,22 @@
         :class="{ disabled: saved || restored }"
         @click="save"
       >
-        {{ saved ? "Saved" : "Save" }}
+        {{ saved ? texts.saved : texts.save }}
         <Icon :name="saved ? 'check' : 'save'" />
       </button>
       <button type="button" class="button" @click="copyLink">
-        {{ copied ? "Copied" : "Copy link" }}
+        {{ copied ? texts.copied : texts.copyLink }}
         <Icon :name="copied ? 'check' : 'link'" />
       </button>
     </div>
     <p class="visually-hidden" role="status">
       {{
         saved
-          ? "Settings saved."
+          ? texts.settingsSaved
           : restored
-            ? "Defaults restored."
+            ? texts.defaultsRestored
             : copied
-              ? "Link copied."
+              ? texts.linkCopied
               : ""
       }}
     </p>
@@ -104,8 +127,10 @@ import Icon from "@/components/Icon.vue";
 import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
 import { buildLink } from "@/link";
+import { MESSAGES } from "@/messages";
 import { configSaved } from "@/store";
 import { useConfigStore } from "@/store/modules/config";
+import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
 import { usePlayerStore } from "@/store/modules/player";
 import { useTimerStore } from "@/store/modules/timer";
@@ -128,15 +153,21 @@ export default {
       copied: false,
       // The link that the browser did not let the page copy.
       uncopied: "",
-      MAX_TEXT_LENGTH
+      MAX_TEXT_LENGTH,
+      MESSAGES
     };
   },
   computed: {
-    ...mapState(useConfigStore, ["title", "subtitle", "song", "showPlayer"]),
+    ...mapState(useConfigStore, ["song"]),
+    ...mapState(useLanguageStore, ["language", "texts"]),
     ...mapState(useLinkStore, ["active"])
   },
   methods: {
     ...mapActions(usePlayerStore, ["turnOff"]),
+    setLanguage(language) {
+      useLanguageStore().$patch({ language });
+      this.saveFailed = !configSaved;
+    },
     save() {
       this.songError = isInvalid(this.config.song);
       if (this.songError) return;
@@ -157,7 +188,12 @@ export default {
       this.songError = isInvalid(this.config.song);
       if (this.songError) return;
       const home = new URL(import.meta.env.BASE_URL, location.origin);
-      const link = buildLink(home, this.config, useTimerStore().endsAt);
+      const room = {
+        ...this.config,
+        title: this.config.title ?? this.texts.defaultTitle,
+        subtitle: this.config.subtitle ?? this.texts.defaultSubtitle
+      };
+      const link = buildLink(home, room, useTimerStore().endsAt);
       this.uncopied = "";
       try {
         await navigator.clipboard.writeText(link);
@@ -226,7 +262,8 @@ export default {
           outline-offset: 2px;
         }
 
-        input {
+        input,
+        select {
           padding-left: 2%;
           flex-grow: 1;
           height: 22px;

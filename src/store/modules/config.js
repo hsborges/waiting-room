@@ -2,8 +2,9 @@ import { defineStore } from "pinia";
 
 export const useConfigStore = defineStore("config", {
   state: () => ({
-    title: "Meeting",
-    subtitle: "Starting soon",
+    // Null until the user changes them: the default follows the language.
+    title: null,
+    subtitle: null,
     song: null,
     showPlayer: false
   })

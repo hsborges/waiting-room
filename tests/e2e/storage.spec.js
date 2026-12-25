@@ -81,7 +81,7 @@ for (const key of ["waiting-room", "vuex"]) {
     await expectConfig(page, expected);
     await page.getByText("Save", { exact: true }).click();
     expect(JSON.parse(await stored(page, "waiting-room"))).toEqual({
-      config: { ...expected, song: null }
+      config: { ...expected, subtitle: null, song: null }
     });
   });
 }

@@ -2,26 +2,31 @@
   <div v-if="open" class="link-notice" role="status">
     <p v-for="problem in problems" :key="problem">
       <Icon name="exclamation-circle" />
-      {{ problem }}
+      {{ texts.linkProblems[problem] }}
     </p>
     <p v-if="active">
-      This room came from a link. Save it to replace your saved settings, which
-      have not changed.
+      {{ texts.linkOpened }}
     </p>
-    <button v-if="active" type="button" @click="$emit('save')">Save</button>
-    <button type="button" @click="close">Close</button>
+    <button v-if="active" type="button" @click="$emit('save')">
+      {{ texts.save }}
+    </button>
+    <button type="button" @click="close">{{ texts.close }}</button>
   </div>
 </template>
 
 <script>
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
+import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
 
 export default {
   components: { Icon },
   emits: ["save"],
-  computed: { ...mapState(useLinkStore, ["active", "open", "problems"]) },
+  computed: {
+    ...mapState(useLanguageStore, ["texts"]),
+    ...mapState(useLinkStore, ["active", "open", "problems"])
+  },
   watch: {
     // The button that had the focus left with the notice.
     open(open) {

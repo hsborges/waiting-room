@@ -6,24 +6,24 @@
       @submit.prevent="confirm"
       @keydown.esc="cancel"
     >
-      <div class="modes" role="radiogroup" aria-label="Count down by">
+      <div class="modes" role="radiogroup" :aria-label="texts.countDownBy">
         <label>
           <input v-model="mode" type="radio" name="mode" value="duration" />
-          Duration
+          {{ texts.duration }}
         </label>
         <label>
-          <input v-model="mode" type="radio" name="mode" value="start" /> Start
-          time
+          <input v-model="mode" type="radio" name="mode" value="start" />
+          {{ texts.startTime }}
         </label>
       </div>
       <div class="fields">
         <template v-if="mode === 'duration'">
           <label>
-            Hours
+            {{ texts.hours }}
             <input v-model="hours" type="number" min="0" :max="maxHours" />
           </label>
           <label>
-            Minutes
+            {{ texts.minutes }}
             <input
               ref="minutes"
               v-model="minutes"
@@ -33,28 +33,24 @@
             />
           </label>
           <label>
-            Seconds
+            {{ texts.seconds }}
             <input v-model="seconds" type="number" min="0" max="59" />
           </label>
         </template>
         <label v-else>
-          Starts at
+          {{ texts.startsAt }}
           <input v-model="time" type="time" required />
         </label>
         <button
           type="submit"
-          aria-label="Confirm timer"
+          :aria-label="texts.confirmTimer"
           data-testid="timer-confirm"
         >
           <Icon name="check" />
         </button>
       </div>
       <p v-if="mode === 'start'" class="notice" role="status">
-        {{
-          isTomorrow
-            ? "This time has already passed today. The timer will count down to tomorrow."
-            : ""
-        }}
+        {{ isTomorrow ? texts.startsTomorrow : "" }}
       </p>
     </form>
     <div v-else class="display">
@@ -65,7 +61,7 @@
         <button
           ref="settings"
           type="button"
-          aria-label="Set timer"
+          :aria-label="texts.setTimer"
           data-testid="timer-settings"
           @click="openPicker"
         >
@@ -75,7 +71,7 @@
           v-if="hasTimeLeft"
           ref="toggle"
           type="button"
-          :aria-label="paused ? 'Resume timer' : 'Pause timer'"
+          :aria-label="paused ? texts.resumeTimer : texts.pauseTimer"
           data-testid="timer-toggle"
           @click="togglePause"
         >
@@ -90,6 +86,7 @@
 <script>
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
+import { useLanguageStore } from "@/store/modules/language";
 import { useTimerStore } from "@/store/modules/timer";
 import {
   MAX_HOURS,
@@ -121,6 +118,7 @@ export default {
     this.stop();
   },
   computed: {
+    ...mapState(useLanguageStore, ["texts"]),
     ...mapState(useTimerStore, ["endsAt", "remaining", "paused"]),
     hasTimeLeft() {
       return this.hours > 0 || this.minutes > 0 || this.seconds > 0;
@@ -153,7 +151,7 @@ export default {
         this.show(this.endsAt - Date.now());
         if (this.hasTimeLeft) return;
         this.stop();
-        this.announcement = "Time is up";
+        this.announcement = this.texts.timeIsUp;
         // The button that leaves the screen now may have the focus.
         if (document.activeElement === this.$refs.toggle)
           this.$refs.settings.focus();
@@ -207,7 +205,9 @@ export default {
         this.start(toMilliseconds(this));
       }
       this.count();
-      this.announcement = this.hasTimeLeft ? "Timer started" : "Timer cleared";
+      this.announcement = this.hasTimeLeft
+        ? this.texts.timerStarted
+        : this.texts.timerCleared;
       this.closePicker();
     }
   }

@@ -11,10 +11,11 @@ Meeting Waiting Room is a waiting room for virtual meetings and classes: title, 
 Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 
 - `index.html`: the entry point. The build replaces `<!-- metadata -->` with the metadata of each page, and `<!-- policy -->` with its [Content Security Policy](SECURITY.md#content-security-policy).
-- `src/metadata.mjs`: the title, description and published address of each page, the only source for the HTML, the sitemap and the title of the tab.
+- `src/metadata.mjs`: the title, description and published address of each page, the only source for the HTML, which stays in English, and the sitemap.
 - `src/main.js`: loads Google Analytics (`src/analytics.js`) when the build has an ID, and mounts the app.
+- `src/messages.js`: every text of the interface, in English and Portuguese, and `detectLanguage`, which chooses one from the browser. Components read them from the `texts` of the `language` store, as `texts.save`; `src/App.vue` applies the language to `lang` and to the title of the tab.
 - `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode. Any other route shows `views/NotFound.vue`.
-- `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (end time while it counts down, or time left while paused). `config` is persisted in the `waiting-room` key of `localStorage`, and `timer` in the same key of `sessionStorage`, so each tab has its own. `src/store/index.js` validates both, and converts the `vuex` key of the versions before Pinia without changing it. Its `configSaved` is false when the browser did not store the last change of `config`; check it before telling the user that something was saved.
+- `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound), `language` and `timer` (end time while it counts down, or time left while paused). `config` is persisted in the `waiting-room` key of `localStorage`, and `timer` in the same key of `sessionStorage`, so each tab has its own. A chosen `language` stays in the `waiting-room-language` key of `localStorage`, also in the room of a link. `src/store/index.js` validates all of them, and converts the `vuex` key of the versions before Pinia without changing it. Its `configSaved` is false when the browser did not store the last change of `config` or a chosen language; check it before telling the user that something was saved.
 - `src/App.vue`: keeps the player outside the routes. Uses `YoutubePlayer` when `config.song` is a valid YouTube link; otherwise, `MusicPlayer`.
 - `src/youtube.js`: `parseYoutubeLink`, the only reader of YouTube links. The player receives only the identifiers it returns.
 - `src/link.js`: `parseLink`, the only reader of URL parameters, and `buildLink`, which creates the link. The format is in [`docs/url-parameters.md`](docs/url-parameters.md), whose examples the tests run. `src/store/index.js` takes the parameters out of the address before the router, Analytics and YouTube read it. The settings of a link stay in the `waiting-room-link` key of `sessionStorage` while the `link` store is `active`, and reach `localStorage` only after its `accept`.
@@ -51,9 +52,11 @@ The unit tests are in `tests/unit/` and run in Vitest with the configuration of 
 
 - Change the state of a store only through its actions, `$patch` or `$reset`, never by assigning to it from a component: Pinia does not report violations.
 - A new field of `config` needs its type in `CONFIG_TYPES` (`src/store/index.js`); without it, the saved value is ignored.
+- The `title` and `subtitle` of `config` are null until the user changes them: show them as `title ?? texts.defaultTitle`, so that the default follows the language and a typed text is never translated.
 - In `index.html` and in templates, start the paths of files in `public/` with `/`: Vite adds the base.
 - `biome.json` enables rules of the `nursery` group by name, and support for `.vue` files is experimental. Both may change in any minor version, so a PR that updates Biome checks that those rules still exist and still report errors.
-- Agent instructions (such as this file, `DESIGN.md`, `SECURITY.md` and skills), UI and identifiers in English; issues, commits and PRs in Portuguese.
+- Agent instructions (such as this file, `DESIGN.md`, `SECURITY.md` and skills), identifiers and keys of `src/messages.js` in English; issues, commits and PRs in Portuguese.
+- Never write a text of the interface, or an accessible name, in a component: add its key to every language of `src/messages.js`. The unit tests fail on a key that is missing in a language or used without existing. A new text has to fit at 360px in both languages.
 - Skills live in `.agents/skills/<name>/`, which opencode and Antigravity load. For Claude Code, add a relative symlink: `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
 - Every visual change follows the tokens and guidance in [`DESIGN.md`](DESIGN.md).
 

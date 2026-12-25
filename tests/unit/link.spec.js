@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { buildLink, parseLink } from "@/link";
+import { MESSAGES } from "@/messages";
 import { MAX_TEXT_LENGTH } from "@/text";
 import { MAX_TIME_LEFT } from "@/time";
 
@@ -9,7 +10,14 @@ const VIDEO = "https://www.youtube.com/watch?v=aaaaaaaaaaa";
 const LIST = "PLaaaaaaaaaa";
 const NO_TIMER = { endsAt: null, remaining: null };
 
-const parse = params => parseLink(params, NOW);
+// With the problems as the English interface shows them.
+function parse(params) {
+  const link = parseLink(params, NOW);
+  const { linkProblems } = MESSAGES.en;
+  return (
+    link && { ...link, problems: link.problems.map(key => linkProblems[key]) }
+  );
+}
 
 test.each(["", "?", "?utm_source=x&Title=a"])(
   "is null without parameters in %j",

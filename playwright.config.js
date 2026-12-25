@@ -5,6 +5,8 @@ module.exports = {
   reporter: "list",
   use: {
     browserName: "chromium",
+    // The interface follows the language of the browser.
+    locale: "en-US",
     // No server listens here: tests/e2e/fixtures.js answers from dist/.
     baseURL: "http://localhost/waiting-room/"
   }

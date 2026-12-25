@@ -40,6 +40,7 @@ The E2E tests are in `tests/e2e/` and run against the production build, without 
 - Change the Vuex state only through mutations: `strict` mode reports violations in development.
 - In `public/index.html`, use `<%= BASE_URL %>` in local paths, so that they work on both bases.
 - Agent instructions (such as this file, `DESIGN.md`, `SECURITY.md` and skills), UI and identifiers in English; issues, commits and PRs in Portuguese.
+- Skills live in `.agents/skills/<name>/`, which opencode and Antigravity load. For Claude Code, add a relative symlink: `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
 - Every visual change follows the tokens and guidance in [`DESIGN.md`](DESIGN.md).
 
 ## Principles
@@ -89,7 +90,7 @@ Use the templates: the forms in `.github/ISSUE_TEMPLATE/` and `.github/pull_requ
 - The approval is valid only for the reviewed SHA: a new commit requires a new review.
 - The author agent does not approve or merge its own PR.
 
-The review cycle, the record format, what to do on disagreement and the changes listed for the maintainer are in [`docs/agent-review.md`](docs/agent-review.md). The enforcement in CI belongs to #10.
+To review or revalidate a PR, use the [`review-pr`](.agents/skills/review-pr/SKILL.md) skill. The review cycle, the record format, what to do on disagreement and the changes listed for the maintainer are in [`docs/agent-review.md`](docs/agent-review.md). The enforcement in CI belongs to #10.
 
 ### 5. Information security
 

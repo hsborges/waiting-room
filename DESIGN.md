@@ -180,7 +180,7 @@ components:
     height: "{spacing.2xl}"
   player-handle:
     textColor: "{colors.on-background}"
-    size: "{spacing.icon}"
+    size: "{spacing.control-height}"
   tour-overlay:
     backgroundColor: "{colors.overlay}"
   tour:
@@ -357,7 +357,7 @@ controle visível só com ponteiro também aparece com foco e toque.
 | **Menu** | `menu-item`, só ícone, com nome acessível | sem mudança; cursor de mão | navega para a tela | não há | não há |
 | **Volume** | ícone mudo, sem trilho | com som: mostra trilho e valor | com som: ícone de volume | mudo ou zero: trilho oculto | não há |
 | **Timer** | dígitos; a engrenagem só fica fixa em `00:00` | mostra engrenagem e pausa | editando: dois `field` e confirmar | sem tempo: pausa oculta | `field-error-border` no campo |
-| **Player** | vídeo sem borda | mostra `player-handle` | arrastando: sem mudança | "Show player" desmarcado: oculto | mensagem do próprio YouTube |
+| **Player** | vídeo sem borda | mostra `player-handle`: alvo de 44px, ícone em `icon` | arrastando: sem mudança | "Show player" desmarcado: oculto | mensagem do próprio YouTube |
 | **Tour** | `tour`, `tour-button`, `tour-button-secondary` | variações `-hover` | igual ao ponteiro | não há | não há |
 
 - **Título e subtítulo** são editáveis no lugar. O foco usa o anel padrão.
@@ -390,7 +390,10 @@ sobreviver à aplicação dos tokens.
 
 | Valor atual | Onde | Destino |
 |---|---|---|
-| `Bungee`, `bold` | título | `display`; eliminar o negrito |
+| `Bungee`, `bold` | título (`Home.vue`) | `display`; eliminar o negrito |
+| `bold` com Iceland | botões da configuração (`Configure.vue`) | `label`; eliminar o negrito |
+| `bold` | botão principal do tour (`Home.vue`) | `body-strong` |
+| `bold` | links do rodapé (`MadeWithLove.vue`) | `body-strong` |
 | `Iceland` | subtítulo, configuração | `subtitle`, `headline`, `label` |
 | `Avenir, Helvetica, Arial, sans-serif` | `#app` | `body`, `body-strong`, `timer` |
 | `white`, `black`, `transparent` | texto, botões, campos | `on-background`, `surface`, `on-surface`, `on-primary`; `transparent` fica |

@@ -54,32 +54,36 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
+import { mapActions, mapState } from "pinia";
 import Menu from "@/components/Menu.vue";
+import { useConfigStore } from "@/store/modules/config";
+import { usePlayerStore } from "@/store/modules/player";
 
 export default {
   components: { Menu },
   data() {
     return {
-      config: { ...this.$store.state.config },
+      config: { ...useConfigStore().$state },
       saved: false,
       restored: false
     };
   },
   computed: {
-    ...mapState("config", ["title", "subtitle", "song", "showPlayer"])
+    ...mapState(useConfigStore, ["title", "subtitle", "song", "showPlayer"])
   },
   methods: {
+    ...mapActions(usePlayerStore, ["turnOff"]),
     save() {
-      if (this.config.song !== this.song) this.$store.commit("player/turnOff");
-      this.$store.commit("config/updateConfig", this.config);
+      if (this.config.song !== this.song) this.turnOff();
+      useConfigStore().$patch(this.config);
       this.saved = true;
       setTimeout(() => (this.saved = false), 2000);
     },
     restore() {
-      this.$store.commit("player/turnOff");
-      this.$store.commit("config/restore");
-      this.config = { ...this.$store.state.config };
+      const config = useConfigStore();
+      this.turnOff();
+      config.$reset();
+      this.config = { ...config.$state };
       this.restored = true;
       setTimeout(() => (this.restored = false), 2000);
     }

@@ -8,12 +8,12 @@ Meeting Waiting Room is a waiting room for virtual meetings and classes: title, 
 
 ## Architecture
 
-Vue 3 with Vite, Vue Router and Vuex, in JavaScript and SCSS.
+Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 
 - `index.html`: the entry point, with the metadata.
 - `src/main.js`: loads Google Analytics (`src/analytics.js`) when the build has an ID, and mounts the app.
 - `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode.
-- `src/store/modules/`: `config` (texts and music), `player` (sound) and `timer` (meeting start time). Only `config` is persisted, in the `vuex` key of `localStorage` (`src/store/index.js`).
+- `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (meeting start time). Only `config` is persisted, in the `waiting-room` key of `localStorage`. `src/store/index.js` validates it, and converts the `vuex` key of the versions before Pinia without changing it.
 - `src/App.vue`: keeps the player outside the routes. Uses `YoutubePlayer` when `config.song` is set; otherwise, `MusicPlayer`.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `public/`: icons, audio and Font Awesome, copied to `dist/` as they are.
@@ -38,7 +38,8 @@ The E2E tests are in `tests/e2e/` and run against the production build, without 
 
 ## Conventions
 
-- Change the Vuex state only through mutations: `strict` mode reports violations in development.
+- Change the state of a store only through its actions, `$patch` or `$reset`, never by assigning to it from a component: Pinia does not report violations.
+- A new field of `config` needs its type in `CONFIG_TYPES` (`src/store/index.js`); without it, the saved value is ignored.
 - In `index.html` and in templates, start the paths of files in `public/` with `/`: Vite adds the base.
 - `biome.json` enables rules of the `nursery` group by name, and support for `.vue` files is experimental. Both may change in any minor version, so a PR that updates Biome checks that those rules still exist and still report errors.
 - Agent instructions (such as this file, `DESIGN.md`, `SECURITY.md` and skills), UI and identifiers in English; issues, commits and PRs in Portuguese.

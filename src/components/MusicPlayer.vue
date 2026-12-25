@@ -5,7 +5,8 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
+import { mapState } from "pinia";
+import { usePlayerStore } from "@/store/modules/player";
 
 export default {
   mounted() {
@@ -30,7 +31,7 @@ export default {
     player() {
       return document.getElementById("player");
     },
-    ...mapState("player", ["playing", "muted", "volume"])
+    ...mapState(usePlayerStore, ["playing", "muted", "volume"])
   },
   watch: {
     playing(value) {

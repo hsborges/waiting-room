@@ -1,23 +1,10 @@
-const defaultState = {
-  title: "Meeting",
-  subtitle: "Starting soon",
-  song: null,
-  showPlayer: false
-};
+import { defineStore } from "pinia";
 
-const state = () => ({ ...defaultState });
-
-const mutations = {
-  restore(state) {
-    Object.assign(state, defaultState);
-  },
-  updateConfig(state, newState) {
-    Object.assign(state, newState);
-  }
-};
-
-export default {
-  namespaced: true,
-  state,
-  mutations
-};
+export const useConfigStore = defineStore("config", {
+  state: () => ({
+    title: "Meeting",
+    subtitle: "Starting soon",
+    song: null,
+    showPlayer: false
+  })
+});

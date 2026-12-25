@@ -6,14 +6,15 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
+import { mapState } from "pinia";
 import Love from "@/components/MadeWithLove.vue";
 import MusicPlayer from "@/components/MusicPlayer.vue";
 import YoutubePlayer from "@/components/YoutubePlayer.vue";
+import { useConfigStore } from "@/store/modules/config";
 
 export default {
   components: { Love, MusicPlayer, YoutubePlayer },
-  computed: { ...mapState("config", ["song"]) }
+  computed: { ...mapState(useConfigStore, ["song"]) }
 };
 </script>
 

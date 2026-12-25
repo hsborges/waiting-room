@@ -1,14 +1,10 @@
 <template>
   <div class="volume-control" :class="{ playing: !muted }">
-    <i
-      class="fas"
-      :class="{
-        'fa-volume-up': !muted && volume !== 0,
-        'fa-volume-mute': muted || volume === 0
-      }"
+    <Icon
+      :name="muted || volume === 0 ? 'volume-mute' : 'volume-up'"
       data-testid="sound-toggle"
       @click.prevent="enabled = !enabled"
-    ></i>
+    />
     <input
       v-model.number="sliderValue"
       type="range"
@@ -22,9 +18,11 @@
 
 <script>
 import { mapActions, mapState } from "pinia";
+import Icon from "@/components/Icon.vue";
 import { usePlayerStore } from "@/store/modules/player";
 
 export default {
+  components: { Icon },
   data() {
     return {
       enabled: false,
@@ -90,7 +88,7 @@ export default {
 .volume-control {
   position: relative;
 
-  i {
+  svg {
     cursor: pointer;
     margin-right: 5px;
   }

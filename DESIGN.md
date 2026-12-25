@@ -27,12 +27,12 @@ colors:
   focus-on-surface: "#3F434C"
 typography:
   display:
-    fontFamily: Bungee, cursive
+    fontFamily: Bungee, sans-serif
     fontSize: 72px
     fontWeight: 400
     lineHeight: 1.2
   subtitle:
-    fontFamily: Iceland, cursive
+    fontFamily: Iceland, sans-serif
     fontSize: 72px
     fontWeight: 400
     lineHeight: 1
@@ -43,12 +43,12 @@ typography:
     lineHeight: 1
     fontFeature: '"tnum"'
   headline:
-    fontFamily: Iceland, cursive
+    fontFamily: Iceland, sans-serif
     fontSize: 64px
     fontWeight: 400
     lineHeight: 1
   label:
-    fontFamily: Iceland, cursive
+    fontFamily: Iceland, sans-serif
     fontSize: 24px
     fontWeight: 400
     lineHeight: 1
@@ -64,12 +64,12 @@ typography:
     lineHeight: 1.3
   sm:
     display:
-      fontFamily: Bungee, cursive
+      fontFamily: Bungee, sans-serif
       fontSize: 45px
       fontWeight: 400
       lineHeight: 1.2
     subtitle:
-      fontFamily: Iceland, cursive
+      fontFamily: Iceland, sans-serif
       fontSize: 45px
       fontWeight: 400
       lineHeight: 1
@@ -80,12 +80,12 @@ typography:
       lineHeight: 1
       fontFeature: '"tnum"'
     headline:
-      fontFamily: Iceland, cursive
+      fontFamily: Iceland, sans-serif
       fontSize: 40px
       fontWeight: 400
       lineHeight: 1
     label:
-      fontFamily: Iceland, cursive
+      fontFamily: Iceland, sans-serif
       fontSize: 20px
       fontWeight: 400
       lineHeight: 1
@@ -229,9 +229,11 @@ side of a video call: they see a thumbnail, from a distance, in compressed video
 appear inside the screen. The stroke is black on transparent and disappears on dark tabs: the next version
 needs a light base. On the screen, the brand is the title flanked by a microphone and headphones.
 
-**Background image:** `src/assets/background-dark.jpg`, a dark diagonal weave with light in the top right
-corner. It uses `cover`, always with the `scrim` above it and `background` below it. New backgrounds must
-be dark, low in detail and pass the same contrast measurement.
+**Background image:** `src/assets/background-dark.avif`, a dark diagonal weave with light in the top right
+corner. It uses `cover`, always with the `scrim` above it and `background` below it. Portrait windows use
+`background-dark-portrait.avif`, its left half, the only part they show. Both were made with
+`avifenc -q 65 -s 0 -y 444` from the JPEG of v1.4.0; lower qualities create pixels lighter than the
+original. New backgrounds must be dark, low in detail and pass the same contrast measurement.
 
 ## Colors
 
@@ -285,7 +287,8 @@ acceptable because the white fill and handle identify the control and the value.
 ## Typography
 
 - **Bungee** (`display`): only the room title. It is wide, heavy and withstands compression.
-- **Iceland** (`subtitle`, `headline`, `label`): subtitle, configuration title, labels and buttons.
+- **Iceland** (`subtitle`, `headline`, `label`), called `Waiting Room Text` in the CSS because of its
+  [license](#licenses): subtitle, configuration title, labels and buttons.
   It has thin strokes: never below 20px, nor in running text.
 - **Avenir, Helvetica, Arial** (`timer`, `body`, `body-strong`): system fonts. The result varies by
   machine: Avenir only appears where it is already installed, and the project does not distribute it.
@@ -438,11 +441,19 @@ Checked at the source on 2026-12-25.
 | Bungee | SIL OFL 1.1, © The Bungee Project Authors | [google/fonts, `ofl/bungee`](https://github.com/google/fonts/tree/main/ofl/bungee) |
 | Iceland | SIL OFL 1.1, © 2011 Cyreal, reserved name "Iceland" | [google/fonts, `ofl/iceland`](https://github.com/google/fonts/tree/main/ofl/iceland) |
 | Avenir, Helvetica, Arial | not distributed; used only if installed on the machine | not applicable |
-| Font Awesome Free 5.14.0 | icons CC BY 4.0, fonts SIL OFL 1.1, code MIT; brands belong to their owners | header of the files in `public/libs/fontawesome` and [`LICENSE.txt`](https://github.com/FortAwesome/Font-Awesome/blob/5.14.0/LICENSE.txt) |
-| `background-dark.jpg` and the background of `website-card.jpg` | unknown origin, to be confirmed with the maintainer | added in commit `2386783`, with no authorship, license or metadata |
+| Font Awesome Free 5.14.0 | icons CC BY 4.0; brands belong to their owners | attribution in `index.html`; paths in `src/components/Icon.vue`, copied from the `fontawesome-free` package; [`LICENSE.txt`](https://github.com/FortAwesome/Font-Awesome/blob/5.14.0/LICENSE.txt) |
+| `background-dark*.avif` and the background of `website-card.jpg` | unknown origin, to be confirmed with the maintainer | added as `background-dark.jpg` in commit `2386783`, with no authorship, license or metadata |
 | App icon (hourglass) | unknown origin, to be confirmed with the maintainer | current version added in commit `bcde900`, with no authorship or license |
 
-When hosting the fonts (#37), include the OFL text. According to the
+`public/fonts/` has the fonts with their OFL texts. According to the
 [OFL FAQ](https://openfontlicense.org/ofl-faq/) (2.6), generating a subset is modifying the font, and the
-modified version normally cannot use a reserved name: for Iceland, rename it or ask for permission. When
-replacing Font Awesome with SVG in the code, keep the attribution comment.
+modified version normally cannot use a reserved name: that is why the Iceland file, and its family in the
+CSS, are called "Waiting Room Text". To generate them again from the files in google/fonts, use
+`pyftsubset` (fonttools) with `--flavor=woff2 --no-hinting --name-IDs='*'` and:
+
+- **Bungee:** `--unicodes=U+0000-024F,U+0300-036F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2122,U+2191,U+2193,U+2212,U+2215`,
+  the Latin alphabets, including Portuguese and Vietnamese.
+- **Iceland:** `--unicodes='*'`; the font only has 216 characters. Then replace the name in the records 1, 3,
+  4 and 6 of the `name` table and remove record 7.
+
+Characters outside the fonts, such as Cyrillic, Chinese and emoji, use the `sans-serif` of the system.

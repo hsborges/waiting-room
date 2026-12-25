@@ -1,9 +1,13 @@
 <template>
   <router-link to="/">
-    <i class="fas fa-home"></i>
+    <Icon name="home" />
   </router-link>
 </template>
 
 <script>
-export default {};
+import Icon from "@/components/Icon.vue";
+
+export default {
+  components: { Icon }
+};
 </script>

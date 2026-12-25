@@ -7,14 +7,20 @@
 
 <script>
 import { mapState } from "pinia";
+import { defineAsyncComponent } from "vue";
 import Love from "@/components/MadeWithLove.vue";
 import MusicPlayer from "@/components/MusicPlayer.vue";
-import YoutubePlayer from "@/components/YoutubePlayer.vue";
 import { useConfigStore } from "@/store/modules/config";
 import { parseYoutubeLink } from "@/youtube";
 
 export default {
-  components: { Love, MusicPlayer, YoutubePlayer },
+  components: {
+    Love,
+    MusicPlayer,
+    YoutubePlayer: defineAsyncComponent(
+      () => import("@/components/YoutubePlayer.vue")
+    )
+  },
   computed: {
     ...mapState(useConfigStore, ["song"]),
     // Null also for an invalid link saved by an earlier version.
@@ -27,7 +33,18 @@ export default {
 
 <!-- biome-ignore lint/suspicious/useScopedStyles: styles of the whole page -->
 <style lang="scss">
-@import url("https://fonts.googleapis.com/css2?family=Bungee&family=Iceland&display=swap");
+@font-face {
+  font-family: "Bungee";
+  src: url("/fonts/bungee.woff2") format("woff2");
+  font-display: swap;
+}
+
+// Iceland. The license reserves that name for the original file.
+@font-face {
+  font-family: "Waiting Room Text";
+  src: url("/fonts/waiting-room-text.woff2") format("woff2");
+  font-display: swap;
+}
 
 body,
 html {
@@ -41,7 +58,8 @@ html {
   height: 100vh;
   width: 100vw;
   min-height: 500px;
-  background-image: url("assets/background-dark.jpg");
+  background-color: #2a2e34;
+  background-image: url("assets/background-dark.avif");
   background-size: cover;
   color: white;
   display: flex;
@@ -49,6 +67,13 @@ html {
 
   .content {
     flex-grow: 1;
+  }
+}
+
+// The left half: the only part that "cover" shows in these windows.
+@media (max-aspect-ratio: 4/5) {
+  #app {
+    background-image: url("assets/background-dark-portrait.avif");
   }
 }
 

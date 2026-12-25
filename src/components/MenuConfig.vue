@@ -1,11 +1,15 @@
 <template>
   <router-link to="/config">
-    <i class="fas fa-cog"></i>
+    <Icon name="cog" />
   </router-link>
 </template>
 
 <script>
-export default {};
+import Icon from "@/components/Icon.vue";
+
+export default {
+  components: { Icon }
+};
 </script>
 
 <style lang="scss" scoped></style>

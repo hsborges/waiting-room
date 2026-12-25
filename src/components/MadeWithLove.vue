@@ -1,7 +1,7 @@
 <template>
   <div class="love">
     <span>
-      made with <i class="fas fa-heart"></i> by
+      made with <Icon name="heart" /> by
       <a target="_blank" href="http://github.com/hsborges">hsborges</a>
     </span>
     <span class="separator">|</span>
@@ -10,7 +10,7 @@
       target="_blank"
       rel="noopener noreferrer"
     >
-      <i class="fab fa-github"></i> <span>v{{ version }}</span>
+      <Icon name="github" /> <span>v{{ version }}</span>
     </a>
     <template v-if="analytics">
       <span class="separator">|</span>
@@ -20,9 +20,11 @@
 </template>
 
 <script>
+import Icon from "@/components/Icon.vue";
 import { version } from "../../package.json";
 
 export default {
+  components: { Icon },
   data() {
     return { version, analytics: Boolean(import.meta.env.VITE_ANALYTICS) };
   }

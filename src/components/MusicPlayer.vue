@@ -1,5 +1,5 @@
 <template>
-  <audio id="player" loop>
+  <audio id="player" loop preload="none">
     <source src="/audio/jazz_blues.mp3" type="audio/mpeg" />
   </audio>
 </template>

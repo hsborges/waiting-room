@@ -1,4 +1,5 @@
 import { createPinia } from "pinia";
+import { MAX_TIME_LEFT, timerUntil } from "@/time";
 import { useConfigStore } from "./modules/config";
 import { useTimerStore } from "./modules/timer";
 
@@ -13,9 +14,6 @@ const CONFIG_TYPES = {
   song: "string",
   showPlayer: "boolean"
 };
-
-// The picker stops at 59:59. A longer time left is a changed value or clock.
-const MAX_TIME_LEFT = 60 * 60 * 1000;
 
 // `storage` is a name because reading a blocked storage from `globalThis` throws.
 function read(storage, key, module) {
@@ -35,15 +33,17 @@ function valid(saved) {
   );
 }
 
-// Keeps only a timer that has not ended, paused or counting down.
+// Keeps only a timer that has not ended, paused or counting down. More time left
+// than the picker accepts is a changed value or clock.
 function validTimer({ endsAt, remaining }) {
-  const inRange = left => left > 0 && left <= MAX_TIME_LEFT;
-
-  if (Number.isFinite(remaining) && inRange(remaining)) return { remaining };
-  if (Number.isFinite(endsAt) && inRange(endsAt - Date.now())) {
-    return { endsAt };
+  if (
+    Number.isFinite(remaining) &&
+    remaining > 0 &&
+    remaining <= MAX_TIME_LEFT
+  ) {
+    return { remaining };
   }
-  return {};
+  return timerUntil(endsAt) ?? {};
 }
 
 function save(storage, store) {

@@ -1,0 +1,45 @@
+name: agent-review
+
+# Both events run this file and the script from the default branch, never from the PR.
+on:
+  pull_request_target:
+  issue_comment:
+    types: [created, edited, deleted]
+
+permissions: {}
+
+jobs:
+  # Not named agent-review: that name belongs to the status, and a job is green even when the PR is not approved.
+  evaluate:
+    if: github.event.pull_request || github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    # One at a time per PR, so that the last run, which reads the latest state, sets the status.
+    concurrency:
+      group: agent-review-${{ github.event.pull_request.number || github.event.issue.number }}
+    steps:
+      # Never check out the PR here: the token can write statuses.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      # Comments are untrusted input: only the script reads them, and its answer is used only as quoted text.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          sha=$(gh api "repos/$GH_REPO/pulls/$PR" --jq .head.sha)
+          if reason=$(node .agents/skills/review-pr/check-record.mjs --pr "$PR" "$sha"); then
+            state=success
+          else
+            state=failure
+          fi
+          reason=${reason:-The check itself failed: see the log of the run}
+          gh api --silent "repos/$GH_REPO/statuses/$sha" -f context=agent-review -f state="$state" \
+            -f description="${reason:0:140}" -f target_url="$RUN_URL"

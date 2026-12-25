@@ -67,7 +67,11 @@ git show origin/master:SECURITY.md            # threat model and PR checklist
    node .agents/skills/review-pr/check-record.mjs <dir>/record.md "$(gh pr view <N> --json headRefOid --jq .headRefOid)" && gh pr comment <N> --body-file <dir>/record.md
    ```
 
-   If the format is wrong, fix the record. If the head changed, go back to step 1 for the new SHA; do not just replace the SHA. The script cannot see earlier records: check yourself that no observation number is reused and that, with `APROVADO`, nothing from them is pending.
+   If the format is wrong, fix the record. If the head changed, go back to step 1 for the new SHA; do not just replace the SHA. This does not read earlier records: check yourself that no observation number is reused and that, with `APROVADO`, nothing from them is pending. After posting, apply the approval rules to all the records, as the `agent-review` status does; it must agree with your verdict:
+
+   ```sh
+   node .agents/skills/review-pr/check-record.mjs --pr <N> "$(gh pr view <N> --json headRefOid --jq .headRefOid)"
+   ```
 
 7. **Clean up and report.** In place, undo only what you changed and confirm that `git status --porcelain` is empty and `HEAD` is still the reviewed SHA. With a temporary worktree, run `git worktree remove --force <dir>/pr`. In both cases, run `rm -r <dir>`. Answer with the link of the record, the SHA, the verdict and the pending observations.
 

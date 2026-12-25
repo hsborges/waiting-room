@@ -20,9 +20,20 @@
       </div>
       <div class="option">
         <div class="label">Song</div>
-        <div class="input">
-          <input type="url" data-testid="song" v-model="config.song" />
+        <div class="input" :class="{ invalid: songError }">
+          <input
+            type="url"
+            data-testid="song"
+            v-model="config.song"
+            :aria-invalid="songError"
+            :aria-describedby="songError ? 'song-error' : null"
+            @input="songError = false"
+          />
           <i class="fab fa-youtube"></i>
+        </div>
+        <div v-if="songError" id="song-error" class="error" role="alert">
+          <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+          Invalid link. Paste a YouTube video URL.
         </div>
         <div class="checkbox">
           <input type="checkbox" v-model="config.showPlayer" /> Show player
@@ -58,12 +69,17 @@ import { mapActions, mapState } from "pinia";
 import Menu from "@/components/Menu.vue";
 import { useConfigStore } from "@/store/modules/config";
 import { usePlayerStore } from "@/store/modules/player";
+import { parseYoutubeLink } from "@/youtube";
+
+const isInvalid = song => Boolean(song) && !parseYoutubeLink(song);
 
 export default {
   components: { Menu },
   data() {
     return {
       config: { ...useConfigStore().$state },
+      // From the start when an earlier version saved an invalid link.
+      songError: isInvalid(useConfigStore().song),
       saved: false,
       restored: false
     };
@@ -74,6 +90,8 @@ export default {
   methods: {
     ...mapActions(usePlayerStore, ["turnOff"]),
     save() {
+      this.songError = isInvalid(this.config.song);
+      if (this.songError) return;
       if (this.config.song !== this.song) this.turnOff();
       useConfigStore().$patch(this.config);
       this.saved = true;
@@ -84,6 +102,7 @@ export default {
       this.turnOff();
       config.$reset();
       this.config = { ...config.$state };
+      this.songError = false;
       this.restored = true;
       setTimeout(() => (this.restored = false), 2000);
     }
@@ -146,6 +165,20 @@ export default {
           color: black;
           opacity: 0.75;
         }
+      }
+
+      .input.invalid {
+        box-sizing: border-box;
+        border: 2px solid #cc0033;
+      }
+
+      .error {
+        margin-top: 5px;
+        font:
+          16px / 1.3 Avenir,
+          Helvetica,
+          Arial,
+          sans-serif;
       }
 
       .checkbox {

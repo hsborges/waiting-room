@@ -290,10 +290,7 @@ test.describe("YouTube", () => {
     test(`accepts ${song}`, async ({ page }) => {
       await page.goto("./");
       await saveSong(page, song);
-      await expect(page.locator("iframe")).toHaveAttribute("src", /\/embed\//);
-
-      test.fail(true, "#33: only ?v= is read");
-      await expectKnownBug(page.locator("iframe")).toHaveAttribute(
+      await expect(page.locator("iframe")).toHaveAttribute(
         "src",
         /\/embed\/aaaaaaaaaaa\b/
       );

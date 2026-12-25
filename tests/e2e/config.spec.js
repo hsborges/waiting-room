@@ -1,7 +1,6 @@
 import { version } from "../../package.json";
 import {
   expect,
-  expectKnownBug,
   openConfig,
   openHome,
   savedConfig,
@@ -125,8 +124,6 @@ for (const song of [
     await page.reload();
     await openConfig(page);
     await expect(page.getByText("Options")).toBeVisible();
-
-    test.fail(true, "#33: any text is accepted as a song");
-    await expectKnownBug(page.getByTestId("song")).toHaveValue("");
+    await expect(page.getByTestId("song")).toHaveValue("");
   });
 }

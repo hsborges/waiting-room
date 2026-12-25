@@ -1,7 +1,7 @@
 <template>
   <router-view class="content" />
   <Love class="footer" />
-  <YoutubePlayer v-if="song" />
+  <YoutubePlayer v-if="video" :video="video" />
   <MusicPlayer v-else />
 </template>
 
@@ -11,10 +11,17 @@ import Love from "@/components/MadeWithLove.vue";
 import MusicPlayer from "@/components/MusicPlayer.vue";
 import YoutubePlayer from "@/components/YoutubePlayer.vue";
 import { useConfigStore } from "@/store/modules/config";
+import { parseYoutubeLink } from "@/youtube";
 
 export default {
   components: { Love, MusicPlayer, YoutubePlayer },
-  computed: { ...mapState(useConfigStore, ["song"]) }
+  computed: {
+    ...mapState(useConfigStore, ["song"]),
+    // Null also for an invalid link saved by an earlier version.
+    video() {
+      return parseYoutubeLink(this.song);
+    }
+  }
 };
 </script>
 

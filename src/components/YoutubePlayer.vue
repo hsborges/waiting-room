@@ -34,6 +34,8 @@ function loadApi() {
 }
 
 export default {
+  // Identifiers from parseYoutubeLink, never the typed address.
+  props: { video: { type: Object, required: true } },
   data() {
     return { left: 0, top: 0, width: 200 };
   },
@@ -45,13 +47,9 @@ export default {
   },
   computed: {
     ...mapState(usePlayerStore, ["playing", "muted", "volume"]),
-    ...mapState(useConfigStore, ["song", "showPlayer"]),
-    // Not new URL(): it throws when the song is not an address.
-    query() {
-      return new URLSearchParams(this.song.replace(/^[^?#]*|#.*$/g, ""));
-    },
+    ...mapState(useConfigStore, ["showPlayer"]),
     playerVars() {
-      const list = this.query.get("list");
+      const list = this.video.listId;
       const vars = { loop: 1, controls: 1 };
       if (list) return { listType: "playlist", list, ...vars };
       else return vars;
@@ -91,8 +89,7 @@ export default {
       // Not in data(): Vue would make the whole API object reactive.
       this.player = new YT.Player(target, {
         host: "https://www.youtube-nocookie.com",
-        // The API rejects null, the case of a link with only a playlist.
-        videoId: this.query.get("v") || "",
+        videoId: this.video.videoId,
         playerVars: this.playerVars,
         events: {
           onReady: this.onReady,
@@ -135,7 +132,7 @@ export default {
     }
   },
   watch: {
-    song() {
+    video() {
       this.destroyPlayer();
       this.createPlayer();
     },

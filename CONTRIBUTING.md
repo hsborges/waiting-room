@@ -25,3 +25,13 @@ The title becomes the commit on `master`, and the version of the next release is
 | `feat(config)!: trocar o formato salvo` | The `!` marks a breaking change |
 
 If the check fails, edit the title: it runs again by itself, with no new commit.
+
+## Releases
+
+After each merge, the [`release`](.github/workflows/release.yml) workflow uses [release-please](https://github.com/googleapis/release-please) to open or update a release PR, titled `chore(master): release X.Y.Z`, with the new version and changelog. It appears only when there is a `feat`, a `fix` or a breaking change since the last release. To publish, the maintainer:
+
+1. Selects **Approve workflows to run** in the release PR. GitHub holds the checks of a PR opened by a workflow, and holds them again each time the PR is updated.
+2. Reviews the version and the changelog, with the checks passing.
+3. Merges the PR. The `release` workflow then creates the tag and the GitHub release and publishes the site.
+
+If the deploy fails, re-run the failed jobs of that `release` run. If the tag exists but the deploy did not start, run it on the tag: `gh workflow run gh-pages.yml --ref vX.Y.Z`.

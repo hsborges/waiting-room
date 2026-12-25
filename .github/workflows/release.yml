@@ -1,0 +1,38 @@
+name: release
+
+on:
+  push:
+    branches:
+      - master
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Keeps the release PR up to date. Only the merge of that PR creates the tag and the release.
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write # creates the autorelease labels
+      pull-requests: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+
+  # Tags created with GITHUB_TOKEN do not trigger the push event of the deploy workflow.
+  deploy:
+    needs: release-please
+    if: needs.release-please.outputs.tag
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/gh-pages.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag }}

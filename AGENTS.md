@@ -52,7 +52,7 @@ The E2E tests are in `tests/e2e/` and run against the production build, without 
 - Commits and PR title: `<type>: description` or `<type>(scope): description`, with type `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci` or `chore`. The scope is optional and lowercase.
 - Effect on the version: `fix` produces a patch, `feat` produces a minor, and `!` before the colon (`feat!: description`) or `BREAKING CHANGE` in the footer produces a major with any type. The other types do not change the version.
 - Merge only with passing checks and the approval of section 4, always by squash merge: the PR title becomes the commit on `master`, and the branch is deleted.
-- An issue PR does not change `version` in `package.json` or create a tag or release: pushing a tag triggers the deploy.
+- An issue PR does not change `version` in `package.json` or create a tag or release: pushing a tag triggers the deploy. The version, the changelog and the tag come from the release PR, which only the maintainer merges ([`CONTRIBUTING.md`](CONTRIBUTING.md#releases)).
 
 The [`pr-title`](.github/workflows/pr-title.yml) workflow checks the PR title in CI, and [`CONTRIBUTING.md`](CONTRIBUTING.md) explains the flow step by step.
 

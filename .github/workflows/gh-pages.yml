@@ -4,8 +4,14 @@ on:
   push:
     tags:
       - "*"
-  # Tags created with GITHUB_TOKEN do not trigger the push event: run with the tag as ref.
+  # Run with the tag as ref.
   workflow_dispatch:
+  # Called by release.yml, whose ref is master: the tag comes as input.
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -20,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.tag }}
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -40,7 +47,7 @@ jobs:
   deploy:
     needs: build
     # A manual run on a branch only builds
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.tag
     runs-on: ubuntu-latest
     permissions:
       pages: write

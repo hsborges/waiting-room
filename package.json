@@ -11,9 +11,7 @@
     "lint": "vue-cli-service lint",
     "test:e2e": "yarn build && playwright test",
     "check": "yarn lint --no-fix --max-warnings 0 && yarn test:e2e",
-    "lighthouse": "yarn build && lhci autorun",
-    "release": "np",
-    "version": "auto-changelog -p && git add CHANGELOG.md"
+    "lighthouse": "yarn build && lhci autorun"
   },
   "dependencies": {
     "@chenfengyuan/vue-countdown": "^1.1.5",
@@ -36,7 +34,6 @@
     "@vue/cli-plugin-router": "~4.4.0",
     "@vue/cli-service": "~4.4.0",
     "@vue/eslint-config-prettier": "^6.0.0",
-    "auto-changelog": "^2.2.0",
     "babel-eslint": "^10.1.0",
     "compression": "^1.7.4",
     "cz-conventional-changelog": "3.2.0",
@@ -45,7 +42,6 @@
     "eslint-plugin-vue": "^6.2.2",
     "express": "^4.17.1",
     "lint-staged": "^9.5.0",
-    "np": "^6.4.0",
     "prettier": "^1.19.1",
     "sass": "^1.26.5",
     "sass-loader": "^8.0.2",
@@ -64,13 +60,5 @@
     "commitizen": {
       "path": "./node_modules/cz-conventional-changelog"
     }
-  },
-  "np": {
-    "yolo": true,
-    "publish": false
-  },
-  "auto-changelog": {
-    "unreleased": true,
-    "commitLimit": false
   }
 }

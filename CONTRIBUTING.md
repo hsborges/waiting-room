@@ -51,7 +51,7 @@ After each merge, the [`release`](.github/workflows/release.yml) workflow uses [
 
 Before the deploy, the `engines` job runs the E2E tests in Firefox and WebKit, the engine of Safari, which no PR does. If one fails, the site is not published and the previous version stays. If the failure does not repeat, re-running the failed jobs is enough. If it is real, fix it in a PR and release a new version, because the tag already exists.
 
-If the deploy fails, re-run the failed jobs of that `release` run. If the tag exists but the deploy did not start, run it on the tag: `gh workflow run gh-pages.yml --ref vX.Y.Z`.
+If the deploy fails, re-run the failed jobs of that `release` run. If the tag exists but the deploy did not start, run it on the tag: `gh workflow run gh-pages.yml --ref vX.Y.Z`. This does not update a site that already has that commit: the run succeeds, but GitHub Pages keeps the files of the first deploy. Release a new version instead.
 
 ### Checking the YouTube player
 
@@ -77,7 +77,7 @@ If a result is different, do not merge: open an issue.
 
 It is optional and disabled by default: without an ID, nothing is loaded from or sent to Google Analytics.
 
-- **On the published site:** create a repository variable named `ANALYTICS_ID` (_Settings > Secrets and variables > Actions > Variables_) with a GA4 measurement ID (`G-XXXXXXXXXX`). It takes effect on the next deploy.
+- **On the published site:** create a repository variable named `ANALYTICS_ID` (_Settings > Secrets and variables > Actions > Variables_) with a GA4 measurement ID (`G-XXXXXXXXXX`). A variable of the `github-pages` environment does not work: the build does not read it. It takes effect on the next release, not by [publishing the same tag again](#releases).
 - **In local builds:** set `VITE_ANALYTICS`.
 
 With an ID, each page load sends a page view to Google (page address and title, language, screen size, browser and operating system) and stores the `_ga` and `_ga_<ID>` cookies, which tell visitors and sessions apart. A note in the footer tells visitors about them. The settings of the Google Analytics property may enable further events.

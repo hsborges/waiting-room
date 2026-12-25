@@ -1,4 +1,5 @@
 import { MESSAGES } from "../../src/messages.ts";
+import { THEMES } from "../../src/themes.ts";
 import {
   axeViolations,
   expect,
@@ -258,7 +259,9 @@ for (const [language, locale] of [
         [360, 640]
       ]) {
         await page.setViewportSize({ width, height });
-        for (const theme of ["weave", "ocean", "forest", "black"]) {
+        // A theme only changes colors: one window is enough to check them all.
+        const themes = width === 1280 ? THEMES : [THEMES[0]];
+        for (const theme of themes) {
           await page.evaluate(id => {
             document.documentElement.dataset.theme = id;
           }, theme);

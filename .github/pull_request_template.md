@@ -25,7 +25,7 @@ Closes #N
 
 <!-- Responda à lista do link abaixo. Não descreva aqui vulnerabilidade não corrigida: use o canal privado. -->
 
-[Lista de verificação para PRs](https://github.com/hsborges/waiting-room/blob/master/SECURITY.md#lista-de-verificação-para-prs):
+[Lista de verificação para PRs](https://github.com/hsborges/waiting-room/blob/master/SECURITY.md#pr-checklist):
 
 ## Autor
 

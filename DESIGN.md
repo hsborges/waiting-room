@@ -1,8 +1,8 @@
 ---
-# Formato DESIGN.md "alpha"; validar com: npx @google/design.md@0.5.0 lint DESIGN.md
+# DESIGN.md "alpha" format; validate with: npx @google/design.md@0.5.0 lint DESIGN.md
 version: alpha
 name: Meeting Waiting Room
-description: Tela de espera escura e de alto contraste, feita para ser compartilhada em videoconferência.
+description: Dark, high-contrast waiting screen, made to be shared in a video call.
 colors:
   background: "#2A2E34"
   on-background: "#FFFFFF"
@@ -209,259 +209,259 @@ components:
 
 # Meeting Waiting Room
 
-Os tokens acima são os valores oficiais; o texto explica quando e por que usá-los. Eles descrevem a
-identidade proposta. O código ainda usa os valores antigos, listados em [Inventário](#inventário),
-até que a #45 aplique os tokens como variáveis CSS. Os títulos de seção em inglês são os do formato.
+The tokens above are the official values; the text explains when and why to use them. They describe the
+proposed identity. The code still uses the old values, listed in [Inventory](#inventory), until #45
+applies the tokens as CSS variables. The main sections from Overview to Do's and Don'ts are the format's.
 
 ## Overview
 
-O app ocupa a tela de quem apresenta enquanto a reunião não começa. Quem lê está do outro lado de uma
-videoconferência: vê uma miniatura, à distância, com vídeo comprimido. Por isso:
+The app fills the presenter's screen while the meeting has not started. Whoever reads it is on the other
+side of a video call: they see a thumbnail, from a distance, in compressed video. Therefore:
 
-- **Personalidade:** acolhedora, calma e direta, com um toque de letreiro no título.
-- **Hierarquia:** título, subtítulo e timer são o conteúdo. O resto é controle e fica discreto.
-- **Aparência:** monocromática. Texto branco e grande sobre fundo escuro, sem cor de destaque.
-- **Leitura à distância:** o que o público precisa ler usa `display`, `subtitle` ou `timer`.
-  Nada menor do que isso pode carregar informação essencial para o público.
+- **Personality:** welcoming, calm and direct, with a touch of signboard lettering in the title.
+- **Hierarchy:** title, subtitle and timer are the content. The rest is controls and stays discreet.
+- **Appearance:** monochromatic. Large white text on a dark background, with no accent color.
+- **Reading from a distance:** what the audience needs to read uses `display`, `subtitle` or `timer`.
+  Nothing smaller than that may carry information essential to the audience.
 
-**Ícone do app:** ampulheta dentro de uma seta circular (`public/favicon*`, `android-chrome-*`,
-`apple-touch-icon.png`). Representa o produto na aba do navegador e na instalação; não aparece dentro
-da tela. O traço é preto sobre transparente e some em abas escuras: a próxima versão precisa de uma
-base clara. Na tela, a marca é o título ladeado por microfone e fones de ouvido.
+**App icon:** hourglass inside a circular arrow (`public/favicon*`, `android-chrome-*`,
+`apple-touch-icon.png`). It represents the product in the browser tab and when installed; it does not
+appear inside the screen. The stroke is black on transparent and disappears on dark tabs: the next version
+needs a light base. On the screen, the brand is the title flanked by a microphone and headphones.
 
-**Imagem de fundo:** `src/assets/background-dark.jpg`, trama diagonal escura com luz no canto superior
-direito. Usa `cover`, sempre com o `scrim` por cima e `background` por baixo. Fundos novos devem ser
-escuros, de baixo detalhe e passar pela mesma medição de contraste.
+**Background image:** `src/assets/background-dark.jpg`, a dark diagonal weave with light in the top right
+corner. It uses `cover`, always with the `scrim` above it and `background` below it. New backgrounds must
+be dark, low in detail and pass the same contrast measurement.
 
 ## Colors
 
-- **`background`**: cor média da imagem de fundo. Cobre a falha de carregamento, que hoje deixaria
-  texto branco sobre branco, e serve para `theme_color` e `background_color`.
-- **`scrim`**: preto a 30% entre a imagem e o texto.
-- **`on-background`**: todo texto, ícone e divisor sobre o fundo.
-- **`primary`** e variações: botões da configuração. `#CACBCC` é o cinza que o branco a 75% de
-  opacidade já produz sobre o fundo atual, agora opaco e estável.
-- **`secondary`** e **`secondary-container`**: botões principal e secundário do tour.
-- **`surface`**, **`on-surface`**, **`on-surface-variant`**: campos e balão do tour.
-- **`outline`**: trilho do volume. **`error`**: borda de campo inválido, só sobre `surface`.
-- **`overlay`**: escurece a tela durante o tour.
-- **`focus`** sobre o fundo escuro e **`focus-on-surface`** sobre superfícies claras.
+- **`background`**: average color of the background image. It covers a loading failure, which today would
+  leave white text on white, and is used for `theme_color` and `background_color`.
+- **`scrim`**: 30% black between the image and the text.
+- **`on-background`**: all text, icons and dividers over the background.
+- **`primary`** and variations: configuration buttons. `#CACBCC` is the gray that white at 75% opacity
+  already produces over the current background, now opaque and stable.
+- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour.
+- **`surface`**, **`on-surface`**, **`on-surface-variant`**: fields and tour balloon.
+- **`outline`**: volume rail. **`error`**: border of an invalid field, only over `surface`.
+- **`overlay`**: darkens the screen during the tour.
+- **`focus`** over the dark background and **`focus-on-surface`** over light surfaces.
 
-### Contraste
+### Contrast
 
-Metas: 4,5:1 para texto (WCAG AA), 3:1 para partes gráficas necessárias e **7:1 para texto sobre a
-imagem**, como margem para a compressão de vídeo. Razões calculadas pela fórmula da WCAG 2; cores com
-transparência foram compostas sobre o fundo antes do cálculo.
+Targets: 4.5:1 for text (WCAG AA), 3:1 for necessary graphical parts and **7:1 for text over the image**,
+as a margin for video compression. Ratios calculated with the WCAG 2 formula; colors with transparency
+were composited over the background before the calculation.
 
-O pior caso da imagem é seu pixel mais claro, `rgb(120, 124, 133)`, em x=1136, y=3 do arquivo de
-1440×900. Medido no app em nove tamanhos de janela, ele cai atrás do menu em 1200×900; ali só há ícones,
-que pedem 3:1, e os textos ficaram em 5,04:1 ou mais. Como títulos longos e telas novas podem ocupar
-qualquer posição, a regra usa o pior pixel para todo texto sobre a imagem.
+The worst case of the image is its lightest pixel, `rgb(120, 124, 133)`, at x=1136, y=3 of the 1440×900
+file. Measured in the app at nine window sizes, it falls behind the menu at 1200×900; there are only icons
+there, which need 3:1, and the texts were at 5.04:1 or more. Since long titles and new screens can occupy
+any position, the rule uses the worst pixel for all text over the image.
 
-| Combinação | Hoje | Proposta |
+| Combination | Today | Proposal |
 |---|---|---|
-| Texto branco sobre o pixel mais claro | **4,18, reprova para texto** | 7,26 (com `scrim`) |
-| Texto branco sobre a cor média da imagem | 13,65 | 16,30 (com `scrim`) |
-| Texto branco se a imagem não carregar | **1,00, reprova** | 13,65 (`background`) |
-| Botão: texto sobre o botão | 12,06 | 12,93 |
-| Botão com ponteiro | igual ao normal | 21,00 |
-| Botão desabilitado | igual ao normal | 6,64 |
-| Botão sobre o pixel mais claro (gráfico) | não medido | 4,47 |
-| Campo: ícone sobre branco | 10,41 | 10,37 |
-| Campo: borda de erro sobre branco | 5,81 | 5,81 |
-| Tour: texto sobre branco | 10,41 | 10,37 |
-| Tour: botão principal | 6,42 | 9,91 |
-| Tour: botão principal com ponteiro | **3,54, reprova** | 13,65 |
-| Tour: botão secundário | 9,77 | 9,25 |
-| Tour: botão secundário com ponteiro | 8,50 | 7,31 |
-| Seletor do timer: item ativo | **2,50, reprova** | sai com a #22 |
-| Seletor do timer: cabeçalho `mm`/`ss` | **2,46, reprova** | sai com a #22 |
-| Volume: preenchimento sobre o trilho (gráfico) | **1,44, reprova** | 3,16 |
-| Foco sobre superfície clara (gráfico) | não há foco próprio | 9,91 |
+| White text over the lightest pixel | **4.18, fails for text** | 7.26 (with `scrim`) |
+| White text over the average color of the image | 13.65 | 16.30 (with `scrim`) |
+| White text if the image does not load | **1.00, fails** | 13.65 (`background`) |
+| Button: text over the button | 12.06 | 12.93 |
+| Button on hover | same as normal | 21.00 |
+| Disabled button | same as normal | 6.64 |
+| Button over the lightest pixel (graphical) | not measured | 4.47 |
+| Field: icon over white | 10.41 | 10.37 |
+| Field: error border over white | 5.81 | 5.81 |
+| Tour: text over white | 10.41 | 10.37 |
+| Tour: main button | 6.42 | 9.91 |
+| Tour: main button on hover | **3.54, fails** | 13.65 |
+| Tour: secondary button | 9.77 | 9.25 |
+| Tour: secondary button on hover | 8.50 | 7.31 |
+| Timer picker: active item | **2.50, fails** | removed with #22 |
+| Timer picker: `mm`/`ss` header | **2.46, fails** | removed with #22 |
+| Volume: fill over the rail (graphical) | **1.44, fails** | 3.16 |
+| Focus over a light surface (graphical) | no focus style of its own | 9.91 |
 
-O trilho do volume contra o pixel mais claro do fundo, com `scrim`, fica em 2,30:1. É aceitável porque
-o preenchimento e o cursor brancos identificam o controle e o valor.
+The volume rail against the lightest pixel of the background, with `scrim`, is at 2.30:1. This is
+acceptable because the white fill and handle identify the control and the value.
 
 ## Typography
 
-- **Bungee** (`display`): só o título da sala. É larga, pesada e resiste à compressão.
-- **Iceland** (`subtitle`, `headline`, `label`): subtítulo, título da configuração, rótulos e botões.
-  Tem traço fino: nunca abaixo de 20px, nem em texto corrido.
-- **Avenir, Helvetica, Arial** (`timer`, `body`, `body-strong`): fontes do sistema. O resultado varia
-  por máquina: a Avenir só aparece onde já está instalada, e o projeto não a distribui.
+- **Bungee** (`display`): only the room title. It is wide, heavy and withstands compression.
+- **Iceland** (`subtitle`, `headline`, `label`): subtitle, configuration title, labels and buttons.
+  It has thin strokes: never below 20px, nor in running text.
+- **Avenir, Helvetica, Arial** (`timer`, `body`, `body-strong`): system fonts. The result varies by
+  machine: Avenir only appears where it is already installed, and the project does not distribute it.
 
-Mudanças em relação ao que existe:
+Changes from what exists:
 
-- **Peso 400 em Bungee e Iceland.** As duas só existem nesse peso; o `bold` atual é um negrito
-  sintético do navegador, que fecha os vãos das letras.
-- **Timer de 57px para 72px**, igual ao título. É a informação mais consultada pelo público e a de
-  traço mais fino. `tnum` evita que os dígitos se movam a cada segundo.
-- **Texto mínimo de 16px**, inclusive no celular, onde hoje rodapé e campos caem para 10px.
-- **O tour usa `body`.** Hoje ele aparece em Times, porque é criado fora de `#app`.
+- **Weight 400 in Bungee and Iceland.** Both exist only in that weight; the current `bold` is a synthetic
+  bold made by the browser, which closes the gaps in the letters.
+- **Timer from 57px to 72px**, the same as the title. It is the information the audience checks most and
+  the one with the thinnest strokes. `tnum` keeps the digits from moving every second.
+- **Minimum text of 16px**, including on phones, where the footer and fields drop to 10px today.
+- **The tour uses `body`.** Today it appears in Times, because it is created outside `#app`.
 
-O grupo `sm` vale até 600px; `body` e `body-strong` não mudam. A Iceland não tem o caractere `…`.
+The `sm` group applies up to 600px; `body` and `body-strong` do not change. Iceland does not have the `…`
+character.
 
 ## Layout
 
-Coluna única centralizada. A escala de espaços é a que o código já usa: 5, 10, 15, 25, 50 e 75px.
+Single centered column. The spacing scale is the one the code already uses: 5, 10, 15, 25, 50 and 75px.
 
-- **Ponto de quebra:** um só, 600px (`max-width: 600px` é celular).
-- **Tela inicial:** conteúdo centralizado nos dois eixos; `2xl` entre a mensagem e o timer.
-- **Configuração:** coluna de 40% da largura (80% no celular), a 10vh do topo; `lg` entre os campos e
-  entre os botões, `2xl` antes dos botões.
-- **Menu:** canto superior direito. **Player:** canto inferior esquerdo, a `lg` das bordas.
-  **Rodapé:** centralizado na base.
-- **Página:** 100% da janela, com altura mínima `page-min-height`.
-- **Alvos de toque:** `control-height` (44px) nos dois eixos, mesmo quando o ícone tem 24px.
+- **Breakpoint:** only one, 600px (`max-width: 600px` is a phone).
+- **Home screen:** content centered on both axes; `2xl` between the message and the timer.
+- **Configuration:** column with 40% of the width (80% on phones), 10vh from the top; `lg` between the
+  fields and between the buttons, `2xl` before the buttons.
+- **Menu:** top right corner. **Player:** bottom left corner, `lg` from the edges.
+  **Footer:** centered at the bottom.
+- **Page:** 100% of the window, with minimum height `page-min-height`.
+- **Touch targets:** `control-height` (44px) on both axes, even when the icon is 24px.
 
 ## Elevation & Depth
 
-Interface plana. Só o balão do tour flutua, com `0 1px 4px rgba(0, 0, 0, 0.2)` e o `overlay` atrás.
-Não use sombra em texto nem em botões: a compressão a transforma em borrão.
+Flat interface. Only the tour balloon floats, with `0 1px 4px rgba(0, 0, 0, 0.2)` and the `overlay` behind.
+Do not use shadows on text or buttons: compression turns them into a blur.
 
 ## Shapes
 
-`sm` em campos e botões do tour, `md` no balão e no destaque do tour, `lg` nos botões, `full` no
-volume. O `lg` arredonda os 7,5px atuais para um valor inteiro. Divisores usam `stroke`.
+`sm` on fields and tour buttons, `md` on the tour balloon and highlight, `lg` on buttons, `full` on the
+volume. `lg` rounds the current 7.5px to a whole number. Dividers use `stroke`.
 
 ## Motion & Micro-interaction
 
-- `state-change`: controles que aparecem, ponteiro e foco. `surface-enter`: volume e tour.
-- Anime só `opacity` e `transform`; não anime largura.
-- Nada se move em repetição. Só os dígitos do timer mudam sozinhos: movimento contínuo consome a taxa
-  de bits do vídeo e piora a nitidez do texto.
-- Com `prefers-reduced-motion: reduce`, sem transições nem rolagem suave.
-- A confirmação "Saved" dura 2s. O tour começa 3s após a abertura, só na primeira visita.
+- `state-change`: controls that appear, hover and focus. `surface-enter`: volume and tour.
+- Animate only `opacity` and `transform`; do not animate width.
+- Nothing moves in a loop. Only the timer digits change by themselves: continuous motion consumes the
+  video bitrate and makes the text less sharp.
+- With `prefers-reduced-motion: reduce`, no transitions or smooth scrolling.
+- The "Saved" confirmation lasts 2s. The tour starts 3s after opening, only on the first visit.
 
 ## Voice & Content Strategy
 
-- **Tom:** acolhedor, breve e claro. Sem jargão, ironia ou excesso de reticências.
-- **Forma:** frases curtas, só a primeira letra maiúscula. A Bungee já exibe tudo em maiúsculas; não
-  escreva o texto em caixa alta.
-- **Termos:** "meeting", "timer", "song", "options". Um termo por conceito.
-- **Botões:** verbo ou resultado: "Save", "Next". A confirmação troca o rótulo: "Saved".
-- **Erros:** diga o que houve e o que fazer: "Invalid link. Paste a YouTube video URL."
-- **Tempo:** `mm:ss`, sempre com dois dígitos.
-- **Idioma:** inglês hoje; português entra com a #43, com as mesmas regras.
+- **Tone:** welcoming, brief and clear. No jargon, irony or excessive ellipses.
+- **Form:** short sentences, with only the first letter capitalized. Bungee already displays everything in
+  capitals; do not write the text in all caps.
+- **Terms:** "meeting", "timer", "song", "options". One term per concept.
+- **Buttons:** verb or result: "Save", "Next". The confirmation changes the label: "Saved".
+- **Errors:** say what happened and what to do: "Invalid link. Paste a YouTube video URL."
+- **Time:** `mm:ss`, always with two digits.
+- **Language:** English today; Portuguese arrives with #43, under the same rules.
 
 ## Components
 
-Foco, em todos: anel de `stroke` com 2px de afastamento, em `focus` sobre o fundo e
-`focus-on-surface` sobre superfícies claras. Nunca remova o contorno sem pôr este no lugar. Todo
-controle visível só com ponteiro também aparece com foco e toque.
+Focus, on all of them: a `stroke` ring with a 2px offset, in `focus` over the background and
+`focus-on-surface` over light surfaces. Never remove the outline without putting this one in its place.
+Every control visible only on hover also appears on focus and touch.
 
-| Componente | Normal | Ponteiro | Ativo | Desabilitado | Erro |
+| Component | Normal | Hover | Active | Disabled | Error |
 |---|---|---|---|---|---|
-| **Botão** | `button` | `button-hover` | `button-active` | `button-disabled`, cursor `not-allowed`; vale durante o "Saved" | não se aplica; o erro fica no campo |
-| **Campo** | `field`, rótulo em `label` acima | sem mudança | com foco: anel | fundo `primary-disabled` | `field-error-border` e mensagem em `body` com ícone, abaixo do campo |
-| **Menu** | `menu-item`, só ícone, com nome acessível | sem mudança; cursor de mão | navega para a tela | não há | não há |
-| **Volume** | ícone mudo, sem trilho | com som: mostra trilho e valor | com som: ícone de volume | mudo ou zero: trilho oculto | não há |
-| **Timer** | dígitos; a engrenagem só fica fixa em `00:00` | mostra engrenagem e pausa | editando: dois `field` e confirmar | sem tempo: pausa oculta | `field-error-border` no campo |
-| **Player** | vídeo sem borda | mostra `player-handle`: alvo de 44px, ícone em `icon` | arrastando: sem mudança | "Show player" desmarcado: oculto | mensagem do próprio YouTube |
-| **Tour** | `tour`, `tour-button`, `tour-button-secondary` | variações `-hover` | igual ao ponteiro | não há | não há |
+| **Button** | `button` | `button-hover` | `button-active` | `button-disabled`, `not-allowed` cursor; applies during "Saved" | not applicable; the error stays on the field |
+| **Field** | `field`, label in `label` above | no change | focused: ring | `primary-disabled` background | `field-error-border` and a message in `body` with an icon, below the field |
+| **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen | none | none |
+| **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
+| **Timer** | digits; the gear only stays visible at `00:00` | shows gear and pause | editing: two `field` and confirm | no time: pause hidden | `field-error-border` on the field |
+| **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message |
+| **Tour** | `tour`, `tour-button`, `tour-button-secondary` | `-hover` variations | same as hover | none | none |
 
-- **Título e subtítulo** são editáveis no lugar. O foco usa o anel padrão.
-- **Caixa de seleção:** nativa, com rótulo em `body`. **Rodapé:** `body`, links em `body-strong`.
+- **Title and subtitle** are editable in place. Focus uses the default ring.
+- **Checkbox:** native, with its label in `body`. **Footer:** `body`, links in `body-strong`.
 
-### Iconografia
+### Iconography
 
-Font Awesome Free 5, estilo sólido; marcas só para GitHub e YouTube. Ícones de controle usam `icon`;
-os do título acompanham o tamanho do texto. Não misture famílias de ícones.
+Font Awesome Free 5, solid style; brands only for GitHub and YouTube. Control icons use `icon`; the ones in
+the title follow the text size. Do not mix icon families.
 
 ## Do's and Don'ts
 
-- **Faça:** use os tokens pela função. Se faltar um, proponha-o aqui antes de escrever o valor no código.
-- **Faça:** confira a tela reduzida a cerca de 480px de largura; título, subtítulo e timer devem
-  continuar legíveis.
-- **Faça:** meça o contraste no ponto mais claro de qualquer fundo novo.
-- **Faça:** indique estado por forma ou texto, além da cor.
-- **Não faça:** usar `opacity` para clarear texto ou botão; o contraste passa a depender do fundo.
-- **Não faça:** herdar cores padrão de bibliotecas (azul, verde).
-- **Não faça:** usar negrito em Bungee ou Iceland.
-- **Não faça:** colocar controles ou texto novo competindo com título, subtítulo e timer.
-- **Não faça:** adicionar fundo animado, vídeo de fundo ou animação contínua.
+- **Do:** use the tokens by their role. If one is missing, propose it here before writing the value in code.
+- **Do:** check the screen reduced to about 480px wide; title, subtitle and timer must remain legible.
+- **Do:** measure the contrast at the lightest point of any new background.
+- **Do:** indicate state by shape or text, in addition to color.
+- **Don't:** use `opacity` to lighten text or a button; the contrast then depends on the background.
+- **Don't:** inherit default library colors (blue, green).
+- **Don't:** use bold in Bungee or Iceland.
+- **Don't:** add new controls or text that compete with the title, subtitle and timer.
+- **Don't:** add an animated background, background video or continuous animation.
 
-## Inventário
+## Inventory
 
-Valores em uso no código em v1.4.0 e o destino de cada um. "Eliminar" significa que o valor não deve
-sobreviver à aplicação dos tokens.
+Values in use in the code at v1.4.0 and the destination of each one. "Remove" means that the value must not
+survive the application of the tokens.
 
-### Código próprio
+### Own code
 
-| Valor atual | Onde | Destino |
+| Current value | Where | Destination |
 |---|---|---|
-| `Bungee`, `bold` | título (`Home.vue`) | `display`; eliminar o negrito |
-| `bold` com Iceland | botões da configuração (`Configure.vue`) | `label`; eliminar o negrito |
-| `bold` | botão principal do tour (`Home.vue`) | `body-strong` |
-| `bold` | links do rodapé (`MadeWithLove.vue`) | `body-strong` |
-| `Iceland` | subtítulo, configuração | `subtitle`, `headline`, `label` |
+| `Bungee`, `bold` | title (`Home.vue`) | `display`; remove the bold |
+| `bold` with Iceland | configuration buttons (`Configure.vue`) | `label`; remove the bold |
+| `bold` | main tour button (`Home.vue`) | `body-strong` |
+| `bold` | footer links (`MadeWithLove.vue`) | `body-strong` |
+| `Iceland` | subtitle, configuration | `subtitle`, `headline`, `label` |
 | `Avenir, Helvetica, Arial, sans-serif` | `#app` | `body`, `body-strong`, `timer` |
-| `white`, `black`, `transparent` | texto, botões, campos | `on-background`, `surface`, `on-surface`, `on-primary`; `transparent` fica |
-| `#3f434c` | botão do tour | `secondary` |
-| `#ffffff` | `site.webmanifest`: `theme_color` e `background_color` | eliminar; usar `background` |
-| `opacity: 0.75` | botões, ícone do campo | eliminar; `primary`, `on-surface-variant` |
-| `opacity: 0`, `opacity: 1` | controles ocultos e visíveis | ficam: são estados, não cores |
-| `4.5em` | título e subtítulo (72px; 45px no celular) | `display`, `subtitle` |
-| `4em` | título da configuração (64px; 40px no celular) | `headline` |
-| `3.75em`, `0.95em`, `0.9em` | timer (57px; 36px no celular); `0.9em` também nos ícones de botão | `timer`; `icon` |
-| `1.5em` | rótulos e botões (24px); menu e ícone do campo no celular | `label`; `icon` |
-| `1.1em`, `1em`, `0.85em` | "Show player", campo, versão no rodapé | `body` |
-| `1.25em` | ícone do GitHub (seletor que nunca casa) | eliminar |
-| `1.15em`, `0.4em`, `0.6em`, `0.75em`, `0.85em` | ícones do menu, timer e campo; seletor do timer | `icon`; `body` no seletor |
-| `10px` em `html, body` até 600px | reduz todos os textos no celular | eliminar; grupo `sm` |
-| `3px`, `5px` | margens; `5px` também no destaque do tour | `xs`; `rounded.md` |
-| `10px`, `15px`, `25px`, `50px`, `75px` | margens, espaços, trilho e altura do timer | `sm`, `md`, `lg`, `xl`, `2xl` |
-| `20` | distância do balão do tour | `lg` |
-| `0px`, `-5px` | margem do `body` e volume oculto; ajuste do menu no celular | `0px` fica; eliminar `-5px` |
-| `0.5em`, `0.75em` | margem dos divisores | `lg`, `sm` |
-| `2%` | recuo do texto no campo | `sm` |
-| `2.5em`, `8.75em` | deslocamento dos controles do timer | eliminar; `sm` entre itens |
-| `2px` | divisores | `stroke` |
-| `22px`, `25px`, `40px` | altura de campo e botão | `control-height` |
-| `150px` | largura do botão | `button-width` |
-| `500px` | altura mínima da página | `page-min-height` |
-| `100vh`, `100vw`, `100%`, `90%` | página, tela inicial e larguras cheias | regras de Layout |
-| `10vh`, `30%`, `40%`, `10%`, `80%` | coluna da configuração | regras de Layout; centralizar em vez de `30%` e `10%` |
-| `600px` | ponto de quebra | regra de Layout |
-| `border-radius: 3px` | campo | `rounded.sm` |
-| `border-radius: 7.5px` | botão | `rounded.lg` |
-| `0.1s linear` | controles do timer | `state-change` |
-| `all 0.2s linear` | volume | `surface-enter`, só `opacity` |
-| `2000`, `3000` ms | "Saved" e início do tour | regras de Motion |
-| `outline: none` | campo | eliminar; `focus-ring` |
+| `white`, `black`, `transparent` | text, buttons, fields | `on-background`, `surface`, `on-surface`, `on-primary`; `transparent` stays |
+| `#3f434c` | tour button | `secondary` |
+| `#ffffff` | `site.webmanifest`: `theme_color` and `background_color` | remove; use `background` |
+| `opacity: 0.75` | buttons, field icon | remove; `primary`, `on-surface-variant` |
+| `opacity: 0`, `opacity: 1` | hidden and visible controls | stay: they are states, not colors |
+| `4.5em` | title and subtitle (72px; 45px on phones) | `display`, `subtitle` |
+| `4em` | configuration title (64px; 40px on phones) | `headline` |
+| `3.75em`, `0.95em`, `0.9em` | timer (57px; 36px on phones); `0.9em` also in button icons | `timer`; `icon` |
+| `1.5em` | labels and buttons (24px); menu and field icon on phones | `label`; `icon` |
+| `1.1em`, `1em`, `0.85em` | "Show player", field, version in the footer | `body` |
+| `1.25em` | GitHub icon (selector that never matches) | remove |
+| `1.15em`, `0.4em`, `0.6em`, `0.75em`, `0.85em` | menu, timer and field icons; timer picker | `icon`; `body` in the picker |
+| `10px` on `html, body` up to 600px | reduces all texts on phones | remove; `sm` group |
+| `3px`, `5px` | margins; `5px` also in the tour highlight | `xs`; `rounded.md` |
+| `10px`, `15px`, `25px`, `50px`, `75px` | margins, spacing, rail and timer height | `sm`, `md`, `lg`, `xl`, `2xl` |
+| `20` | distance of the tour balloon | `lg` |
+| `0px`, `-5px` | `body` margin and hidden volume; menu adjustment on phones | `0px` stays; remove `-5px` |
+| `0.5em`, `0.75em` | divider margins | `lg`, `sm` |
+| `2%` | text indent in the field | `sm` |
+| `2.5em`, `8.75em` | offset of the timer controls | remove; `sm` between items |
+| `2px` | dividers | `stroke` |
+| `22px`, `25px`, `40px` | field and button height | `control-height` |
+| `150px` | button width | `button-width` |
+| `500px` | minimum page height | `page-min-height` |
+| `100vh`, `100vw`, `100%`, `90%` | page, home screen and full widths | Layout rules |
+| `10vh`, `30%`, `40%`, `10%`, `80%` | configuration column | Layout rules; center instead of `30%` and `10%` |
+| `600px` | breakpoint | Layout rule |
+| `border-radius: 3px` | field | `rounded.sm` |
+| `border-radius: 7.5px` | button | `rounded.lg` |
+| `0.1s linear` | timer controls | `state-change` |
+| `all 0.2s linear` | volume | `surface-enter`, only `opacity` |
+| `2000`, `3000` ms | "Saved" and tour start | Motion rules |
+| `outline: none` | field | remove; `focus-ring` |
 
-### Estilos importados de bibliotecas
+### Styles imported from libraries
 
-As cores abaixo nunca foram escolhidas pelo projeto. As dimensões desses arquivos saem junto com eles;
-as que continuam valendo estão nos tokens.
+The colors below were never chosen by the project. The dimensions in these files go away with them; the
+ones that remain valid are in the tokens.
 
-| Arquivo | Cores e outros valores | Destino |
+| File | Colors and other values | Destination |
 |---|---|---|
 | `shepherd.css` | `#fff`, `rgba(0,0,0,.75)`, `#f1f2f3`, `#d6d9db` | `surface`, `on-surface-variant`, `secondary-container`, `secondary-container-hover` |
-| `shepherd.css` | `3px`, `5px`, `400px`; `rgba(0,0,0,.2)` | `rounded.sm`, `rounded.md`, `tour-max-width`; sombra em Elevation |
-| `shepherd.css` | `#3288e6`, `#196fcc`, `hsla(0,0%,100%,.75)` | eliminar; `secondary`, `secondary-hover`, `on-secondary` |
-| `shepherd.css` | `#e6e6e6`, `hsla(0,0%,50.2%,.75)` | sem uso: o tour não tem título nem botão de fechar |
-| `shepherd.css` | `.3s`, `.5s`; fonte padrão do navegador, 13,33px nos botões | eliminar; `surface-enter`, `state-change`, `body` |
+| `shepherd.css` | `3px`, `5px`, `400px`; `rgba(0,0,0,.2)` | `rounded.sm`, `rounded.md`, `tour-max-width`; shadow in Elevation |
+| `shepherd.css` | `#3288e6`, `#196fcc`, `hsla(0,0%,100%,.75)` | remove; `secondary`, `secondary-hover`, `on-secondary` |
+| `shepherd.css` | `#e6e6e6`, `hsla(0,0%,50.2%,.75)` | unused: the tour has no title or close button |
+| `shepherd.css` | `.3s`, `.5s`; browser default font, 13.33px on buttons | remove; `surface-enter`, `state-change`, `body` |
 | `VueTimepicker.css` | `#c03` | `error` |
-| `VueTimepicker.css` | `#fff`, `#161616`, `#d2d2d2`, `#797979`, `#a5a5a5`, `#41b883`, `rgba(0,0,0,.08)`, `rgba(0,0,0,.15)` | eliminar com a #22; `field` |
-| `antd.css` | `#fff`, `whitesmoke`, `#e1e1e1`, `#e8e8e8`, `#ddd`, `#a7a7a7`, `#9cd5ff`, `#69c0ff`, `#36abff`, `rgba(54, 171, 255, 0.2)` | eliminar com a #24; `volume-rail`, `volume-fill` |
-| `antd.css` | `rgba(0, 0, 0, 0.75)`, `rgba(0, 0, 0, 0.15)`, `14px`, `0.3s` | eliminar com a #24; valor em `body` |
-| `VueDraggableResizable.css` | `#000`, `#eee`, `#333`, `768px` | eliminar; só `player-handle` |
+| `VueTimepicker.css` | `#fff`, `#161616`, `#d2d2d2`, `#797979`, `#a5a5a5`, `#41b883`, `rgba(0,0,0,.08)`, `rgba(0,0,0,.15)` | remove with #22; `field` |
+| `antd.css` | `#fff`, `whitesmoke`, `#e1e1e1`, `#e8e8e8`, `#ddd`, `#a7a7a7`, `#9cd5ff`, `#69c0ff`, `#36abff`, `rgba(54, 171, 255, 0.2)` | remove with #24; `volume-rail`, `volume-fill` |
+| `antd.css` | `rgba(0, 0, 0, 0.75)`, `rgba(0, 0, 0, 0.15)`, `14px`, `0.3s` | remove with #24; value in `body` |
+| `VueDraggableResizable.css` | `#000`, `#eee`, `#333`, `768px` | remove; only `player-handle` |
 
-## Licenças
+## Licenses
 
-Consultadas na fonte em 25/12/2026.
+Checked at the source on 2026-12-25.
 
-| Item | Licença | Fonte |
+| Item | License | Source |
 |---|---|---|
 | Bungee | SIL OFL 1.1, © The Bungee Project Authors | [google/fonts, `ofl/bungee`](https://github.com/google/fonts/tree/main/ofl/bungee) |
-| Iceland | SIL OFL 1.1, © 2011 Cyreal, nome reservado "Iceland" | [google/fonts, `ofl/iceland`](https://github.com/google/fonts/tree/main/ofl/iceland) |
-| Avenir, Helvetica, Arial | não distribuídas; usadas só se instaladas na máquina | não se aplica |
-| Font Awesome Free 5.14.0 | ícones CC BY 4.0, fontes SIL OFL 1.1, código MIT; marcas pertencem aos donos | cabeçalho dos arquivos em `public/libs/fontawesome` e [`LICENSE.txt`](https://github.com/FortAwesome/Font-Awesome/blob/5.14.0/LICENSE.txt) |
-| `background-dark.jpg` e o fundo de `website-card.jpg` | origem desconhecida, a confirmar com o mantenedor | entrou no commit `2386783`, sem autoria, licença ou metadados |
-| Ícone do app (ampulheta) | origem desconhecida, a confirmar com o mantenedor | versão atual entrou no commit `bcde900`, sem autoria ou licença |
+| Iceland | SIL OFL 1.1, © 2011 Cyreal, reserved name "Iceland" | [google/fonts, `ofl/iceland`](https://github.com/google/fonts/tree/main/ofl/iceland) |
+| Avenir, Helvetica, Arial | not distributed; used only if installed on the machine | not applicable |
+| Font Awesome Free 5.14.0 | icons CC BY 4.0, fonts SIL OFL 1.1, code MIT; brands belong to their owners | header of the files in `public/libs/fontawesome` and [`LICENSE.txt`](https://github.com/FortAwesome/Font-Awesome/blob/5.14.0/LICENSE.txt) |
+| `background-dark.jpg` and the background of `website-card.jpg` | unknown origin, to be confirmed with the maintainer | added in commit `2386783`, with no authorship, license or metadata |
+| App icon (hourglass) | unknown origin, to be confirmed with the maintainer | current version added in commit `bcde900`, with no authorship or license |
 
-Ao hospedar as fontes (#37), inclua o texto da OFL. Pela
-[FAQ da OFL](https://openfontlicense.org/ofl-faq/) (2.6), gerar um subconjunto é modificar a fonte, e a
-versão modificada normalmente não pode usar um nome reservado: para a Iceland, renomeie ou peça
-permissão. Ao trocar o Font Awesome por SVG no código, mantenha o comentário de atribuição.
+When hosting the fonts (#37), include the OFL text. According to the
+[OFL FAQ](https://openfontlicense.org/ofl-faq/) (2.6), generating a subset is modifying the font, and the
+modified version normally cannot use a reserved name: for Iceland, rename it or ask for permission. When
+replacing Font Awesome with SVG in the code, keep the attribution comment.

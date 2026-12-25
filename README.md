@@ -1,23 +1,72 @@
 # Meeting Waiting Room
 
-Meeting Waiting Room is a simple application built using [Vue.js](https://vuejs.org/) and [Vite](https://vite.dev/) intended to be used in virtual classes before it starts. Try online on https://hsborges.github.io/waiting-room.
+[![check](https://github.com/hsborges/waiting-room/actions/workflows/check.yml/badge.svg?branch=master)](https://github.com/hsborges/waiting-room/actions/workflows/check.yml)
+[![Version](https://img.shields.io/github/package-json/v/hsborges/waiting-room)](CHANGELOG.md)
+[![License](https://img.shields.io/github/license/hsborges/waiting-room)](LICENSE.md)
 
-![Screenshot](screenshot.png)
+> **Em português:** uma sala de espera para reuniões e aulas virtuais. Compartilhe a tela com um título, uma contagem regressiva e música enquanto as pessoas chegam. Funciona no navegador, sem cadastro: [abra a demonstração](https://hsborges.github.io/waiting-room/). Para rodar localmente, veja os comandos em [Development](#development). O app e o restante desta página estão em inglês.
+
+A waiting room for virtual meetings and classes. People who arrive early see, on the shared screen, the name of the meeting and how long until it starts, with background music, instead of an empty screen.
+
+**[Open the demo](https://hsborges.github.io/waiting-room/)**: it runs in the browser, with nothing to install and no account.
+
+![Waiting room with the title "Algorithms class", the subtitle "Starting in a few minutes" and the countdown at 04:59, in white on a dark background](screenshot.webp)
+
+## Features
+
+- Editable title and subtitle.
+- Countdown of up to 59 minutes and 59 seconds, with pause.
+- Looping background music: the track that comes with the app, or a YouTube video or playlist.
+- Volume control and an optional on-screen YouTube player, which can be moved and resized.
+- Texts and music saved in your own browser.
+- Guided tour on the first visit.
+
+## How to use
+
+1. Open the [demo](https://hsborges.github.io/waiting-room/), which runs the latest published version.
+2. Click the gear in the top right corner, fill in _Title_, _Subtitle_ and, if you want, _Song_, and click _Save_. The house icon takes you back to the room.
+3. Click the gear next to the countdown, enter the minutes and seconds, and confirm.
+4. Click the speaker to turn on the sound, which starts off.
+5. Share your screen in the meeting, with audio if you are using music.
+
+Good to know:
+
+- In _Song_, use a YouTube link that contains `v=` (video) or `list=` (playlist). Short links, such as `youtu.be`, do not work yet ([#33](https://github.com/hsborges/waiting-room/issues/33)).
+- You can also click the title or subtitle and edit it in place, but that change is lost when you switch screens or reload the page.
+- Reloading the page resets the countdown.
 
 ## Development
 
-Use the Node.js version in `.nvmrc` (`nvm use`), then run `yarn install --frozen-lockfile` and `yarn serve` or `yarn build`.
+Requirements: Git, [Node.js](https://nodejs.org/) in the version from [`.nvmrc`](.nvmrc) and [Yarn 1](https://classic.yarnpkg.com/) (`npm install --global yarn`).
 
-## Analytics
+```sh
+git clone https://github.com/hsborges/waiting-room.git
+cd waiting-room
+yarn install --frozen-lockfile
+yarn serve
+```
 
-Google Analytics is optional and disabled by default. To enable it on the published site, create a repository variable named `ANALYTICS_ID` (_Settings > Secrets and variables > Actions > Variables_) with a GA4 measurement ID (`G-XXXXXXXXXX`); it takes effect on the next deploy. For local builds, set `VITE_ANALYTICS` instead.
+Open the address that the command prints, <http://localhost:5173> by default. The page updates when the code changes.
 
-When the ID is empty, nothing is loaded from or sent to Google Analytics. When it is set, each page load sends a page view to Google (page address and title, language, screen size, browser and operating system) and stores the `_ga` and `_ga_<ID>` cookies to tell visitors and sessions apart; a short note in the footer tells visitors about them. Settings of the Google Analytics property may enable further events.
+The app is a static site, with no backend, built with [Vue.js](https://vuejs.org/) and [Vite](https://vite.dev/). The architecture and the other commands, such as build and tests, are in [`AGENTS.md`](AGENTS.md).
+
+### Google Analytics
+
+It is optional and disabled by default: without an ID, nothing is loaded from or sent to Google Analytics.
+
+- **On the published site:** create a repository variable named `ANALYTICS_ID` (_Settings > Secrets and variables > Actions > Variables_) with a GA4 measurement ID (`G-XXXXXXXXXX`). It takes effect on the next deploy.
+- **In local builds:** set `VITE_ANALYTICS`.
+
+With an ID, each page load sends a page view to Google (page address and title, language, screen size, browser and operating system) and stores the `_ga` and `_ga_<ID>` cookies, which tell visitors and sessions apart. A note in the footer tells visitors about them. The settings of the Google Analytics property may enable further events.
 
 ## Contributing
 
-Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the flow, from the issue to the merge.
+Pull requests are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) shows the way from the issue to the merge, and [`AGENTS.md`](AGENTS.md) has the project rules, for people and agents.
+
+## Security
+
+Found a vulnerability? Do not open an issue: follow [`SECURITY.md`](SECURITY.md).
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
+[MIT](LICENSE.md).

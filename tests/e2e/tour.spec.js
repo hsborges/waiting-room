@@ -18,14 +18,14 @@ test("shows the tour on the first visit only", async ({ page }) => {
   await page.clock.runFor(100);
   await expect(page.getByText("Welcome!")).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByText("configure a countdown timer")).toBeVisible();
+  await expect(page.getByText("Here you set the timer")).toBeVisible();
   await page.getByRole("button", { name: "Previous" }).click();
   await expect(page.getByText("Welcome!")).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByText("turn sound on/off")).toBeVisible();
+  await expect(page.getByText("turn the sound on or off")).toBeVisible();
   await page.getByRole("button", { name: "Close" }).click();
-  await expect(page.getByText("turn sound on/off")).toBeHidden();
+  await expect(page.getByText("turn the sound on or off")).toBeHidden();
 
   await page.reload();
   await expect(page.getByText("Starting soon")).toBeVisible();
@@ -43,7 +43,7 @@ test("moves through the tour with the keyboard and leaves with Escape", async ({
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByText("Welcome!")).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText("configure a countdown timer")).toBeVisible();
+  await expect(page.getByText("Here you set the timer")).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByText("Welcome!")).toBeVisible();
 

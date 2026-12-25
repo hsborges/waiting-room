@@ -11,4 +11,8 @@ app.use(compression());
 app.use("/waiting-room", express.static("dist"), (_request, response) =>
   response.status(404).send(notFound)
 );
-app.listen(4015, "localhost", () => console.log("Serving dist/ on port 4015"));
+app.listen(4015, "localhost", error => {
+  // Express 5 calls this also when the port is taken.
+  if (error) throw error;
+  console.log("Serving dist/ on port 4015");
+});

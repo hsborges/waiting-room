@@ -19,7 +19,7 @@ The address is `https://hsborges.github.io/waiting-room/`, with the final slash,
 - Use the offset of the meeting on its date, not only the name of the time zone. The countdown ends at the same instant for everyone.
 - A missing parameter keeps what the person already has in the browser: the saved text and song, and the countdown of the tab. A text that the person never changed appears in the language of their interface.
 - A link does not choose the language of the interface, and its texts are never translated.
-- An empty `title` or `subtitle` shows no text, and an empty `song` is the song that comes with the app.
+- An empty `title` shows the default title, in the language of the interface. An empty `subtitle` shows no text and takes no space, and an empty `song` is the song that comes with the app.
 - If a parameter is repeated, the first one counts. Unknown parameters are ignored.
 
 ## Examples

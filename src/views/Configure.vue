@@ -161,7 +161,7 @@ import { useLinkStore } from "@/store/modules/link";
 import { usePlayerStore } from "@/store/modules/player";
 import { useThemeStore } from "@/store/modules/theme";
 import { useUpdateStore } from "@/store/modules/update";
-import { MAX_TEXT_LENGTH } from "@/text";
+import { filledTitle, MAX_TEXT_LENGTH } from "@/text";
 import { THEMES } from "@/themes";
 import { applyUpdate } from "@/updates";
 import { parseYoutubeLink } from "@/youtube";
@@ -210,7 +210,7 @@ export default {
       const shown = (config: ConfigState) =>
         JSON.stringify({
           ...config,
-          title: config.title ?? this.texts.defaultTitle,
+          title: filledTitle(config.title) ?? this.texts.defaultTitle,
           subtitle: config.subtitle ?? this.texts.defaultSubtitle,
           song: config.song ?? "",
           showPlayer: hasPlayer(config.song) && config.showPlayer
@@ -270,6 +270,7 @@ export default {
       this.songError = isInvalid(this.config.song);
       if (this.songError) return;
       if (this.config.song !== this.song) this.turnOff();
+      this.config.title = filledTitle(this.config.title);
       useLinkStore().accept();
       useConfigStore().$patch(this.config);
       this.erased = null;

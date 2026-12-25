@@ -1,3 +1,4 @@
+import { MESSAGES } from "../../src/messages.ts";
 import { MAX_TEXT_LENGTH } from "../../src/text";
 import { THEMES } from "../../src/themes";
 import { expect, openConfig, openHome, test } from "./fixtures";
@@ -78,17 +79,92 @@ test("goes back to the previous text when it is emptied", async ({ page }) => {
   expect((await stored(page)).config.title).toBe("Algorithms");
 });
 
-test("can be edited again after it was left empty in the settings", async ({
+test("an empty subtitle takes no space, and the settings fill it again", async ({
+  page
+}) => {
+  const saveSubtitle = async text => {
+    await openConfig(page);
+    await page.getByTestId("subtitle").fill(text);
+    await page.getByText("Save", { exact: true }).click();
+    await openHome(page);
+    await expect(field(page, "Title")).toBeVisible();
+  };
+  for (const text of ["", "  "]) {
+    await saveSubtitle(text);
+    await expect(field(page, "Subtitle")).toHaveCount(0);
+    // Only the padding, the same as above the title.
+    const gap = await page.locator(".message").evaluate(message => {
+      const { bottom } = message.getBoundingClientRect();
+      return bottom - message.lastElementChild.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBe(15);
+    await expect(page.locator(".message > *")).toHaveCount(1);
+  }
+
+  await saveSubtitle("Back soon");
+  await page.reload();
+  await expect(field(page, "Subtitle")).toHaveText("Back soon");
+});
+
+for (const [language, locale] of [
+  ["en", "en-GB"],
+  ["pt", "pt-BR"]
+]) {
+  const texts = MESSAGES[language];
+  const title = texts.defaultTitle;
+
+  test.describe(`an empty title in ${locale}`, () => {
+    test.use({ locale });
+    const heading = page => page.getByRole("heading");
+
+    test("saved in the settings is the default one", async ({ page }) => {
+      const save = page.getByRole("button", {
+        name: new RegExp(`^(${texts.save}|${texts.saved})$`)
+      });
+      for (const text of ["", "  "]) {
+        await openConfig(page);
+        await page.getByTestId("title").fill("Algorithms");
+        await save.click();
+        await page.getByTestId("title").fill(text);
+        await save.click();
+        await expect(page.getByTestId("title")).toHaveValue(title);
+        expect((await stored(page)).config.title).toBeNull();
+        await openHome(page);
+        await expect(heading(page)).toHaveText(title);
+      }
+    });
+
+    test("is the default one in a link, not the saved one", async ({
+      page
+    }) => {
+      await type(page, texts.title, "Saved");
+      await page.keyboard.press("Enter");
+      await page.goto("./?title=&subtitle=");
+      await expect(heading(page)).toHaveText(title);
+      await expect(page.locator(".message > *")).toHaveCount(1);
+      await openConfig(page);
+      await expect(page.getByTestId("title")).toHaveValue(title);
+      expect((await stored(page)).config.title).toBe("Saved");
+    });
+
+    test("saved by an earlier version is the default one", async ({ page }) => {
+      await page.evaluate(() => {
+        const config = { title: "", subtitle: "Soon" };
+        localStorage.setItem("waiting-room", JSON.stringify({ config }));
+      });
+      await page.reload();
+      await expect(heading(page)).toHaveText(title);
+    });
+  });
+}
+
+test("an emptied title is not an unsaved change of the default", async ({
   page
 }) => {
   await openConfig(page);
-  await page.getByTestId("subtitle").fill("");
-  await page.getByText("Save", { exact: true }).click();
+  await page.getByTestId("title").fill("");
   await openHome(page);
-  await type(page, "Subtitle", "Back soon");
-  await page.keyboard.press("Enter");
-  await page.reload();
-  await expect(field(page, "Subtitle")).toHaveText("Back soon");
+  await expect(field(page, "Title")).toHaveText("Meeting");
 });
 
 test("pastes only the plain text", async ({ page }) => {

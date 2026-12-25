@@ -428,6 +428,7 @@ Every control visible only on hover also appears on focus and touch.
   offset of the focus ring, which is solid and replaces it. Touch has no hover: a tap focuses the text and shows the
   ring. Without interaction nothing says that they are editable, because the audience sees the screen. If the browser does not store
   the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
+  An empty title shows the default one. An empty subtitle takes no space, and the settings fill it again.
 - **End of the countdown:** "Starting now" takes the place of the digits, because `00:00` is also a timer
   that never started, and one text reads better from a distance than two. It does not move, blink or
   sound, and stays until a new countdown, for up to 6 hours. A link whose time has passed has only its notice.

@@ -65,7 +65,7 @@ export default {
   outline-offset: var(--spacing-stroke);
 }
 
-// Keeps a text left empty in the settings clickable.
+// Room for the caret while the text is empty.
 .editable:empty {
   display: inline-block;
   min-width: 1em;

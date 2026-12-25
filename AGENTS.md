@@ -31,6 +31,7 @@ Use Yarn 1; the lockfile is `yarn.lock`.
 | `yarn playwright install --only-shell chromium` | Download the browser used by the E2E tests. Run it once, before the first `yarn run check`, and again whenever the Playwright version changes |
 | `yarn test:e2e` | Build and run the E2E tests. To run them again on the current `dist/`, use `yarn playwright test` |
 | `yarn run check` | Validate everything, the same locally and in CI: lint without fixes, which also fails on warnings, build and E2E tests. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
+| `yarn lighthouse` | Build and measure `/` and `/config` with Lighthouse, the same as the `lighthouse` job in CI. Takes about two minutes and needs Chrome and port 4015 free, so it is not part of `yarn run check` |
 
 The E2E tests are in `tests/e2e/` and run against the production build, without a server or network access: `fixtures.js` serves `dist/` and simulates YouTube. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call. There are no unit tests yet (#28).
 
@@ -60,7 +61,19 @@ The [`pr-title`](.github/workflows/pr-title.yml) workflow checks the PR title in
 - `dist/index.html` keeps `lang`, `viewport`, `title`, `description` and the `og:` tags.
 - If `/` or `/config` changes, the PR includes the Lighthouse scores before and after, with the mobile profile, or states "não medido" (not measured). No category may drop without a justification.
 
-The CI measurement, the baseline and the targets belong to #15.
+The `lighthouse` job measures `/` and `/config` in every PR, with the mobile profile and the median of 5 runs. The scores are in the job summary and the reports in its `lighthouse` artifact.
+
+| Category | Target |
+|---|---|
+| SEO | 100 |
+| Accessibility | ≥ 95 |
+| Best Practices | ≥ 95 |
+| Performance | ≥ 90 |
+
+- Until the targets are met, `lighthouse-baseline.json` is the limit: the job fails when a score falls below `score - tolerance`.
+- Only Performance varies between runs of the same code. `/` tolerates 15 points because its score depends on when Google Fonts answers (#37); `/config` tolerates 3.
+- A PR that improves a score raises the baseline, using the values from CI. Lowering a score or raising a tolerance requires a justification in the PR.
+- `lighthouse-server.js` answers `/config` with `index.html`. The published site still returns 404 when it is opened directly (#34).
 
 ### 3. Issue and PR templates
 

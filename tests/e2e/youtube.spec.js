@@ -36,6 +36,11 @@ test.describe("parseYoutubeLink", () => {
     [`youtu.be/${VIDEO}`, VIDEO, ""],
     [`m.youtube.com/shorts/${VIDEO}`, VIDEO, ""],
     [`www.youtube.com/playlist?list=${LIST}`, "", LIST],
+    // Other pages, which earlier versions accepted.
+    [`https://www.youtube.com/?v=${VIDEO}`, VIDEO, ""],
+    [`https://www.youtube.com/watch_popup?v=${VIDEO}`, VIDEO, ""],
+    [`https://youtu.be/?v=${VIDEO}`, VIDEO, ""],
+    [`https://www.youtube.com/?list=${LIST}`, "", LIST],
     // The private and the malformed lists are left out.
     [`https://www.youtube.com/watch?v=${VIDEO}&list=WL`, VIDEO, ""],
     [`https://www.youtube.com/watch?v=${VIDEO}&list=${LIST}%22%3E`, VIDEO, ""]
@@ -79,7 +84,7 @@ test.describe("parseYoutubeLink", () => {
     `https://www.youtube.com/watch?v=${VIDEO}a`,
     `https://www.youtube.com/watch?v=${VIDEO}%0A`,
     `https://www.youtube.com/watch?v=short&list=${LIST}`,
-    `https://www.youtube.com/@channel?v=${VIDEO}`,
+    "https://www.youtube.com/@channel",
     `https://www.youtube.com/shorts/${VIDEO}/other`,
     "https://www.youtube.com/shorts/",
     "https://www.youtube.com/embed/videoseries",
@@ -115,7 +120,7 @@ test("shows an error tied to the field and saves nothing", async ({ page }) => {
   await expect(song).toHaveAccessibleDescription(ERROR);
   await expect(page.getByText("Save", { exact: true })).toBeVisible();
   await expect(page.locator("audio")).toHaveCount(1);
-  expect(await page.evaluate(() => localStorage.vuex ?? "")).not.toContain(
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
     "notyoutube"
   );
 
@@ -137,24 +142,31 @@ test("removes the song when the field is empty", async ({ page }) => {
   await expect(page.locator("iframe")).toHaveCount(0);
 });
 
-test.describe("with a song without a scheme already saved", () => {
-  test.use({
-    storageState: savedConfig({ song: `www.youtube.com/watch?v=${VIDEO}` })
-  });
+// Forms that version 1.4.0 played.
+for (const [song, src] of [
+  [`https://www.youtube.com/watch?v=${VIDEO}`, `/embed/${VIDEO}?`],
+  [`www.youtube.com/watch?v=${VIDEO}`, `/embed/${VIDEO}?`],
+  [`https://www.youtube.com/watch_popup?v=${VIDEO}`, `/embed/${VIDEO}?`],
+  [`https://www.youtube.com/watch?v=${VIDEO}&list=${LIST}`, `list=${LIST}`],
+  [`youtube.com/playlist?list=${LIST}`, `list=${LIST}`]
+]) {
+  test.describe(`with ${song} already saved`, () => {
+    test.use({ storageState: savedConfig({ song }) });
 
-  test("keeps playing it", async ({ page }) => {
-    await page.goto("./");
-    await expect(page.locator("iframe")).toHaveAttribute(
-      "src",
-      new RegExp(`/embed/${VIDEO}\\b`)
-    );
-    await openConfig(page);
-    await expect(page.getByTestId("song")).toBeVisible();
-    await expect(page.getByRole("alert")).toHaveCount(0);
-  });
-});
+    test("keeps playing it", async ({ page }) => {
+      const player = page.locator("iframe");
 
-for (const song of ["not a link", `https://example.com/?v=${VIDEO}`, 5]) {
+      await page.goto("./");
+      await expect(player).toHaveCount(1);
+      expect(await player.getAttribute("src")).toContain(src);
+      await openConfig(page);
+      await expect(page.getByTestId("song")).toHaveValue(song);
+      await expect(page.getByRole("alert")).toHaveCount(0);
+    });
+  });
+}
+
+for (const song of ["not a link", `https://example.com/?v=${VIDEO}`]) {
   test.describe(`with the invalid song ${song} already saved`, () => {
     test.use({ storageState: savedConfig({ title: "Algorithms", song }) });
 

@@ -13,14 +13,14 @@ const VIDEO_ID = /^[\w-]{11}$/;
 // private lists, which the player cannot open.
 const LIST_ID = /^[A-Z]{2}[\w-]{10,62}$/;
 
-// Empty when the page names no video; undefined when it is another page.
+// Empty when the address names no video.
 function videoOf({ host, pathname, searchParams }) {
   const path = host === "youtu.be" ? `/embed${pathname}` : pathname;
-  if (/^\/(watch|playlist)\/?$/.test(path)) return searchParams.get("v") ?? "";
-
   const id = path.match(/^\/(?:shorts|embed|live)\/([^/]+)\/?$/)?.[1];
   // embed/videoseries?list= embeds a playlist, but looks like a video.
-  return id === "videoseries" ? "" : id;
+  if (id && id !== "videoseries") return id;
+  // On any page, not only watch: earlier versions read v= wherever it was.
+  return searchParams.get("v") ?? "";
 }
 
 // Returns only validated identifiers, { videoId, listId }, empty when missing,

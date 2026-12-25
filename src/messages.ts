@@ -45,6 +45,9 @@ const LANGUAGES = {
     save: "Save",
     saved: "Saved",
     settingsSaved: "Settings saved.",
+    unsaved: "You have unsaved changes. Save them before leaving?",
+    discard: "Discard",
+    keepEditing: "Keep editing",
     copyLink: "Copy link",
     copied: "Copied",
     linkCopied: "Link copied.",
@@ -52,7 +55,7 @@ const LANGUAGES = {
     notSaved:
       "Not saved. Your changes last only until you close or reload this page. Allow this site to store data or free up space, then try again.",
     updateReady:
-      "A new version is ready. Updating reloads this page: the countdown continues, but the sound stops and unsaved options are lost.",
+      "A new version is ready. Updating reloads this page: the countdown continues, but the sound stops.",
     update: "Update",
 
     linkInSettings:
@@ -148,6 +151,9 @@ const LANGUAGES = {
     save: "Salvar",
     saved: "Salvo",
     settingsSaved: "Configurações salvas.",
+    unsaved: "Há mudanças não salvas. Salvar antes de sair?",
+    discard: "Descartar",
+    keepEditing: "Continuar editando",
     copyLink: "Copiar link",
     copied: "Copiado",
     linkCopied: "Link copiado.",
@@ -155,7 +161,7 @@ const LANGUAGES = {
     notSaved:
       "Não foi salvo. As mudanças duram só até você fechar ou recarregar esta página. Permita que este site guarde dados ou libere espaço e tente de novo.",
     updateReady:
-      "Uma nova versão está pronta. Atualizar recarrega esta página: a contagem continua, mas o som para e as opções não salvas se perdem.",
+      "Uma nova versão está pronta. Atualizar recarrega esta página: a contagem continua, mas o som para.",
     update: "Atualizar",
 
     linkInSettings:

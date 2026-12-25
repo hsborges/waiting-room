@@ -89,14 +89,6 @@ test("saves the config and keeps it after a reload", async ({ page }) => {
   await expect(page.getByRole("checkbox")).toBeChecked();
 });
 
-test("discards changes that were not saved", async ({ page }) => {
-  await page.goto("./");
-  await openConfig(page);
-  await page.getByTestId("title").fill(CUSTOM.title);
-  await openHome(page);
-  await expectHome(page, DEFAULTS);
-});
-
 test.describe("with a config saved by version 1.4.0", () => {
   test.use({
     storageState: savedConfig({
@@ -152,6 +144,8 @@ for (const song of [
     await page.goto("./");
     await saveSong(page, song);
     await openHome(page);
+    await page.getByRole("button", { name: "Discard" }).click();
+    await expectHome(page, DEFAULTS);
     await page.reload();
     await openConfig(page);
     await expect(page.getByText("Options")).toBeVisible();

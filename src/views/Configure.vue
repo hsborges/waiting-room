@@ -70,6 +70,7 @@
           <input
             type="url"
             id="song"
+            ref="song"
             data-testid="song"
             v-model="config.song"
             :aria-invalid="songError"
@@ -121,12 +122,7 @@
         {{ copied ? texts.copied : texts.copyLink }}
         <Icon :name="copied ? 'check' : 'link'" />
       </button>
-      <button
-        v-if="updateReady"
-        type="button"
-        class="button"
-        @click="applyUpdate"
-      >
+      <button v-if="updateReady" type="button" class="button" @click="update">
         {{ texts.update }}
       </button>
     </div>
@@ -141,6 +137,7 @@
               : ""
       }}
     </p>
+    <UnsavedDialog v-if="leave" @choose="choose" />
   </main>
 </template>
 
@@ -149,11 +146,12 @@ import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
 import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
+import UnsavedDialog from "@/components/UnsavedDialog.vue";
 import { isKeyOf } from "@/guards";
 import { MESSAGES } from "@/messages";
 import { copy, roomLink } from "@/share";
 import { configSaved } from "@/store";
-import { useConfigStore } from "@/store/modules/config";
+import { type ConfigState, useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
 import { usePlayerStore } from "@/store/modules/player";
@@ -166,8 +164,11 @@ import { parseYoutubeLink } from "@/youtube";
 const isInvalid = (song: string | null) =>
   Boolean(song) && !parseYoutubeLink(song);
 
+// The browser asks with its own text before it closes or reloads the page.
+const askToStay = (event: BeforeUnloadEvent) => event.preventDefault();
+
 export default {
-  components: { Icon, Menu, SaveError },
+  components: { Icon, Menu, SaveError, UnsavedDialog },
   data() {
     return {
       config: { ...useConfigStore().$state },
@@ -180,6 +181,8 @@ export default {
       copied: false,
       // The link that the browser did not let the page copy.
       uncopied: "",
+      // Answers whether to leave, while the dialog asks about the changes.
+      leave: null as ((leaves: boolean) => void) | null,
       MAX_TEXT_LENGTH,
       MESSAGES,
       THEMES
@@ -189,11 +192,53 @@ export default {
     ...mapState(useConfigStore, ["song"]),
     ...mapState(useLanguageStore, ["language", "texts"]),
     ...mapState(useLinkStore, ["active"]),
-    ...mapState(useUpdateStore, { updateReady: "ready" })
+    ...mapState(useUpdateStore, { updateReady: "ready" }),
+    // Compares what the fields show: typing and undoing is not a change.
+    changed() {
+      const shown = (config: ConfigState) =>
+        JSON.stringify({
+          ...config,
+          title: config.title ?? this.texts.defaultTitle,
+          subtitle: config.subtitle ?? this.texts.defaultSubtitle,
+          song: config.song ?? ""
+        });
+      return shown(this.config) !== shown(useConfigStore().$state);
+    }
+  },
+  watch: {
+    // Only while needed: it may keep the page out of the back/forward cache.
+    changed(changed) {
+      if (changed) window.addEventListener("beforeunload", askToStay);
+      else window.removeEventListener("beforeunload", askToStay);
+    }
+  },
+  beforeUnmount() {
+    window.removeEventListener("beforeunload", askToStay);
   },
   methods: {
     ...mapActions(usePlayerStore, ["turnOff"]),
-    applyUpdate,
+    canLeave() {
+      if (!this.changed) return true;
+      // The back button works with the dialog open: the last request counts.
+      this.leave?.(false);
+      return new Promise<boolean>(resolve => {
+        this.leave = resolve;
+      });
+    },
+    choose(choice: string) {
+      const { leave } = this;
+      this.leave = null;
+      if (choice === "save") this.save();
+      if (choice === "discard") this.config = { ...useConfigStore().$state };
+      // Stays also to say that the browser did not store the changes.
+      leave?.(!this.changed && (choice === "discard" || configSaved));
+      if (choice === "save" && this.songError)
+        (this.$refs.song as HTMLInputElement).focus();
+    },
+    // It reloads the page.
+    async update() {
+      if (await this.canLeave()) applyUpdate();
+    },
     setLanguage(language: string) {
       if (!isKeyOf(MESSAGES, language)) return;
       useLanguageStore().$patch({ language });
@@ -231,6 +276,10 @@ export default {
       this[result] = configSaved;
       setTimeout(() => (this[result] = false), 2000);
     }
+  },
+  // After the methods, or their types are missing here.
+  beforeRouteLeave() {
+    return this.canLeave();
   }
 };
 </script>

@@ -27,9 +27,10 @@ const router = createRouter({
   routes
 });
 
-router.afterEach(async (_to, from) => {
+router.afterEach(async (_to, from, failure) => {
   // The link that had the focus left with the previous screen.
-  if (!from.name) return;
+  // A failure is a navigation that did not happen: the focus stays.
+  if (!from.name || failure) return;
   await nextTick();
   document.querySelector("main")?.focus();
 });

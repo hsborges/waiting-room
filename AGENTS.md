@@ -13,7 +13,7 @@ Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 - `index.html`: the entry point, with the metadata.
 - `src/main.js`: loads Google Analytics (`src/analytics.js`) when the build has an ID, and mounts the app.
 - `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode. Any other route shows `views/NotFound.vue`.
-- `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (end time while it counts down, or time left while paused). Only `config` is persisted, in the `waiting-room` key of `localStorage`. `src/store/index.js` validates it, and converts the `vuex` key of the versions before Pinia without changing it.
+- `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (end time while it counts down, or time left while paused). `config` is persisted in the `waiting-room` key of `localStorage`, and `timer` in the same key of `sessionStorage`, so each tab has its own. `src/store/index.js` validates both, and converts the `vuex` key of the versions before Pinia without changing it.
 - `src/App.vue`: keeps the player outside the routes. Uses `YoutubePlayer` when `config.song` is a valid YouTube link; otherwise, `MusicPlayer`.
 - `src/youtube.js`: `parseYoutubeLink`, the only reader of YouTube links. The player receives only the identifiers it returns.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.

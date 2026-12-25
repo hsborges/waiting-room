@@ -135,3 +135,74 @@ test("resumes after a long pause on another screen", async ({ page }) => {
   await openHome(page);
   await expectTime(page, "01:00");
 });
+
+test("keeps counting after a reload", async ({ page }) => {
+  await setTimer(page, "01", "30");
+  await page.clock.runFor(10500);
+  await page.reload();
+  await expectTime(page, "01:20");
+  await page.clock.runFor(10000);
+  await expectTime(page, "01:10");
+});
+
+test("stays paused after a reload", async ({ page }) => {
+  await setTimer(page, "01", "30");
+  await page.clock.runFor(10500);
+  await togglePause(page, "01:20");
+  await page.reload();
+  await expectTime(page, "01:20");
+  // Longer than the time left.
+  await page.clock.runFor(120000);
+  await expectTime(page, "01:20");
+
+  await togglePause(page, "01:20");
+  await page.clock.runFor(10500);
+  await expectTime(page, "01:10");
+});
+
+const savedTimer = page =>
+  page.evaluate(() => JSON.parse(sessionStorage.getItem("waiting-room")));
+
+test("drops a finished timer on a reload", async ({ page }) => {
+  await setTimer(page, "00", "20");
+  await page.clock.runFor(30000);
+  await expectTime(page, "00:00");
+  await page.reload();
+  await expectTime(page, "00:00");
+  await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
+  expect(await savedTimer(page)).toEqual({
+    timer: { endsAt: null, remaining: null }
+  });
+});
+
+const NOW = Date.parse("2026-01-01T12:00:01Z");
+
+for (const timer of [
+  "text",
+  { endsAt: `${NOW + 60000}`, remaining: "60000" },
+  { endsAt: [NOW + 60000], remaining: true },
+  { endsAt: NOW + 2 * 60 * 60 * 1000 },
+  { endsAt: NOW - 1000 },
+  { remaining: 2 * 60 * 60 * 1000 },
+  { remaining: -1000 }
+]) {
+  test(`ignores the saved timer ${JSON.stringify(timer)}`, async ({ page }) => {
+    await page.evaluate(
+      value => sessionStorage.setItem("waiting-room", value),
+      JSON.stringify({ timer })
+    );
+    await page.reload();
+    await expectTime(page, "00:00");
+    await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
+  });
+}
+
+test("has one timer per tab", async ({ page, context }) => {
+  await setTimer(page, "01", "30");
+  const other = await context.newPage();
+  await other.goto("./");
+  await expectTime(other, "00:00");
+  await setTimer(other, "05", "00");
+  await page.reload();
+  await expectTime(page, "01:30");
+});

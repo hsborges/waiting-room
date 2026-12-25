@@ -11,7 +11,6 @@ const webApplication = {
   "@type": "WebApplication",
   name: SITE_NAME,
   url: SITE_URL,
-  description: PAGES.Home.description,
   image: IMAGE,
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
@@ -21,22 +20,28 @@ const webApplication = {
   offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }
 };
 
-// The texts come only from src/metadata.mjs, so they are not escaped: keep `"`, `&` and `<` out of them.
-function renderMetadata(html, { path, title, description }) {
+// Numeric references are valid in both HTML and XML.
+const escapeMarkup = text =>
+  text.replace(/[&<"]/g, char => `&#${char.charCodeAt(0)};`);
+
+export function renderMetadata(html, page) {
+  const { path } = page;
+  const title = escapeMarkup(page.title);
   const tags = [`<title>${title}</title>`];
   if (path === undefined) {
     tags.push('<meta name="robots" content="noindex" />');
   } else {
-    const url = SITE_URL + path;
+    const url = escapeMarkup(SITE_URL + path);
+    const description = escapeMarkup(page.description);
     tags.push(
       `<meta name="description" content="${description}" />`,
       `<link rel="canonical" href="${url}" />`,
       '<meta property="og:type" content="website" />',
-      `<meta property="og:site_name" content="${SITE_NAME}" />`,
+      `<meta property="og:site_name" content="${escapeMarkup(SITE_NAME)}" />`,
       `<meta property="og:title" content="${title}" />`,
       `<meta property="og:description" content="${description}" />`,
       `<meta property="og:url" content="${url}" />`,
-      `<meta property="og:image" content="${IMAGE}" />`,
+      `<meta property="og:image" content="${escapeMarkup(IMAGE)}" />`,
       '<meta property="og:image:width" content="1080" />',
       '<meta property="og:image:height" content="751" />',
       '<meta property="og:image:alt" content="Waiting room with the title Meeting and the subtitle Starting soon, in white on a dark background" />',
@@ -45,11 +50,24 @@ function renderMetadata(html, { path, title, description }) {
     );
   }
   if (path === "") {
-    tags.push(
-      `<script type="application/ld+json">${JSON.stringify(webApplication)}</script>`
+    const { description } = page;
+    // A `</script>` in a text would end the element.
+    const json = JSON.stringify({ ...webApplication, description }).replaceAll(
+      "<",
+      "\\u003c"
     );
+    tags.push(`<script type="application/ld+json">${json}</script>`);
   }
   return html.replace("<!-- metadata -->", () => tags.join("\n    "));
+}
+
+export function renderSitemap(pages) {
+  const urls = pages
+    .filter(({ path }) => path !== undefined)
+    .map(
+      ({ path }) => `  <url><loc>${escapeMarkup(SITE_URL + path)}</loc></url>\n`
+    );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("")}</urlset>\n`;
 }
 
 // GitHub Pages only knows files: without its own file, /config answers 404 and
@@ -68,13 +86,7 @@ const pages = {
     );
     writeFileSync(`${dir}/404.html`, renderMetadata(html, PAGES.NotFound));
 
-    const urls = Object.values(PAGES)
-      .filter(({ path }) => path !== undefined)
-      .map(({ path }) => `  <url><loc>${SITE_URL}${path}</loc></url>\n`);
-    writeFileSync(
-      `${dir}/sitemap.xml`,
-      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("")}</urlset>\n`
-    );
+    writeFileSync(`${dir}/sitemap.xml`, renderSitemap(Object.values(PAGES)));
   }
 };
 

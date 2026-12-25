@@ -45,6 +45,42 @@ test("counts down, pauses, resumes and ends", async ({ page }) => {
   await expect(page.getByTestId("timer-settings")).toBeVisible();
 });
 
+test("edits the timer with the keyboard", async ({ page }) => {
+  const minutes = page.getByLabel("Minutes");
+  const seconds = page.getByLabel("Seconds");
+
+  await page.getByTestId("timer-settings").click();
+  await expect(minutes).toHaveValue("00");
+  await expect(minutes).toBeFocused();
+  await page.keyboard.type("5");
+  await page.keyboard.press("Tab");
+  await expect(seconds).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("timer-confirm")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expectTime(page, "05:01");
+});
+
+test("clears the timer when the fields are empty", async ({ page }) => {
+  await setTimer(page, "01", "30");
+  await expectTime(page, "01:30");
+  await page.getByText("01:30", { exact: true }).hover();
+  await setTimer(page, "", "");
+  await expectTime(page, "00:00");
+  await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
+});
+
+for (const value of ["60", "-1", "1.5"]) {
+  test(`does not start with the invalid value ${value}`, async ({ page }) => {
+    await setTimer(page, value, "30");
+    await expect(page.getByLabel("Minutes")).toBeFocused();
+    await page.getByLabel("Minutes").fill("59");
+    await page.getByLabel("Seconds").press("Enter");
+    await expectTime(page, "59:30");
+  });
+}
+
 test("keeps counting while another screen is open", async ({ page }) => {
   await setTimer(page, "01", "30");
   await openConfig(page);

@@ -32,6 +32,37 @@ test("navigates between home and config", async ({ page }) => {
   await expect(page.getByText("Options")).toBeVisible();
 });
 
+for (const url of ["./config", "./config/"]) {
+  test(`opens and reloads ${url} directly`, async ({ page }) => {
+    const opened = await page.goto(url);
+    expect(opened.status()).toBe(200);
+    await expect(page.getByText("Options")).toBeVisible();
+
+    const reloaded = await page.reload();
+    expect(reloaded.status()).toBe(200);
+    await expect(page.getByText("Options")).toBeVisible();
+
+    await page.getByTestId("sound-toggle").click();
+    await expect(page.locator("audio")).toHaveJSProperty("paused", false);
+
+    await openHome(page);
+    await expectHome(page, DEFAULTS);
+  });
+}
+
+test("shows an error page with a way back on unknown routes", async ({
+  page
+}) => {
+  const response = await page.goto("./missing/page");
+  expect(response.status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { name: "Page not found" })
+  ).toBeVisible();
+
+  await openHome(page);
+  await expectHome(page, DEFAULTS);
+});
+
 test("shows the version of package.json in the footer", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByText(`v${version}`, { exact: true })).toBeVisible();

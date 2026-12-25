@@ -1,10 +1,14 @@
-// Serves dist/ like GitHub Pages: compressed, under /waiting-room/ and with 404 for unknown paths.
-// Difference: /config answers with index.html, while the published site still returns 404 (#34).
+// Serves dist/ like GitHub Pages: compressed, under /waiting-room/, with the redirect of
+// /config to /config/ and with 404.html for unknown paths.
+const fs = require("node:fs");
 const compression = require("compression");
 const express = require("express");
 
+const notFound = fs.readFileSync("dist/404.html", "utf8");
+
 const app = express();
 app.use(compression());
-app.use("/waiting-room", express.static("dist"));
-app.use("/waiting-room/config", express.static("dist/index.html"));
+app.use("/waiting-room", express.static("dist"), (_request, response) =>
+  response.status(404).send(notFound)
+);
 app.listen(4015, "localhost", () => console.log("Serving dist/ on port 4015"));

@@ -12,13 +12,13 @@ Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 
 - `index.html`: the entry point, with the metadata.
 - `src/main.js`: loads Google Analytics (`src/analytics.js`) when the build has an ID, and mounts the app.
-- `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode.
+- `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode. Any other route shows `views/NotFound.vue`.
 - `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (meeting start time). Only `config` is persisted, in the `waiting-room` key of `localStorage`. `src/store/index.js` validates it, and converts the `vuex` key of the versions before Pinia without changing it.
 - `src/App.vue`: keeps the player outside the routes. Uses `YoutubePlayer` when `config.song` is a valid YouTube link; otherwise, `MusicPlayer`.
 - `src/youtube.js`: `parseYoutubeLink`, the only reader of YouTube links. The player receives only the identifiers it returns.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `public/`: icons, audio and Font Awesome, copied to `dist/` as they are.
-- `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development.
+- `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build copies `index.html` to `config/index.html`, so that GitHub Pages answers `/config` with 200, and to `404.html`. A new route needs its own copy.
 
 ## Commands
 
@@ -78,7 +78,7 @@ The `lighthouse` job measures `/` and `/config` in every PR, with the mobile pro
 - Until the targets are met, `lighthouse-baseline.json` is the limit: the job fails when a score falls below `score - tolerance`.
 - Only Performance varies between runs of the same code. `/` tolerates 15 points because its score depends on when Google Fonts answers (#37); `/config` tolerates 3.
 - A PR that improves a score raises the baseline, using the values from CI. Lowering a score or raising a tolerance requires a justification in the PR.
-- `lighthouse-server.js` answers `/config` with `index.html`. The published site still returns 404 when it is opened directly (#34).
+- `lighthouse-server.js` behaves like GitHub Pages: it redirects `/config` to `/config/` and answers unknown paths with `404.html`. `lighthouse-baseline.json` uses `/config/` because LHCI silently ignores a route that redirects.
 
 To measure, compare with CI, prioritize and fix, use the [`lighthouse`](.agents/skills/lighthouse/SKILL.md) skill.
 

@@ -67,6 +67,10 @@ for (const width of [1280, 360]) {
 
       await page.getByTestId("timer-settings").click();
       expect(await violations(page)).toEqual([]);
+      await page.getByLabel("Hours").fill("26");
+      await page.getByTestId("timer-confirm").click();
+      await expect(page.getByRole("alert")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
       await page.getByLabel("Start time").check();
       expect(await violations(page)).toEqual([]);
 
@@ -225,6 +229,12 @@ test("the start screen works with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Space");
   await page.clock.runFor(51000);
   await expect(status).toHaveText("Starting now");
+  await expect(settings).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await tabTo(page, button(page, "5 min"));
+  await page.keyboard.press("Enter");
+  await expect(timer).toHaveText("05:00");
   await expect(settings).toBeFocused();
 });
 

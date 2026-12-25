@@ -24,10 +24,11 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
+import { mapState } from "pinia";
 import Menu from "@/components/Menu.vue";
 import Timer from "@/components/Timer.vue";
 import Tour from "@/components/Tour.vue";
+import { useConfigStore } from "@/store/modules/config";
 
 const TOUR_STEPS = [
   {
@@ -50,7 +51,7 @@ export default {
   data() {
     return { showTour: false, tourSteps: TOUR_STEPS };
   },
-  computed: { ...mapState("config", ["title", "subtitle"]) },
+  computed: { ...mapState(useConfigStore, ["title", "subtitle"]) },
   mounted() {
     this.tourTimeout = setTimeout(() => {
       this.showTour = !/(^|; )tour=/.test(document.cookie);

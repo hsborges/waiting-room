@@ -1,15 +1,12 @@
-const state = () => ({
-  startsAt: null
-});
+import { defineStore } from "pinia";
 
-const mutations = {
-  update(state, value) {
-    state.startsAt = value;
+export const useTimerStore = defineStore("timer", {
+  state: () => ({
+    startsAt: null
+  }),
+  actions: {
+    update(value) {
+      this.startsAt = value;
+    }
   }
-};
-
-export default {
-  namespaced: true,
-  state,
-  mutations
-};
+});

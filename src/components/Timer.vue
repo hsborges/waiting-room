@@ -38,6 +38,8 @@
 </template>
 
 <script>
+import { useTimerStore } from "@/store/modules/timer";
+
 const pad = value => `${value}`.padStart(2, "0");
 
 export default {
@@ -50,7 +52,7 @@ export default {
     };
   },
   created() {
-    const { startsAt } = this.$store.state.timer;
+    const { startsAt } = useTimerStore();
     if (startsAt > Date.now()) this.start(startsAt);
   },
   beforeUnmount() {
@@ -98,7 +100,7 @@ export default {
       const endsAt = this.endsAt();
       this.showPicker = false;
       this.paused = false;
-      this.$store.commit("timer/update", endsAt);
+      useTimerStore().update(endsAt);
       this.start(endsAt);
     }
   }

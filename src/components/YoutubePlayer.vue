@@ -13,7 +13,9 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
+import { mapActions, mapState } from "pinia";
+import { useConfigStore } from "@/store/modules/config";
+import { usePlayerStore } from "@/store/modules/player";
 
 const MIN_WIDTH = 100;
 
@@ -42,8 +44,8 @@ export default {
     this.destroyPlayer();
   },
   computed: {
-    ...mapState("player", ["playing", "muted", "volume"]),
-    ...mapState("config", ["song", "showPlayer"]),
+    ...mapState(usePlayerStore, ["playing", "muted", "volume"]),
+    ...mapState(useConfigStore, ["song", "showPlayer"]),
     // Not new URL(): it throws when the song is not an address.
     query() {
       return new URLSearchParams(this.song.replace(/^[^?#]*|#.*$/g, ""));
@@ -56,6 +58,7 @@ export default {
     }
   },
   methods: {
+    ...mapActions(usePlayerStore, ["turnOn", "turnOff"]),
     // With the capture, the moves arrive even over the iframe, until the release.
     startDrag({ target, currentTarget, pointerId, clientX, clientY }) {
       currentTarget.setPointerCapture(pointerId);
@@ -117,8 +120,8 @@ export default {
     },
     onStateChange({ data }) {
       const { PLAYING, PAUSED, ENDED } = window.YT.PlayerState;
-      if (data === PLAYING) this.$store.commit("player/turnOn");
-      else if (data === PAUSED) this.$store.commit("player/turnOff");
+      if (data === PLAYING) this.turnOn();
+      else if (data === PAUSED) this.turnOff();
       else if (data === ENDED) this.onEnded();
     },
     onEnded() {

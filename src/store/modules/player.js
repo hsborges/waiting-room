@@ -1,35 +1,32 @@
-const state = () => ({
-  playing: false,
-  muted: true,
-  volume: 0.75
-});
+import { defineStore } from "pinia";
 
-const mutations = {
-  turnOn(state) {
-    state.playing = true;
-    state.muted = false;
-  },
+export const usePlayerStore = defineStore("player", {
+  state: () => ({
+    playing: false,
+    muted: true,
+    volume: 0.75
+  }),
+  actions: {
+    turnOn() {
+      this.playing = true;
+      this.muted = false;
+    },
 
-  turnOff(state) {
-    state.playing = false;
-    state.muted = true;
-  },
+    turnOff() {
+      this.playing = false;
+      this.muted = true;
+    },
 
-  mute(state) {
-    state.muted = true;
-  },
+    mute() {
+      this.muted = true;
+    },
 
-  unmute(state) {
-    state.muted = false;
-  },
+    unmute() {
+      this.muted = false;
+    },
 
-  setVolume(state, volume) {
-    state.volume = volume;
+    setVolume(volume) {
+      this.volume = volume;
+    }
   }
-};
-
-export default {
-  namespaced: true,
-  state,
-  mutations
-};
+});

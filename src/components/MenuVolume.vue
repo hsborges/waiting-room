@@ -21,7 +21,8 @@
 </template>
 
 <script>
-import { mapMutations, mapState } from "vuex";
+import { mapActions, mapState } from "pinia";
+import { usePlayerStore } from "@/store/modules/player";
 
 export default {
   data() {
@@ -34,10 +35,10 @@ export default {
     this.sliderValue = Math.round(this.volume * 100);
   },
   computed: {
-    ...mapState("player", ["playing", "muted", "volume"])
+    ...mapState(usePlayerStore, ["playing", "muted", "volume"])
   },
   methods: {
-    ...mapMutations("player", ["turnOn", "mute", "setVolume"])
+    ...mapActions(usePlayerStore, ["turnOn", "mute", "setVolume"])
   },
   watch: {
     enabled(value) {

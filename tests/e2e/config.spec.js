@@ -102,6 +102,8 @@ test.describe("with a config saved by version 1.4.0", () => {
     await openHome(page);
     await page.reload();
     await expectHome(page, DEFAULTS);
+    // The iframe takes a while to load; the audio is there only without a song.
+    await expect(page.locator("audio")).toHaveCount(1);
     await expect(page.locator("iframe")).toHaveCount(0);
   });
 });

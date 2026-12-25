@@ -53,9 +53,6 @@ export const test = base.extend({
 
 export { expect };
 
-// For assertions under test.fail: they always wait for the whole timeout.
-export const expectKnownBug = expect.configure({ timeout: 1000 });
-
 // Browser state of a returning user, as version 1.4.0 persisted it.
 export function savedConfig(config) {
   const value = JSON.stringify({ config });

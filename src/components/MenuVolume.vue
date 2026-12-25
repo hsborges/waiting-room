@@ -3,7 +3,7 @@
     <Icon
       :name="muted || volume === 0 ? 'volume-mute' : 'volume-up'"
       data-testid="sound-toggle"
-      @click.prevent="enabled = !enabled"
+      @click.prevent="toggle"
     />
     <input
       v-model.number="sliderValue"
@@ -23,29 +23,25 @@ import { usePlayerStore } from "@/store/modules/player";
 
 export default {
   components: { Icon },
-  data() {
-    return {
-      enabled: false,
-      sliderValue: 0
-    };
-  },
-  mounted() {
-    this.sliderValue = Math.round(this.volume * 100);
-  },
   computed: {
-    ...mapState(usePlayerStore, ["playing", "muted", "volume"])
+    ...mapState(usePlayerStore, ["muted", "volume"]),
+    sliderValue: {
+      get() {
+        return Math.round(this.volume * 100);
+      },
+      set(value) {
+        this.setVolume(value / 100);
+        if (value === 0) this.mute();
+      }
+    }
   },
   methods: {
-    ...mapActions(usePlayerStore, ["turnOn", "mute", "setVolume"])
-  },
-  watch: {
-    enabled(value) {
-      if (value) this.turnOn();
-      else this.mute();
-    },
-    sliderValue(value) {
-      if (value === 0) this.mute();
-      else this.setVolume(value / 100);
+    ...mapActions(usePlayerStore, ["turnOn", "mute", "setVolume"]),
+    toggle() {
+      if (!this.muted) return this.mute();
+      // At zero, the click would turn on a sound that nobody hears.
+      if (this.volume === 0) this.setVolume(0.75);
+      this.turnOn();
     }
   }
 };

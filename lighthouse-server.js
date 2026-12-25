@@ -6,7 +6,5 @@ const express = require("express");
 const app = express();
 app.use(compression());
 app.use("/waiting-room", express.static("dist"));
-app.get("/waiting-room/config", (req, res) =>
-  res.sendFile("index.html", { root: "dist" })
-);
-app.listen(4015, () => console.log("Serving dist/ on port 4015"));
+app.use("/waiting-room/config", express.static("dist/index.html"));
+app.listen(4015, "localhost", () => console.log("Serving dist/ on port 4015"));

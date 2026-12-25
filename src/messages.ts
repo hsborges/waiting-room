@@ -85,7 +85,7 @@ const LANGUAGES = {
     resumeTimer: "Resume timer",
     timerStarted: "Timer started",
     timerCleared: "Timer cleared",
-    timeIsUp: "Time is up",
+    startingNow: "Starting now",
 
     youtubeUnavailable:
       "YouTube is not available. Check your internet connection.",
@@ -189,7 +189,7 @@ const LANGUAGES = {
     resumeTimer: "Retomar contagem",
     timerStarted: "Contagem iniciada",
     timerCleared: "Contagem zerada",
-    timeIsUp: "Tempo esgotado",
+    startingNow: "Já vamos começar",
 
     youtubeUnavailable:
       "O YouTube não está disponível. Verifique sua conexão com a internet.",

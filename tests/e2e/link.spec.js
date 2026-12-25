@@ -269,6 +269,8 @@ test.describe("in a tab with a countdown", () => {
     await page.goto(link({ startsAt: "2026-03-10T15:00Z" }));
     await expect(text(page, "00:00")).toBeVisible();
     await expect(page.locator(".link-notice")).toContainText("already passed");
+    // The notice already says it.
+    await expect(page.getByText("Starting now")).toHaveCount(0);
   });
 });
 

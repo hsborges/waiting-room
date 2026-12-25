@@ -69,6 +69,12 @@ for (const width of [1280, 360]) {
       expect(await violations(page)).toEqual([]);
       await page.getByLabel("Start time").check();
       expect(await violations(page)).toEqual([]);
+
+      await page.keyboard.press("Escape");
+      await setTimer(page, "00", "01");
+      await expect(page.getByText("Starting now")).toBeVisible();
+      await page.getByText("Starting now").hover();
+      expect(await violations(page)).toEqual([]);
     });
 
     test("on the notice of a link", async ({ page }) => {
@@ -218,7 +224,7 @@ test("the start screen works with the keyboard alone", async ({ page }) => {
   await expect(timer).toHaveText("00:50");
   await page.keyboard.press("Space");
   await page.clock.runFor(51000);
-  await expect(status).toHaveText("Time is up");
+  await expect(status).toHaveText("Starting now");
   await expect(settings).toBeFocused();
 });
 

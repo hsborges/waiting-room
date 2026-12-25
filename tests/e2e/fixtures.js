@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect } from "@playwright/test";
+import { MESSAGES } from "../../src/messages.ts";
 
 const DIST = path.resolve("dist");
 const BASE_PATH = "/waiting-room/";
@@ -94,10 +95,10 @@ export async function saveSong(page, song) {
   await page.getByText("Save", { exact: true }).click();
 }
 
-export async function setTimer(page, minutes, seconds) {
+export async function setTimer(page, minutes, seconds, texts = MESSAGES.en) {
   await page.getByTestId("timer-settings").click();
-  await page.getByLabel("Minutes").fill(minutes);
-  await page.getByLabel("Seconds").fill(seconds);
+  await page.getByLabel(texts.minutes).fill(minutes);
+  await page.getByLabel(texts.seconds).fill(seconds);
   await page.getByTestId("timer-confirm").click();
 }
 

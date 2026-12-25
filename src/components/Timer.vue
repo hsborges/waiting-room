@@ -1,5 +1,5 @@
 <template>
-  <div class="timer">
+  <div class="timer" :class="{ ended }">
     <form
       v-if="showPicker"
       class="time-picker"
@@ -53,13 +53,22 @@
         {{ isTomorrow ? texts.startsTomorrow : "" }}
       </p>
     </form>
-    <div v-else class="display">
-      <span role="timer"
+    <!-- One element for both, so that a message on the screen is announced once.
+    With the form open it is only hidden: showing it again is not a change. -->
+    <p
+      class="status"
+      :class="{ 'visually-hidden': !ended || showPicker }"
+      role="status"
+    >
+      {{ ended ? texts.startingNow : announcement }}
+    </p>
+    <div v-if="!showPicker" class="display">
+      <span v-if="!ended" role="timer"
         >{{ Number(hours) > 0 ? `${hours}:` : "" }}{{ minutes }}:{{
           seconds
         }}</span
       >
-      <div class="controls" :class="{ visible: !hasTimeLeft }">
+      <div class="controls" :class="{ visible: !hasTimeLeft && !ended }">
         <button
           ref="settings"
           type="button"
@@ -81,7 +90,6 @@
         </button>
       </div>
     </div>
-    <p class="visually-hidden" role="status">{{ announcement }}</p>
   </div>
 </template>
 
@@ -91,6 +99,7 @@ import Icon from "@/components/Icon.vue";
 import { useLanguageStore } from "@/store/modules/language";
 import { useTimerStore } from "@/store/modules/timer";
 import {
+  endedRecently,
   MAX_HOURS,
   nextInstant,
   timerUntil,
@@ -112,6 +121,7 @@ export default {
       time: "",
       startsAt: null as number | null,
       announcement: "",
+      ended: false,
       interval: undefined as number | undefined
     };
   },
@@ -144,9 +154,9 @@ export default {
   methods: {
     ...mapActions(useTimerStore, ["start", "pause"]),
     restore() {
-      if (this.remaining !== null) this.show(this.remaining);
-      else if ((this.endsAt ?? 0) > Date.now()) this.count();
-      else this.show(0);
+      this.ended = false;
+      if (this.endsAt !== null) this.count();
+      else this.show(this.remaining ?? 0);
     },
     show(milliseconds: number) {
       Object.assign(this, toDisplay(milliseconds));
@@ -155,9 +165,10 @@ export default {
       // Reads the clock on every tick: browsers slow down hidden tabs.
       const tick = () => {
         this.show((this.endsAt ?? 0) - Date.now());
+        // The ticks go on after the end, to notice when it was long ago.
+        this.ended = endedRecently(this.endsAt);
         if (this.hasTimeLeft) return;
-        this.stop();
-        this.announcement = this.texts.timeIsUp;
+        this.announcement = "";
         // The button that leaves the screen now may have the focus.
         if (document.activeElement === this.$refs.toggle)
           (this.$refs.settings as HTMLElement).focus();
@@ -211,7 +222,7 @@ export default {
       } else {
         this.start(toMilliseconds(this));
       }
-      this.count();
+      this.restore();
       this.announcement = this.hasTimeLeft
         ? this.texts.timerStarted
         : this.texts.timerCleared;
@@ -306,6 +317,16 @@ export default {
     }
   }
 
+  .status {
+    margin: 0;
+    font: var(--font-subtitle);
+  }
+
+  // Also over the message, which takes the place of the digits.
+  &:hover .display .controls {
+    opacity: 1;
+  }
+
   .display {
     position: relative;
     font: var(--font-timer);
@@ -334,7 +355,6 @@ export default {
     }
 
     // Not after a click, because the audience sees this screen.
-    &:hover .controls,
     .controls:has(:focus-visible),
     .controls.visible {
       opacity: 1;
@@ -354,6 +374,12 @@ export default {
   // Centered with the time: beside it, they would leave a narrow window.
   .timer .display .controls {
     position: static;
+  }
+
+  // Below the message, which needs the whole width to be on one line.
+  .timer.ended {
+    flex-direction: column;
+    align-items: center;
   }
 }
 </style>

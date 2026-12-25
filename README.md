@@ -21,6 +21,8 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 - Four themes, with different backgrounds.
 - Texts, music, theme and language saved in your own browser.
 - Interface in English and Portuguese: it follows the browser, and _Language_, in the settings, changes it.
+- Links that open the room with your texts, song and start time.
+- Controls that work with the keyboard alone and have names for screen readers.
 - Guided tour on the first visit.
 - Installable, and opens without a connection after the first visit.
 
@@ -36,10 +38,24 @@ Good to know:
 
 - In _Song_, paste the link of a YouTube video or playlist. The `watch`, `youtu.be`, `shorts`, `embed`, `live` and `playlist` formats work, with or without `https://`.
 - You can also click the title or subtitle and edit it in place. Enter or clicking elsewhere saves the change, and Esc cancels it. To leave a text empty, use the settings.
-- _Copy link_, in the settings, copies a link that opens the room with the same texts, song and countdown, but not the theme. Opening it does not change the settings saved in the browser. Do not put personal data in it: links stay in histories and logs. The format, for people and agents that create links, is in [`docs/url-parameters.md`](docs/url-parameters.md).
-- An AI agent opened in a copy of this repository can create that link from your calendar, or from the title and time you give it: ask it to prepare the waiting room. It shows you the content first and does not send the link to anyone.
 - Without a connection, everything works except YouTube; the track that comes with the app needs to have played once before. A new version never interrupts a countdown: when one is ready, _Update_ appears in the settings.
 - Reloading the page keeps the countdown, running or paused. Each tab has its own countdown, and closing the tab discards it.
+
+### Links that open a room
+
+_Copy link_, in the settings, copies a link that opens the room with the same texts, song and countdown, but not the theme. Opening it does not change the settings saved in the browser. You can also write one:
+
+- [`https://hsborges.github.io/waiting-room/?title=Algorithms%20class&subtitle=Starting%20soon`](https://hsborges.github.io/waiting-room/?title=Algorithms%20class&subtitle=Starting%20soon) opens a room with the title "Algorithms class" and the subtitle "Starting soon".
+- Adding `&startsAt=2026-03-10T14%3A00-03%3A00` to it also counts down to 14:00 on March 10, 2026, in a place 3 hours behind UTC. This works only in the 25 hours before that time; at any other time, the countdown stays at `00:00` and a message says why. Use the date of your meeting.
+
+> **Do not put personal or confidential data in a link.** Links stay in browser histories, messages and server logs, and whoever has one can read everything in it.
+
+All the parameters, their limits and more examples are in [`docs/url-parameters.md`](docs/url-parameters.md).
+
+### With an AI agent
+
+- **Any agent** can write a link from [`docs/url-parameters.md`](docs/url-parameters.md): it is only an address, with no API, account or key.
+- **An agent opened in a copy of this repository**, with Node.js in the version from [`.nvmrc`](.nvmrc), has the [`prepare-room`](.agents/skills/prepare-room/SKILL.md) skill. Ask it, for example, to "prepare the waiting room for my next class": it takes the title and time from you or from a calendar connected to it, shows you the content first and does not send the link to anyone.
 
 ## Development
 
@@ -54,7 +70,14 @@ yarn serve
 
 Open the address that the command prints, <http://localhost:5173> by default. The page updates when the code changes.
 
-The app is a static site, with no backend, built with [Vue.js](https://vuejs.org/) and [Vite](https://vite.dev/). The architecture and the other commands, such as build and tests, are in [`AGENTS.md`](AGENTS.md).
+To validate a change with the same command that CI runs (lint, types, unit tests, build and browser tests):
+
+```sh
+yarn playwright install --only-shell chromium # once, and again after a Playwright update
+yarn run check
+```
+
+The app is a static site, with no backend, in [TypeScript](https://www.typescriptlang.org/), built with [Vue 3](https://vuejs.org/), [Vue Router](https://router.vuejs.org/), [Pinia](https://pinia.vuejs.org/) and [Vite](https://vite.dev/). [Biome](https://biomejs.dev/) checks the code, and [Vitest](https://vitest.dev/) and [Playwright](https://playwright.dev/) test it. The architecture and the other commands are in [`AGENTS.md`](AGENTS.md).
 
 ### Google Analytics
 
@@ -68,6 +91,8 @@ With an ID, each page load sends a page view to Google (page address and title, 
 ## Contributing
 
 Pull requests are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) shows the way from the issue to the merge, and [`AGENTS.md`](AGENTS.md) has the project rules, for people and agents.
+
+Agents contribute by the same flow, with [skills](.agents/skills/) for its steps: `resolve-issue` takes an issue to an open pull request, `review-pr` reviews one, and `lighthouse` measures SEO and performance. Every pull request needs the approval of an agent that did not write it, as [`docs/agent-review.md`](docs/agent-review.md) describes.
 
 ## Security
 

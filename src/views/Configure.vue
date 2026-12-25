@@ -74,7 +74,7 @@
             data-testid="song"
             v-model="config.song"
             :aria-invalid="songError"
-            :aria-describedby="songError ? 'song-error' : undefined"
+            :aria-describedby="songError ? 'song-error song-help' : 'song-help'"
             @input="songError = false"
           />
           <Icon name="youtube" />
@@ -83,10 +83,13 @@
           <Icon name="exclamation-circle" />
           {{ texts.songError }}
         </div>
-        <label class="checkbox">
-          <input type="checkbox" v-model="config.showPlayer" />
-          {{ texts.showPlayer }}
-        </label>
+        <div class="notes">
+          <span id="song-help" class="help">{{ texts.songHelp }}</span>
+          <label v-if="hasPlayer(config.song)" class="checkbox">
+            <input type="checkbox" v-model="config.showPlayer" />
+            {{ texts.showPlayer }}
+          </label>
+        </div>
       </div>
     </div>
     <SaveError v-if="saveFailed" />
@@ -166,6 +169,9 @@ import { parseYoutubeLink } from "@/youtube";
 const isInvalid = (song: string | null) =>
   Boolean(song) && !parseYoutubeLink(song);
 
+// "Show player" has an effect, and appears, only with a link.
+const hasPlayer = (song: string | null) => Boolean(parseYoutubeLink(song));
+
 // The browser asks with its own text before it closes or reloads the page.
 const askToStay = (event: BeforeUnloadEvent) => event.preventDefault();
 
@@ -206,7 +212,8 @@ export default {
           ...config,
           title: config.title ?? this.texts.defaultTitle,
           subtitle: config.subtitle ?? this.texts.defaultSubtitle,
-          song: config.song ?? ""
+          song: config.song ?? "",
+          showPlayer: hasPlayer(config.song) && config.showPlayer
         });
       return shown(this.config) !== shown(useConfigStore().$state);
     },
@@ -231,6 +238,7 @@ export default {
   },
   methods: {
     ...mapActions(usePlayerStore, ["turnOff"]),
+    hasPlayer,
     canLeave() {
       if (!this.changed) return true;
       // The back button works with the dialog open: the last request counts.
@@ -402,10 +410,29 @@ export default {
         margin-top: var(--spacing-xs);
       }
 
+      // As tall as the checkbox also without it, so that the buttons do not move.
+      .notes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        column-gap: var(--spacing-md);
+        min-height: var(--spacing-control-height);
+        padding-top: var(--spacing-xs);
+      }
+
+      // It has no checkbox, and the buttons have to fit in 1280x720.
+      .error + .notes {
+        min-height: 0;
+      }
+
+      .help {
+        flex: 1 1 calc(1.5 * var(--spacing-button-width));
+      }
+
       .checkbox {
         display: flex;
         align-items: center;
-        float: right;
         min-height: var(--spacing-control-height);
 
         input {
@@ -418,19 +445,16 @@ export default {
   }
 
   .save-error {
-    clear: both;
     padding-top: var(--spacing-lg);
   }
 
   .message {
-    clear: both;
     margin: 0;
     padding-top: var(--spacing-lg);
     overflow-wrap: anywhere;
   }
 
   .buttons {
-    clear: both;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;

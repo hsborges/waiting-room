@@ -29,11 +29,12 @@ const stored = page =>
   page.evaluate(() => JSON.parse(localStorage.getItem("waiting-room"))?.config);
 
 async function expectFields(page, { title, subtitle, song, theme }) {
+  const checkbox = page.getByRole("checkbox");
   await expect(page.getByTestId("title")).toHaveValue(title);
   await expect(page.getByTestId("subtitle")).toHaveValue(subtitle);
   await expect(page.getByTestId("song")).toHaveValue(song);
   await expect(page.getByTestId("theme")).toHaveValue(theme);
-  await expect(page.getByRole("checkbox")).toBeChecked();
+  if (song === SAVED.song) await expect(checkbox).toBeChecked();
 }
 
 test.use({ storageState: savedConfig(SAVED) });

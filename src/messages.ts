@@ -38,7 +38,9 @@ const LANGUAGES = {
       black: "Black"
     },
     song: "Song",
-    songError: "Invalid link. Paste a YouTube video URL.",
+    songHelp:
+      "Empty plays the app's song. Accepts a YouTube video or playlist.",
+    songError: "Invalid link. Paste a YouTube video or playlist URL.",
     showPlayer: "Show player",
     defaults: "Defaults",
     defaultsRestored:
@@ -151,7 +153,10 @@ const LANGUAGES = {
       black: "Preto"
     },
     song: "Música",
-    songError: "Link inválido. Cole o endereço de um vídeo do YouTube.",
+    songHelp:
+      "Vazio toca a música do app. Aceita vídeo ou playlist do YouTube.",
+    songError:
+      "Link inválido. Cole o endereço de um vídeo ou playlist do YouTube.",
     showPlayer: "Mostrar player",
     defaults: "Padrões",
     defaultsRestored:

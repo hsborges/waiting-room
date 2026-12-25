@@ -400,7 +400,7 @@ volume. Dividers use `stroke`.
   capitals; do not write the text in all caps.
 - **Terms:** "meeting", "timer", "song", "options". One term per concept.
 - **Buttons:** verb or result: "Save", "Next". The confirmation changes the label: "Saved".
-- **Errors:** say what happened and what to do: "Invalid link. Paste a YouTube video URL."
+- **Errors:** say what happened and what to do: "Invalid link. Paste a YouTube video or playlist URL."
 - **Time:** `mm:ss`, or `hh:mm:ss` from one hour on, always with two digits.
 - **Language:** English and Portuguese, under the same rules, in `src/messages.ts`. In Portuguese, the terms are
   "reunião", "contagem", "música" and "opções". The default title and subtitle follow the language; what the user
@@ -449,6 +449,8 @@ Every control visible only on hover also appears on focus and touch.
   work wherever the focus is, except in a control that uses them, such as the highlighted text.
   The balloon goes above or below its target, on the side with more room, and always stays inside the window: without
   room, it covers part of the target. In a window shorter than the balloon, its text scrolls and the buttons stay visible.
+- **Song:** below the field, a help in `body` that is there also with an error, and "Show player" beside it, only with a valid link.
+  The row is as tall as the checkbox without it, so that the buttons do not move; not with an error, to keep them visible.
 - **Language selector:** first in the settings, a native select in the shape of the **Field**. It applies at once, without "Save".
 - **Defaults:** a secondary button, so that its shape tells it from "Save". It applies at once, without a dialog, and becomes "Undo",
   with an icon, in the same place and with the focus. "Undo" brings back the saved options and what was typed and not saved, which stays unsaved.

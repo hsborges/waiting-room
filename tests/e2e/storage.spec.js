@@ -37,7 +37,9 @@ async function expectConfig(page, config) {
   await expect(page.getByTestId("subtitle")).toHaveValue(subtitle);
   await expect(page.getByTestId("song")).toHaveValue(song);
   await expect(page.getByTestId("theme")).toHaveValue(theme);
-  await expect(page.getByRole("checkbox")).toBeChecked({ checked: showPlayer });
+  const checkbox = page.getByRole("checkbox");
+  if (song) await expect(checkbox).toBeChecked({ checked: showPlayer });
+  else await expect(checkbox).toHaveCount(0);
 }
 
 let errors;

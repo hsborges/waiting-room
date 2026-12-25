@@ -122,8 +122,8 @@ for (const width of [1280, 360]) {
 
     test("on the player window", async ({ page }) => {
       await page.goto("./config");
-      await page.getByLabel("Show player").check();
       await page.getByLabel("Song").fill(VIDEO);
+      await page.getByLabel("Show player").check();
       await button(page, "Save").click();
       await page.locator("iframe").hover();
       expect(await violations(page)).toEqual([]);

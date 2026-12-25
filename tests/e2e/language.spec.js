@@ -176,6 +176,12 @@ for (const [language, locale] of [
       const [first, second] = await boxes(page);
       expect(second.y).toBe(first.y);
       expect(second.x).toBeGreaterThan(first.x + first.width);
+      // The buttons do not move when "Show player" appears.
+      const { y } = await button(page, texts.save).boundingBox();
+      await page.getByTestId("song").fill(VIDEO);
+      await expect(page.getByLabel(texts.showPlayer)).toBeVisible();
+      expect((await button(page, texts.save).boundingBox()).y).toBe(y);
+      await page.getByTestId("song").fill("");
 
       // The most that the screen shows: the notice of a link and an error.
       await page.goto("./?title=A");
@@ -190,11 +196,11 @@ for (const [language, locale] of [
       // Tab goes from left to right and from the top to the bottom.
       await page.getByTestId("language").focus();
       let last = { x: 0, y: 0 };
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 8; i++) {
         const { x, y } = await page.locator(":focus").boundingBox();
         expect(y > last.y || (y === last.y && x > last.x)).toBe(true);
         last = { x, y };
-        if (i < 8) await page.keyboard.press("Tab");
+        if (i < 7) await page.keyboard.press("Tab");
       }
       await expect(button(page, texts.copyLink)).toBeFocused();
     });

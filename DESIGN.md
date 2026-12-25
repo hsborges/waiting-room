@@ -414,6 +414,8 @@ Every control visible only on hover also appears on focus and touch.
 - **Player with the keyboard:** the arrow keys move it or change its width, from its two handles. Only
   "Show player", in the settings, hides it.
 - **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.
+- **Tour:** "Skip", a `tour-button-secondary` at the left of every step but the last, and Esc both leave it. The keys
+  work wherever the focus is, except in a control that uses them, such as the highlighted text.
 - **Language selector:** first in the settings, a native select in the shape of the **Field**. It applies at once, without "Save".
 - **New version:** a message in `body` and an "Update" `button`, only in the configuration, which the audience does not see.
 - **Unsaved changes:** a native modal `dialog` in the colors and width of the tour, without animation, only when leaving the configuration, or updating, with changes.

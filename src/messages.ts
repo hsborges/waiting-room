@@ -101,6 +101,7 @@ const LANGUAGES = {
     tourTimer: "Here you set the timer, by duration or by start time.",
     tourMenu:
       "Finally, turn the sound on or off and change the room options, including the song. Enjoy!",
+    skip: "Skip",
     previous: "Previous",
     next: "Next",
     close: "Close",
@@ -209,6 +210,7 @@ const LANGUAGES = {
       "Aqui você configura uma contagem regressiva, por duração ou por horário de início.",
     tourMenu:
       "Por fim, ligue ou desligue o som e mude as opções da sala, inclusive a música. Aproveite!",
+    skip: "Pular",
     previous: "Anterior",
     next: "Próximo",
     close: "Fechar",

@@ -70,6 +70,10 @@ for (const [language, locale] of [
       await page.getByLabel(texts.startTime).check();
       await expectOnly(page, language);
       await page.getByLabel(texts.duration).check();
+      await page.getByLabel(texts.minutes).fill("1501");
+      await page.getByTestId("timer-confirm").click();
+      await expect(page.getByRole("alert")).toHaveText(texts.timerTooLong);
+      await expectOnly(page, language);
       await page.getByLabel(texts.minutes).fill("5");
       await page.getByTestId("timer-confirm").click();
       await expect(page.locator(".timer").getByRole("status")).toHaveText(

@@ -91,7 +91,7 @@ test("clears the timer when the fields are empty", async ({ page }) => {
   await expect(ended(page)).toHaveCount(0);
 });
 
-for (const value of ["60", "-1", "1.5"]) {
+for (const value of ["-1", "1.5"]) {
   test(`does not start with the invalid value ${value}`, async ({ page }) => {
     await setTimer(page, value, "30");
     await expect(page.getByLabel("Minutes")).toBeFocused();
@@ -312,11 +312,82 @@ test("keeps a timer with hours after a pause and a reload", async ({
   await expectTime(page, "24:59:49");
 });
 
-test("does not start with more hours than the maximum", async ({ page }) => {
+for (const [minutes, seconds, time] of [
+  ["90", "0", "01:30:00"],
+  ["0", "90", "01:30"],
+  ["59", "60", "01:00:00"],
+  ["1500", "0", "25:00:00"]
+]) {
+  test(`converts ${minutes} min and ${seconds} s to ${time}`, async ({
+    page
+  }) => {
+    await setTimer(page, minutes, seconds);
+    await expectTime(page, time);
+    await page.reload();
+    await expectTime(page, time);
+  });
+}
+
+for (const [field, value] of [
+  ["Hours", "26"],
+  ["Minutes", "1501"],
+  ["Seconds", "90001"]
+]) {
+  test(`refuses ${value} in ${field} and says the limit`, async ({ page }) => {
+    const input = page.getByLabel(field);
+    const error = page.getByRole("alert");
+    await page.getByTestId("timer-settings").click();
+    await input.fill(value);
+    await input.press("Enter");
+    await expect(error).toHaveText("Time too long. The limit is 25 hours.");
+    await expect(input).toHaveAccessibleDescription(/The limit is 25 hours/);
+
+    await input.fill("2");
+    await expect(error).toHaveCount(0);
+    await input.fill(value);
+    await input.press("Enter");
+    await expect(error).toBeVisible();
+
+    // Esc leaves the timer as it was, and the form opens without the error.
+    await page.keyboard.press("Escape");
+    await expectTime(page, "00:00");
+    await page.getByTestId("timer-settings").click();
+    await expect(error).toHaveCount(0);
+  });
+}
+
+for (const minutes of ["5", "10", "15"]) {
+  test(`starts ${minutes} minutes with one click`, async ({ page }) => {
+    await page.getByTestId("timer-settings").click();
+    await page
+      .getByRole("button", { name: `${minutes} min`, exact: true })
+      .click();
+    await expectTime(page, `${minutes.padStart(2, "0")}:00`);
+    await expect(announcement(page)).toHaveText("Timer started");
+    await expect(page.getByTestId("timer-settings")).toBeFocused();
+    await page.clock.runFor(1000);
+    await expectTime(page, `${`${minutes - 1}`.padStart(2, "0")}:59`);
+  });
+}
+
+test("a preset replaces what was typed, a pause and the end", async ({
+  page
+}) => {
+  const preset = page.getByRole("button", { name: "10 min" });
+  await setTimer(page, "00", "20");
+  await togglePause(page, "00:20");
   await page.getByTestId("timer-settings").click();
-  await page.getByLabel("Hours").fill("25");
-  await page.getByTestId("timer-confirm").click();
-  await expect(page.getByLabel("Hours")).toBeFocused();
+  await page.getByLabel("Hours").fill("26");
+  await page.getByLabel("Seconds").fill("-1");
+  await preset.click();
+  await expectTime(page, "10:00");
+
+  await page.clock.runFor(601000);
+  await expect(ended(page)).toBeVisible();
+  await page.getByTestId("timer-settings").click();
+  await preset.click();
+  await expectTime(page, "10:00");
+  await expect(ended(page)).toHaveCount(0);
 });
 
 for (const width of [320, 600, 1280]) {
@@ -333,6 +404,8 @@ for (const width of [320, 600, 1280]) {
     await page.getByLabel("Hours").fill("24");
     await fits(page.getByLabel("Hours"));
     await fits(page.getByTestId("timer-confirm"));
+    await fits(page.getByRole("button", { name: "5 min", exact: true }));
+    await fits(page.getByRole("button", { name: "15 min" }));
     await page.getByTestId("timer-confirm").click();
 
     const time = page.getByText("24:00:00", { exact: true });

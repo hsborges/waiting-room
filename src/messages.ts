@@ -76,6 +76,9 @@ const LANGUAGES = {
     hours: "Hours",
     minutes: "Minutes",
     seconds: "Seconds",
+    // After a number, on a button that starts the timer.
+    minutesUnit: "min",
+    timerTooLong: `Time too long. The limit is ${MAX_HOURS} hours.`,
     startsAt: "Starts at",
     startsTomorrow:
       "This time has already passed today. The timer will count down to tomorrow.",
@@ -179,6 +182,8 @@ const LANGUAGES = {
     hours: "Horas",
     minutes: "Minutos",
     seconds: "Segundos",
+    minutesUnit: "min",
+    timerTooLong: `Tempo longo demais. O limite é de ${MAX_HOURS} horas.`,
     startsAt: "Começa às",
     startsTomorrow:
       "Este horário já passou hoje. A contagem será até o de amanhã.",

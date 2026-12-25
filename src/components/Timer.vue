@@ -16,11 +16,17 @@
           {{ texts.startTime }}
         </label>
       </div>
-      <div class="fields">
+      <div class="fields" @input="tooLong = false">
         <template v-if="mode === 'duration'">
           <label>
             {{ texts.hours }}
-            <input v-model="hours" type="number" min="0" :max="maxHours" />
+            <input
+              v-model="hours"
+              type="number"
+              min="0"
+              :aria-invalid="tooLong"
+              :aria-describedby="tooLong ? 'timer-error' : undefined"
+            />
           </label>
           <label>
             {{ texts.minutes }}
@@ -29,12 +35,19 @@
               v-model="minutes"
               type="number"
               min="0"
-              max="59"
+              :aria-invalid="tooLong"
+              :aria-describedby="tooLong ? 'timer-error' : undefined"
             />
           </label>
           <label>
             {{ texts.seconds }}
-            <input v-model="seconds" type="number" min="0" max="59" />
+            <input
+              v-model="seconds"
+              type="number"
+              min="0"
+              :aria-invalid="tooLong"
+              :aria-describedby="tooLong ? 'timer-error' : undefined"
+            />
           </label>
         </template>
         <label v-else>
@@ -52,6 +65,22 @@
       <p v-if="mode === 'start'" class="notice" role="status">
         {{ isTomorrow ? texts.startsTomorrow : "" }}
       </p>
+      <template v-else>
+        <p v-if="tooLong" id="timer-error" class="error" role="alert">
+          <Icon name="exclamation-circle" />
+          {{ texts.timerTooLong }}
+        </p>
+        <div class="presets">
+          <button
+            v-for="preset in [5, 10, 15]"
+            :key="preset"
+            type="button"
+            @click="startPreset(preset)"
+          >
+            {{ preset }} {{ texts.minutesUnit }}
+          </button>
+        </div>
+      </template>
     </form>
     <!-- One element for both, so that a message on the screen is announced once.
     With the form open it is only hidden: showing it again is not a change. -->
@@ -100,7 +129,7 @@ import { useLanguageStore } from "@/store/modules/language";
 import { useTimerStore } from "@/store/modules/timer";
 import {
   endedRecently,
-  MAX_HOURS,
+  MAX_TIME_LEFT,
   nextInstant,
   timerUntil,
   toDisplay,
@@ -113,13 +142,13 @@ export default {
     return {
       showPicker: false,
       mode: "duration",
-      maxHours: MAX_HOURS - 1,
       // Numbers after an edit in the fields.
       hours: "00" as string | number,
       minutes: "00" as string | number,
       seconds: "00" as string | number,
       time: "",
       startsAt: null as number | null,
+      tooLong: false,
       announcement: "",
       ended: false,
       interval: undefined as number | undefined
@@ -195,6 +224,7 @@ export default {
       this.announcement = "";
       this.mode = "duration";
       this.time = "";
+      this.tooLong = false;
       this.showPicker = true;
       await this.$nextTick();
       const minutes = this.$refs.minutes as HTMLInputElement;
@@ -210,6 +240,10 @@ export default {
       this.restore();
       this.closePicker();
     },
+    startPreset(minutes: number) {
+      this.show(minutes * 60 * 1000);
+      this.confirm();
+    },
     confirm() {
       if (this.mode === "start") {
         const startsAt = nextInstant(this.time);
@@ -220,7 +254,10 @@ export default {
         }
         useTimerStore().$patch(timerUntil(startsAt) ?? {});
       } else {
-        this.start(toMilliseconds(this));
+        const duration = toMilliseconds(this);
+        this.tooLong = duration > MAX_TIME_LEFT;
+        if (this.tooLong) return;
+        this.start(duration);
       }
       this.restore();
       this.announcement = this.hasTimeLeft
@@ -269,6 +306,12 @@ export default {
       font: var(--font-body);
     }
 
+    .error {
+      gap: var(--spacing-xs);
+      margin: var(--spacing-sm) 0 0;
+      font: var(--font-body);
+    }
+
     .fields label {
       flex-direction: column;
       align-items: stretch;
@@ -293,7 +336,8 @@ export default {
       }
 
       // Not `:invalid`, which would mark the empty start time from the start.
-      &:user-invalid {
+      &:user-invalid,
+      &[aria-invalid="true"] {
         border-color: var(--color-error);
       }
     }
@@ -308,6 +352,23 @@ export default {
       color: inherit;
       font-size: var(--spacing-icon);
       cursor: pointer;
+    }
+
+    .presets {
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-md);
+
+      button {
+        width: var(--spacing-2xl);
+        border-radius: var(--rounded-lg);
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+        font: var(--font-label);
+
+        &:hover {
+          background-color: var(--color-primary-hover);
+        }
+      }
     }
 
     input:focus-visible,

@@ -1,5 +1,5 @@
 import { MESSAGES } from "../../src/messages.ts";
-import { expect, test } from "./fixtures";
+import { expect, openConfig, test } from "./fixtures";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -60,6 +60,35 @@ test("moves through the tour with the keyboard and leaves with Escape", async ({
 
   await page.keyboard.press("Escape");
   await expect(page.getByText("Welcome!")).toBeHidden();
+  const [cookie] = await page.context().cookies();
+  expect(cookie).toMatchObject({ name: "tour", value: "1", path: "/" });
+});
+
+test("keeps the focus in the balloon when it goes backwards", async ({
+  page
+}) => {
+  await page.clock.install();
+  await page.goto("./");
+  await page.clock.runFor(3000);
+  await expect(page.getByText("Welcome!")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Skip" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("button", { name: "Next" })).toBeFocused();
+});
+
+test("counts as skipped when the user leaves the screen", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("./");
+  await page.clock.runFor(3000);
+  await expect(page.getByText("Welcome!")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("turn the sound on or off")).toBeVisible();
+  // The last step leaves the menu clickable.
+  await openConfig(page);
+  await expect(page.getByTestId("title")).toBeVisible();
+  await expectNoTour(page);
   const [cookie] = await page.context().cookies();
   expect(cookie).toMatchObject({ name: "tour", value: "1", path: "/" });
 });

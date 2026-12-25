@@ -241,6 +241,23 @@ test.describe("YouTube", () => {
     await expect(apiScripts(page)).toHaveCount(1);
   });
 
+  test("keeps a player that works when the connection returns", async ({
+    page
+  }) => {
+    const player = page.locator("iframe");
+
+    await page.goto("./");
+    await saveSong(page, VIDEO);
+    // Applied when the player is ready.
+    await expect(player).toHaveAttribute("data-volume", "75");
+    const kept = await player.evaluate(iframe => {
+      window.dispatchEvent(new Event("online"));
+      return iframe.isConnected;
+    });
+    expect(kept).toBe(true);
+    await expectPlayers(page, 1);
+  });
+
   test("returns to the audio muted and at the volume of the slider", async ({
     page
   }) => {

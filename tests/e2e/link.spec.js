@@ -254,6 +254,19 @@ test.describe("with saved settings", () => {
     await expect(text(page, SAVED.subtitle)).toBeVisible();
   });
 
+  test("an invalid link does not bring back the previous one", async ({
+    page
+  }) => {
+    await page.goto(link({ title: "First" }));
+    await expect(text(page, "First")).toBeVisible();
+    await page.goto(link({ startsAt: "invalid" }));
+    await expect(page.locator(".link-notice")).toContainText(
+      "Start time ignored"
+    );
+    await page.reload();
+    await expect(text(page, SAVED.title)).toBeVisible();
+  });
+
   test("replaces them after a Save on the start screen", async ({ page }) => {
     await page.goto(link({ title: "From the link" }));
     await button(page, "Save").click();

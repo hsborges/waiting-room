@@ -23,6 +23,7 @@ Vue 3 with Vite, Vue Router and Pinia, in TypeScript (strict) and SCSS. The test
 - `src/text.ts`: `MAX_TEXT_LENGTH`, the limit of the title and subtitle on every screen, `cleanText`, which turns typed or pasted text into a single line within it, and `filledTitle`, the only one that decides that an empty title is the default one.
 - `src/tokens.css`: the tokens of `DESIGN.md` as CSS variables, and the colors and background of each theme. `src/themes.ts` has the identifiers of the themes, whose names are in `src/messages.ts`. `App.vue` applies the one of the `theme` store, and the inline script of `index.html` applies the saved one before the first paint.
 - `src/time.ts`: converts between milliseconds and the hours, minutes and seconds of the timer, and gives the timer state for a start time (`timerUntil`). It has the longest time the timer accepts.
+- `src/wake-lock.ts`: `keepScreenOn`, which keeps the screen on while the `timer` store counts down and the tab is visible. `src/main.ts` starts it.
 - `src/guards.ts`: the type guards for what comes from outside the app.
 - `src/service-worker.ts`, published as `sw.js` without the types, and `src/updates.ts`: offline use and updates that do not interrupt a countdown. [`docs/service-worker.md`](docs/service-worker.md) has the rules and how to turn the worker off in an emergency. Never delete `sw.js` from the site.
 - `src/components/EditableText.vue`: the title and subtitle edited in place on the start screen, as plain text only.

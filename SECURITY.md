@@ -30,7 +30,7 @@ Update this table in the PR that changes one of these surfaces.
 
 ## Dependency audit
 
-`yarn audit:check` fails when a package in `yarn.lock` has a high or critical advisory without a valid exception, and also when the registry does not answer. It runs:
+`yarn audit:check` fails when a package in `yarn.lock` has a high or critical advisory without a valid exception, and also when the registry does not answer or its answer has an unknown severity or counts that do not match. It runs:
 
 - in the `check` job, required for merging, when the PR changes `package.json`, `yarn.lock` or the audit files. Other PRs do not run it, because a new advisory is not their fault;
 - every day on `master`, in the [`audit`](.github/workflows/audit.yml) workflow, which finds new advisories and expired exceptions.

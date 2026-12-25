@@ -5,7 +5,8 @@ import assert from "node:assert";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const BLOCKED = ["high", "critical"];
+// Any other severity fails, also one that this script does not know.
+const ALLOWED = ["info", "low", "moderate"];
 
 // Returns the reasons to fail. `output` is the result of `yarn audit --json`: one JSON object per line.
 function check(output, exceptions, today) {
@@ -16,9 +17,11 @@ function check(output, exceptions, today) {
     }
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(expires) ||
-      Number.isNaN(Date.parse(expires))
+      new Date(expires).toJSON()?.slice(0, 10) !== expires // 2027-02-30 becomes 2027-03-02
     ) {
-      errors.push(`exception ${id}: expires must be a YYYY-MM-DD date`);
+      errors.push(
+        `exception ${id}: expires must be a real date, as YYYY-MM-DD`
+      );
     } else if (expires < today) {
       errors.push(`exception ${id}: expired on ${expires}`);
     }
@@ -33,22 +36,34 @@ function check(output, exceptions, today) {
   if (!(summary?.totalDependencies > 0))
     return [...errors, "the audit did not complete"];
 
-  const advisories = events.filter(
-    ({ type, data }) =>
-      type === "auditAdvisory" && BLOCKED.includes(data.advisory.severity)
-  );
-  if (
-    !advisories.length &&
-    BLOCKED.some(severity => summary.vulnerabilities[severity] !== 0)
-  ) {
-    errors.push(
-      "the summary has high or critical advisories that were not listed"
-    );
+  const advisories = events
+    .filter(({ type }) => type === "auditAdvisory")
+    .map(({ data }) => data);
+  // Yarn lists one advisory per package path, and the summary counts them the same way.
+  const { vulnerabilities } = summary;
+  const listed = advisories.map(({ advisory }) => advisory.severity);
+  for (const severity of new Set([
+    ...ALLOWED,
+    "high",
+    "critical",
+    ...Object.keys(vulnerabilities),
+    ...listed
+  ])) {
+    const count = listed.filter(item => item === severity).length;
+    if (vulnerabilities[severity] !== count) {
+      errors.push(
+        `the summary counts ${vulnerabilities[severity]} ${severity} advisories, but ${count} were listed`
+      );
+    }
   }
 
   const accepted = new Set(exceptions.map(({ id }) => id));
-  for (const { advisory, resolution } of advisories.map(({ data }) => data)) {
-    if (accepted.has(advisory.github_advisory_id)) continue;
+  for (const { advisory, resolution } of advisories) {
+    if (
+      ALLOWED.includes(advisory.severity) ||
+      accepted.has(advisory.github_advisory_id)
+    )
+      continue;
     errors.push(
       `${advisory.severity}: ${advisory.github_advisory_id} in ${resolution.path}, fixed in ${advisory.patched_versions}`
     );
@@ -60,7 +75,8 @@ function selfCheck() {
   const id = "GHSA-aaaa-bbbb-cccc";
   const today = "2026-01-10";
   const exception = { id, reason: "not reachable", expires: today };
-  const output = (severity, high = 0) =>
+  // One advisory of the given severity, and a summary that agrees with it, except for `counts`.
+  const output = (severity, counts) =>
     [
       {
         type: "auditAdvisory",
@@ -75,7 +91,18 @@ function selfCheck() {
       },
       {
         type: "auditSummary",
-        data: { vulnerabilities: { high, critical: 0 }, totalDependencies: 2 }
+        data: {
+          vulnerabilities: {
+            info: 0,
+            low: 0,
+            moderate: 0,
+            high: 0,
+            critical: 0,
+            [severity]: 1,
+            ...counts
+          },
+          totalDependencies: 2
+        }
       }
     ]
       .map(event => JSON.stringify(event))
@@ -84,25 +111,54 @@ function selfCheck() {
     assert.match(check(...args, today).join("\n"), pattern);
 
   assert.deepEqual(check(output("moderate"), [], today), []);
-  assert.deepEqual(check(output("high", 1), [exception], today), []);
+  assert.deepEqual(check(output("high"), [exception], today), []);
   fails(
     /^high: GHSA-aaaa-bbbb-cccc in a>b, fixed in >=2\.0\.0$/,
-    output("high", 1),
+    output("high"),
     []
   );
   fails(/^critical: /, output("critical"), []);
-  fails(/^high: /, output("high", 1), [
+  fails(/^high: /, output("high"), [
     { ...exception, id: "GHSA-dddd-eeee-ffff" }
   ]);
+
+  fails(/^HIGH: /, output("HIGH"), []);
+  fails(/^severe: /, output("severe"), []);
+  fails(
+    /counts 1 severe advisories, but 0/,
+    output("moderate", { severe: 1 }),
+    []
+  );
+  fails(/counts 2 high advisories, but 1/, output("high", { high: 2 }), [
+    exception
+  ]);
+  fails(/counts 0 high advisories, but 1/, output("high", { high: 0 }), [
+    exception
+  ]);
+  fails(
+    /counts undefined critical/,
+    output("moderate", { critical: undefined }),
+    []
+  );
+
   fails(/expired on 2026-01-09/, output("moderate"), [
     { ...exception, expires: "2026-01-09" }
   ]);
-  fails(/YYYY-MM-DD/, output("moderate"), [{ id, reason: "x" }]);
-  fails(/YYYY-MM-DD/, output("moderate"), [
-    { ...exception, expires: "2026-99-99" }
-  ]);
+  for (const expires of [
+    undefined,
+    "2026-99-99",
+    "2027-02-30",
+    "2027-02-29",
+    "2027-1-1"
+  ]) {
+    fails(/real date/, output("moderate"), [{ ...exception, expires }]);
+  }
+  assert.deepEqual(
+    check(output("high"), [{ ...exception, expires: "2028-02-29" }], today),
+    []
+  );
   fails(/reason/, output("moderate"), [{ ...exception, reason: " " }]);
-  fails(/not listed/, output("moderate", 1), []);
+
   fails(/did not complete/, "", []);
   fails(/did not complete/, '{"type":"error","data":"503"}', []);
 }

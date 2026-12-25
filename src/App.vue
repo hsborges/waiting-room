@@ -12,6 +12,7 @@ import { defineAsyncComponent } from "vue";
 import Love from "@/components/MadeWithLove.vue";
 import MusicPlayer from "@/components/MusicPlayer.vue";
 import { useConfigStore } from "@/store/modules/config";
+import { useLanguageStore } from "@/store/modules/language";
 import { parseYoutubeLink } from "@/youtube";
 
 export default {
@@ -24,9 +25,25 @@ export default {
   },
   computed: {
     ...mapState(useConfigStore, ["song"]),
+    ...mapState(useLanguageStore, ["language", "texts"]),
     // Null also for an invalid link saved by an earlier version.
     video() {
       return parseYoutubeLink(this.song);
+    },
+    // Undefined until the router reads the address.
+    title() {
+      return this.texts.pageTitles[this.$route.name];
+    }
+  },
+  watch: {
+    language: {
+      immediate: true,
+      handler(language) {
+        document.documentElement.lang = language;
+      }
+    },
+    title(title) {
+      document.title = title;
     }
   }
 };

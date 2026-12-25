@@ -6,18 +6,14 @@
     @pointerdown.left="startDrag"
     @pointermove="drag"
   >
-    <button
-      type="button"
-      aria-label="Move player with the arrow keys"
-      @keydown="move"
-    >
+    <button type="button" :aria-label="texts.movePlayer" @keydown="move">
       <Icon name="arrows-alt" />
     </button>
     <div ref="container"></div>
     <button
       ref="resizer"
       type="button"
-      aria-label="Resize player with the left and right arrow keys"
+      :aria-label="texts.resizePlayer"
       @keydown.left="resize(width - STEP)"
       @keydown.right="resize(width + STEP)"
     >
@@ -30,6 +26,7 @@
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
 import { useConfigStore } from "@/store/modules/config";
+import { useLanguageStore } from "@/store/modules/language";
 import { usePlayerStore } from "@/store/modules/player";
 
 const MIN_WIDTH = 100;
@@ -71,6 +68,7 @@ export default {
   computed: {
     ...mapState(usePlayerStore, ["playing", "muted", "volume"]),
     ...mapState(useConfigStore, ["showPlayer"]),
+    ...mapState(useLanguageStore, ["texts"]),
     playerVars() {
       const list = this.video.listId;
       const vars = { loop: 1, controls: 1 };

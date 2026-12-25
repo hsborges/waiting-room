@@ -6,15 +6,15 @@
         <Icon name="microphone" />
         <Icon name="headphones" />
         <EditableText
-          label="Title"
-          :value="title"
+          :label="texts.title"
+          :value="title ?? texts.defaultTitle"
           @save="save({ title: $event })"
         />
       </h1>
       <EditableText
         class="subheader"
-        label="Subtitle"
-        :value="subtitle"
+        :label="texts.subtitle"
+        :value="subtitle ?? texts.defaultSubtitle"
         @save="save({ subtitle: $event })"
       />
     </div>
@@ -41,22 +41,8 @@ import SaveError from "@/components/SaveError.vue";
 import Timer from "@/components/Timer.vue";
 import { configSaved } from "@/store";
 import { useConfigStore } from "@/store/modules/config";
+import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
-
-const TOUR_STEPS = [
-  {
-    target: ".message",
-    text: "Welcome! Meeting waiting room is a simple app to you share your screen while the meeting not starts ...\n\nHey, you can change this text by clicking on it \\o/"
-  },
-  {
-    target: ".timer",
-    text: "...\nyou can configure a countdown timer with a duration or a start time\n..."
-  },
-  {
-    target: ".menu",
-    text: "... turn sound on/off and change the default configuration (including sound). Enjoy it!"
-  }
-];
 
 export default {
   name: "Home",
@@ -70,9 +56,19 @@ export default {
     Tour: defineAsyncComponent(() => import("@/components/Tour.vue"))
   },
   data() {
-    return { showTour: false, tourSteps: TOUR_STEPS, saveFailed: false };
+    return { showTour: false, saveFailed: false };
   },
-  computed: { ...mapState(useConfigStore, ["title", "subtitle"]) },
+  computed: {
+    ...mapState(useConfigStore, ["title", "subtitle"]),
+    ...mapState(useLanguageStore, ["texts"]),
+    tourSteps() {
+      return [
+        { target: ".message", text: this.texts.tourMessage },
+        { target: ".timer", text: this.texts.tourTimer },
+        { target: ".menu", text: this.texts.tourMenu }
+      ];
+    }
+  },
   mounted() {
     this.tourTimeout = setTimeout(() => {
       this.showTour = !/(^|; )tour=/.test(document.cookie);

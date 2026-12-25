@@ -3,7 +3,7 @@
     <button
       ref="toggle"
       type="button"
-      aria-label="Sound"
+      :aria-label="texts.sound"
       :aria-pressed="!muted && volume > 0"
       data-testid="sound-toggle"
       @click.prevent="toggle"
@@ -13,7 +13,7 @@
     <input
       v-model.number="sliderValue"
       type="range"
-      aria-label="Volume"
+      :aria-label="texts.volume"
       class="slider"
       :style="{ '--volume': `${sliderValue}%` }"
     />
@@ -24,11 +24,13 @@
 <script>
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
+import { useLanguageStore } from "@/store/modules/language";
 import { usePlayerStore } from "@/store/modules/player";
 
 export default {
   components: { Icon },
   computed: {
+    ...mapState(useLanguageStore, ["texts"]),
     ...mapState(usePlayerStore, ["muted", "volume"]),
     sliderValue: {
       get() {

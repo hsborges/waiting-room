@@ -17,13 +17,14 @@ The address is `https://hsborges.github.io/waiting-room/`, with the final slash,
 
 - Encode every value, for example with `encodeURIComponent` or `URLSearchParams`. Without it, a `&` or `#` in a text cuts the value.
 - Use the offset of the meeting on its date, not only the name of the time zone. The countdown ends at the same instant for everyone.
-- A missing parameter keeps what the person already has in the browser: the saved text and song, and the countdown of the tab.
+- A missing parameter keeps what the person already has in the browser: the saved text and song, and the countdown of the tab. A text that the person never changed appears in the language of their interface.
+- A link does not choose the language of the interface, and its texts are never translated.
 - An empty `title` or `subtitle` shows no text, and an empty `song` is the song that comes with the app.
 - If a parameter is repeated, the first one counts. Unknown parameters are ignored.
 
 ## Examples
 
-The first block is the link and the second is what the app reads from it, when it is opened less than 25 hours before the start.
+The first block is the link and the second is what the app reads from it, when it is opened less than 25 hours before the start. The `problems` are the messages of the interface in English; it also has them in Portuguese.
 
 A complete room, starting at 14:00 in a place 3 hours behind UTC:
 
@@ -79,4 +80,4 @@ https://hsborges.github.io/waiting-room/?title=Algorithms%20class&startsAt=2026-
 - **The parameters leave the address bar.** Google Analytics and YouTube receive the address of the page, so the app removes the parameters before loading them. To get the link again, use _Copy link_ in the settings. A reload keeps the room and what was changed after opening it, such as a paused countdown.
 - **The music does not start by itself.** The person turns on the sound.
 
-_Copy link_ copies what the form shows, saved or not, with `startsAt` only while a countdown is running.
+_Copy link_ copies what the form shows, saved or not, including a default text in the current language, with `startsAt` only while a countdown is running.

@@ -346,7 +346,9 @@ volume. `lg` rounds the current 7.5px to a whole number. Dividers use `stroke`.
 - **Buttons:** verb or result: "Save", "Next". The confirmation changes the label: "Saved".
 - **Errors:** say what happened and what to do: "Invalid link. Paste a YouTube video URL."
 - **Time:** `mm:ss`, or `hh:mm:ss` from one hour on, always with two digits.
-- **Language:** English today; Portuguese arrives with #43, under the same rules.
+- **Language:** English and Portuguese, under the same rules, in `src/messages.js`. In Portuguese, the terms are
+  "reunião", "contagem", "música" and "opções". The default title and subtitle follow the language; what the user
+  typed is never translated.
 
 ## Components
 
@@ -371,6 +373,7 @@ Every control visible only on hover also appears on focus and touch.
 - **Player with the keyboard:** the arrow keys move it or change its width, from its two handles. Only
   "Show player", in the settings, hides it.
 - **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.
+- **Language selector:** first in the settings, a native select in the shape of the **Field**. It applies at once, without "Save".
 - **Checkbox and radio:** native, with the label in `body`. **Footer:** `body`, links in `body-strong`.
 
 ### Iconography

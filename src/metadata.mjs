@@ -1,5 +1,6 @@
-// The only source of the metadata of each page: the router uses the titles, and
-// vite.config.mjs writes the rest into the HTML, because link previews do not run JavaScript.
+// The only source of the metadata of each page: vite.config.mjs writes it into the
+// HTML, because link previews do not run JavaScript. src/messages.js has the titles
+// of the tab in the other languages.
 export const SITE_NAME = "Meeting Waiting Room";
 export const SITE_URL = "https://hsborges.github.io/waiting-room/";
 

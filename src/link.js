@@ -1,6 +1,6 @@
 // The link that configures the room. The format is in docs/url-parameters.md.
 import { cleanText, MAX_TEXT_LENGTH } from "@/text";
-import { MAX_HOURS, timerUntil } from "@/time";
+import { timerUntil } from "@/time";
 import { parseYoutubeLink, youtubeLink } from "@/youtube";
 
 const PARAMETERS = ["title", "subtitle", "song", "startsAt"];
@@ -20,52 +20,35 @@ function parseInstant(text) {
 
 // Reads untrusted parameters, from anything that URLSearchParams accepts. Null
 // without any of them; otherwise, only what is valid: the `config` fields, the
-// `timer` state if there is a start time, and a message for each problem, which
-// never repeats the received value.
+// `timer` state if there is a start time, and the problems, as keys of
+// `linkProblems` in src/messages.js, which never repeat the received value.
 export function parseLink(search, now = Date.now()) {
   const params = new URLSearchParams(search);
   if (!PARAMETERS.some(name => params.has(name))) return null;
 
   const link = { config: {}, problems: [] };
 
-  for (const [name, label] of [
-    ["title", "Title"],
-    ["subtitle", "Subtitle"]
-  ]) {
+  for (const name of ["title", "subtitle"]) {
     const text = params.get(name);
     if (text === null) continue;
     if (text.length <= MAX_TEXT_LENGTH) link.config[name] = cleanText(text);
-    else {
-      link.problems.push(
-        `${label} ignored: it has more than ${MAX_TEXT_LENGTH} characters.`
-      );
-    }
+    else link.problems.push(`${name}TooLong`);
   }
 
   const song = params.get("song");
   const video = parseYoutubeLink(song);
   // Empty is the song that comes with the app.
   if (video || song === "") link.config.song = video ? youtubeLink(video) : "";
-  else if (song !== null) {
-    link.problems.push("Song ignored: it is not a YouTube video or playlist.");
-  }
+  else if (song !== null) link.problems.push("songInvalid");
 
   const startsAt = params.get("startsAt");
   if (startsAt !== null) {
     const instant = parseInstant(startsAt);
     // Without a countdown, not with the one of another meeting.
     link.timer = timerUntil(instant, now) ?? { endsAt: null, remaining: null };
-    if (Number.isNaN(instant)) {
-      link.problems.push(
-        "Start time ignored: it needs a date, a time and a time zone."
-      );
-    } else if (instant <= now) {
-      link.problems.push("The start time of this link has already passed.");
-    } else if (link.timer.endsAt === null) {
-      link.problems.push(
-        `Start time ignored: it is more than ${MAX_HOURS} hours away. Open the link again closer to it.`
-      );
-    }
+    if (Number.isNaN(instant)) link.problems.push("startInvalid");
+    else if (instant <= now) link.problems.push("startPassed");
+    else if (link.timer.endsAt === null) link.problems.push("startTooFar");
   }
 
   return link;

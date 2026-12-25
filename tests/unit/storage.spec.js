@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { nextTick } from "vue";
 
 const DEFAULTS = {
-  title: "Meeting",
-  subtitle: "Starting soon",
+  title: null,
+  subtitle: null,
   song: null,
   showPlayer: false
 };
@@ -62,6 +62,61 @@ test("converts the old key without changing it", async () => {
   expect((await loadConfig()).$state).toEqual(CUSTOM);
   expect(saved("waiting-room")).toEqual(CUSTOM);
   expect(items.get("vuex")).toBe(old);
+});
+
+test("lets the texts that version 1.4.0 saved unchanged follow the language", async () => {
+  save("vuex", { ...CUSTOM, title: "Meeting", subtitle: "Starting soon" });
+  const expected = { ...CUSTOM, title: null, subtitle: null };
+  expect((await loadConfig()).$state).toEqual(expected);
+  expect(saved("waiting-room")).toEqual(expected);
+});
+
+test("keeps a typed text that is equal to a default", async () => {
+  save("waiting-room", { ...CUSTOM, title: "Meeting" });
+  expect((await loadConfig()).title).toBe("Meeting");
+});
+
+describe("language", () => {
+  const KEY = "waiting-room-language";
+
+  async function loadLanguage() {
+    await loadConfig();
+    const { default: pinia } = await import("@/store");
+    const { useLanguageStore } = await import("@/store/modules/language");
+    return useLanguageStore(pinia);
+  }
+
+  beforeEach(() => vi.stubGlobal("navigator", { languages: ["pt-BR"] }));
+
+  test("follows the browser and stores only a choice, apart from the config", async () => {
+    const store = await loadLanguage();
+    expect(store.language).toBe("pt");
+    expect(items.size).toBe(0);
+    store.$patch({ language: "en" });
+    expect([...items.keys()]).toEqual([KEY]);
+    expect((await loadLanguage()).language).toBe("en");
+  });
+
+  test.each([
+    "{not json",
+    "null",
+    '{"language":"en"}',
+    '{"language":{"language":"fr"}}',
+    '{"language":{"language":"toString"}}',
+    '{"language":{"language":["en"],"texts":{}}}'
+  ])("ignores the invalid choice '%s'", async value => {
+    items.set(KEY, value);
+    expect((await loadLanguage()).language).toBe("pt");
+  });
+
+  test("tells when a choice was not stored", async () => {
+    vi.spyOn(console, "warn").mockReturnValue();
+    localStorage.setItem = () => {
+      throw new DOMException("Full", "QuotaExceededError");
+    };
+    (await loadLanguage()).$patch({ language: "en" });
+    expect((await import("@/store")).configSaved).toBe(false);
+  });
 });
 
 test("prefers the new key to the old one", async () => {

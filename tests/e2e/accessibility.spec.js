@@ -253,6 +253,12 @@ test("the settings work with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Meeting" })).toBeVisible();
   await expect(page.getByRole("main")).toBeFocused();
+
+  await tabTo(page, page.getByRole("link", { name: "Options" }));
+  await page.keyboard.press("Enter");
+  await tabTo(page, page.getByLabel("Language"));
+  await page.keyboard.type("P");
+  await expect(page.getByRole("heading", { name: "Opções" })).toBeVisible();
 });
 
 for (const name of ["Save", "Close"]) {

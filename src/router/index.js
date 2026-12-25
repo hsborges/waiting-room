@@ -2,7 +2,6 @@ import { nextTick } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
 // First: it takes the link out of the address, which the router would keep.
 import "../store";
-import { PAGES } from "../metadata.mjs";
 import Home from "../views/Home.vue";
 
 const routes = [
@@ -28,8 +27,7 @@ const router = createRouter({
   routes
 });
 
-router.afterEach(async ({ name }, from) => {
-  document.title = PAGES[name].title;
+router.afterEach(async (_to, from) => {
   // The link that had the focus left with the previous screen.
   if (!from.name) return;
   await nextTick();

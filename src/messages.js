@@ -1,0 +1,202 @@
+// Every text of the interface. The keys are the same in all languages, which
+// tests/unit/messages.spec.js checks. The metadata of the HTML stays in English.
+// The imports are relative because the E2E tests do not know "@/".
+
+import { PAGES, SITE_NAME } from "./metadata.mjs";
+import { MAX_TEXT_LENGTH } from "./text.js";
+import { MAX_HOURS } from "./time.js";
+
+export const MESSAGES = {
+  en: {
+    languageName: "English",
+    // Of the tab. The keys are the names of the routes.
+    pageTitles: {
+      Home: PAGES.Home.title,
+      Config: PAGES.Config.title,
+      NotFound: PAGES.NotFound.title
+    },
+    // Of the room, until the user changes them.
+    defaultTitle: "Meeting",
+    defaultSubtitle: "Starting soon",
+
+    home: "Home",
+    sound: "Sound",
+    volume: "Volume",
+
+    options: "Options",
+    language: "Language",
+    title: "Title",
+    subtitle: "Subtitle",
+    song: "Song",
+    songError: "Invalid link. Paste a YouTube video URL.",
+    showPlayer: "Show player",
+    defaults: "Defaults",
+    defaultsRestored: "Defaults restored.",
+    save: "Save",
+    saved: "Saved",
+    settingsSaved: "Settings saved.",
+    copyLink: "Copy link",
+    copied: "Copied",
+    linkCopied: "Link copied.",
+    notCopied: "Could not copy. Select and copy this link:",
+    notSaved:
+      "Not saved. Your changes last only until you close or reload this page. Allow this site to store data or free up space, then try again.",
+
+    linkInSettings:
+      "This room came from a link. Save replaces your saved settings with it.",
+    linkOpened:
+      "This room came from a link. Save it to replace your saved settings, which have not changed.",
+    // The keys are the problems of parseLink.
+    linkProblems: {
+      titleTooLong: `Title ignored: it has more than ${MAX_TEXT_LENGTH} characters.`,
+      subtitleTooLong: `Subtitle ignored: it has more than ${MAX_TEXT_LENGTH} characters.`,
+      songInvalid: "Song ignored: it is not a YouTube video or playlist.",
+      startInvalid:
+        "Start time ignored: it needs a date, a time and a time zone.",
+      startPassed: "The start time of this link has already passed.",
+      startTooFar: `Start time ignored: it is more than ${MAX_HOURS} hours away. Open the link again closer to it.`
+    },
+
+    countDownBy: "Count down by",
+    duration: "Duration",
+    startTime: "Start time",
+    hours: "Hours",
+    minutes: "Minutes",
+    seconds: "Seconds",
+    startsAt: "Starts at",
+    startsTomorrow:
+      "This time has already passed today. The timer will count down to tomorrow.",
+    confirmTimer: "Confirm timer",
+    setTimer: "Set timer",
+    pauseTimer: "Pause timer",
+    resumeTimer: "Resume timer",
+    timerStarted: "Timer started",
+    timerCleared: "Timer cleared",
+    timeIsUp: "Time is up",
+
+    movePlayer: "Move player with the arrow keys",
+    resizePlayer: "Resize player with the left and right arrow keys",
+
+    tour: "Tour",
+    tourMessage:
+      "Welcome! Meeting waiting room is a simple app to you share your screen while the meeting not starts ...\n\nHey, you can change this text by clicking on it \\o/",
+    tourTimer:
+      "...\nyou can configure a countdown timer with a duration or a start time\n...",
+    tourMenu:
+      "... turn sound on/off and change the default configuration (including sound). Enjoy it!",
+    previous: "Previous",
+    next: "Next",
+    close: "Close",
+
+    pageNotFound: "Page not found",
+    pageNotFoundHelp: "Check the address or go back to the home screen.",
+    backToHome: "Back to home",
+
+    // Before a heart and before the author.
+    madeWith: "made with",
+    love: "love",
+    by: "by",
+    sourceCode: "Source code on GitHub",
+    analyticsCookies: "uses Google Analytics cookies"
+  },
+
+  pt: {
+    languageName: "Português",
+    pageTitles: {
+      Home: `${SITE_NAME}: contagem regressiva e música para reuniões online`,
+      Config: `Opções - ${SITE_NAME}`,
+      NotFound: `Página não encontrada - ${SITE_NAME}`
+    },
+    defaultTitle: "Reunião",
+    defaultSubtitle: "Começa em breve",
+
+    home: "Início",
+    sound: "Som",
+    volume: "Volume",
+
+    options: "Opções",
+    language: "Idioma",
+    title: "Título",
+    subtitle: "Subtítulo",
+    song: "Música",
+    songError: "Link inválido. Cole o endereço de um vídeo do YouTube.",
+    showPlayer: "Mostrar player",
+    defaults: "Padrões",
+    defaultsRestored: "Padrões restaurados.",
+    save: "Salvar",
+    saved: "Salvo",
+    settingsSaved: "Configurações salvas.",
+    copyLink: "Copiar link",
+    copied: "Copiado",
+    linkCopied: "Link copiado.",
+    notCopied: "Não foi possível copiar. Selecione e copie este link:",
+    notSaved:
+      "Não foi salvo. As mudanças duram só até você fechar ou recarregar esta página. Permita que este site guarde dados ou libere espaço e tente de novo.",
+
+    linkInSettings:
+      "Esta sala veio de um link. Salvar substitui as suas configurações salvas pelas dela.",
+    linkOpened:
+      "Esta sala veio de um link. Salve para substituir as suas configurações salvas, que não mudaram.",
+    linkProblems: {
+      titleTooLong: `Título ignorado: tem mais de ${MAX_TEXT_LENGTH} caracteres.`,
+      subtitleTooLong: `Subtítulo ignorado: tem mais de ${MAX_TEXT_LENGTH} caracteres.`,
+      songInvalid:
+        "Música ignorada: não é um vídeo nem uma playlist do YouTube.",
+      startInvalid:
+        "Horário de início ignorado: precisa de data, hora e fuso horário.",
+      startPassed: "O horário de início deste link já passou.",
+      startTooFar: `Horário de início ignorado: faltam mais de ${MAX_HOURS} horas. Abra o link de novo mais perto do início.`
+    },
+
+    countDownBy: "Contar por",
+    duration: "Duração",
+    startTime: "Horário de início",
+    hours: "Horas",
+    minutes: "Minutos",
+    seconds: "Segundos",
+    startsAt: "Começa às",
+    startsTomorrow:
+      "Este horário já passou hoje. A contagem será até o de amanhã.",
+    confirmTimer: "Confirmar contagem",
+    setTimer: "Definir contagem",
+    pauseTimer: "Pausar contagem",
+    resumeTimer: "Retomar contagem",
+    timerStarted: "Contagem iniciada",
+    timerCleared: "Contagem zerada",
+    timeIsUp: "Tempo esgotado",
+
+    movePlayer: "Mover o player com as setas do teclado",
+    resizePlayer:
+      "Redimensionar o player com as setas para a esquerda e para a direita",
+
+    tour: "Tour",
+    tourMessage:
+      "Boas-vindas! O Meeting Waiting Room é um app simples para você compartilhar a tela enquanto a reunião não começa.\n\nVocê pode mudar este texto clicando nele \\o/",
+    tourTimer:
+      "Aqui você configura uma contagem regressiva, por duração ou por horário de início.",
+    tourMenu:
+      "Por fim, ligue ou desligue o som e mude as opções da sala, inclusive a música. Aproveite!",
+    previous: "Anterior",
+    next: "Próximo",
+    close: "Fechar",
+
+    pageNotFound: "Página não encontrada",
+    pageNotFoundHelp: "Confira o endereço ou volte para a tela inicial.",
+    backToHome: "Tela inicial",
+
+    madeWith: "feito com",
+    love: "amor",
+    by: "por",
+    sourceCode: "Código-fonte no GitHub",
+    analyticsCookies: "usa cookies do Google Analytics"
+  }
+};
+
+// The first language of the browser that the interface has, in any region.
+export function detectLanguage(languages = navigator.languages) {
+  return (
+    languages
+      .map(tag => tag.split("-")[0].toLowerCase())
+      .find(language => Object.hasOwn(MESSAGES, language)) ?? "en"
+  );
+}

@@ -14,6 +14,7 @@ registerHooks({
     )
 });
 const { buildLink, parseLink } = await import("@/link");
+const { MESSAGES } = await import("@/messages");
 const { MAX_TIME_LEFT } = await import("@/time");
 const { SITE_URL } = await import("../../../src/metadata.mjs");
 
@@ -36,7 +37,8 @@ const { config, problems } = parseLink(
 );
 
 if (problems.length > 0) {
-  console.error(problems.join("\n"));
+  const { linkProblems } = MESSAGES.en;
+  console.error(problems.map(problem => linkProblems[problem]).join("\n"));
   process.exitCode = 1;
 } else {
   const format = new Intl.DateTimeFormat("en", {

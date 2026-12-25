@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/github/package-json/v/hsborges/waiting-room)](CHANGELOG.md)
 [![License](https://img.shields.io/github/license/hsborges/waiting-room)](LICENSE.md)
 
-> **Em português:** uma sala de espera para reuniões e aulas virtuais. Compartilhe a tela com um título, uma contagem regressiva e música enquanto as pessoas chegam. Funciona no navegador, sem cadastro: [abra a demonstração](https://hsborges.github.io/waiting-room/). Para rodar localmente, veja os comandos em [Development](#development). O app e o restante desta página estão em inglês.
+> **Em português:** uma sala de espera para reuniões e aulas virtuais. Compartilhe a tela com um título, uma contagem regressiva e música enquanto as pessoas chegam. Funciona no navegador, sem cadastro: [abra a demonstração](https://hsborges.github.io/waiting-room/). Para rodar localmente, veja os comandos em [Development](#development). O app está em português e inglês; o restante desta página, em inglês.
 
 A waiting room for virtual meetings and classes. People who arrive early see, on the shared screen, the name of the meeting and how long until it starts, with background music, instead of an empty screen.
 
@@ -18,7 +18,8 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 - Countdown by duration, of up to 24 hours, 59 minutes and 59 seconds, or to a start time, with pause.
 - Looping background music: the track that comes with the app, or a YouTube video or playlist.
 - Volume control and an optional on-screen YouTube player, which can be moved and resized.
-- Texts and music saved in your own browser.
+- Texts, music and language saved in your own browser.
+- Interface in English and Portuguese: it follows the browser, and _Language_, in the settings, changes it.
 - Guided tour on the first visit.
 
 ## How to use

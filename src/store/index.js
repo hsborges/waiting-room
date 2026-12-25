@@ -1,7 +1,9 @@
 import { createPinia } from "pinia";
 import { parseLink } from "@/link";
+import { MESSAGES } from "@/messages";
 import { MAX_TIME_LEFT, timerUntil } from "@/time";
 import { useConfigStore } from "./modules/config";
+import { useLanguageStore } from "./modules/language";
 import { useLinkStore } from "./modules/link";
 import { useTimerStore } from "./modules/timer";
 
@@ -11,6 +13,8 @@ const STORAGE_KEY = "waiting-room";
 const LEGACY_KEY = "vuex";
 // In sessionStorage: the settings of a link, until the user saves them.
 const LINK_KEY = "waiting-room-link";
+// In localStorage, apart from `config`, so that it is saved also in the room of a link.
+const LANGUAGE_KEY = "waiting-room-language";
 
 const CONFIG_TYPES = {
   title: "string",
@@ -88,6 +92,12 @@ const config = useConfigStore(pinia);
 const saved = read("localStorage", STORAGE_KEY, "config");
 const legacy = saved ? undefined : read("localStorage", LEGACY_KEY, "config");
 
+if (legacy) {
+  // Those versions, only in English, saved also the texts that nobody changed.
+  const { defaultTitle, defaultSubtitle } = MESSAGES.en;
+  if (legacy.title === defaultTitle) legacy.title = null;
+  if (legacy.subtitle === defaultSubtitle) legacy.subtitle = null;
+}
 config.$patch(valid(saved ?? legacy));
 if (legacy) save("localStorage", config);
 if (linked) {
@@ -115,6 +125,14 @@ if (opened) {
   link.$patch({ active, open: active || problems.length > 0, problems });
   if (active) config.$patch(opened.config);
 }
+
+const language = useLanguageStore(pinia);
+const chosen = read("localStorage", LANGUAGE_KEY, "language")?.language;
+if (Object.keys(MESSAGES).includes(chosen))
+  language.$patch({ language: chosen });
+language.$subscribe(() => {
+  if (!save("localStorage", language, LANGUAGE_KEY)) configSaved = false;
+});
 
 // In sessionStorage, which survives a reload, each tab has its own timer.
 const timer = useTimerStore(pinia);

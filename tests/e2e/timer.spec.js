@@ -1,10 +1,10 @@
 import {
-  test,
   expect,
   expectKnownBug,
   openConfig,
   openHome,
-  setTimer
+  setTimer,
+  test
 } from "./fixtures";
 
 const expectTime = (page, time, expectation = expect) =>
@@ -43,6 +43,18 @@ test("counts down, pauses, resumes and ends", async ({ page }) => {
   await expectTime(page, "00:00");
   await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
   await expect(page.getByTestId("timer-settings")).toBeVisible();
+});
+
+test("pauses again after a paused timer is changed", async ({ page }) => {
+  await setTimer(page, "01", "30");
+  await togglePause(page, "01:30");
+  await page.getByText("01:30", { exact: true }).hover();
+  await setTimer(page, "00", "20");
+  await page.clock.runFor(5500);
+  await expectTime(page, "00:15");
+  await togglePause(page, "00:15");
+  await page.clock.runFor(5000);
+  await expectTime(page, "00:15");
 });
 
 test("edits the timer with the keyboard", async ({ page }) => {

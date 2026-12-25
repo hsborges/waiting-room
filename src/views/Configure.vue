@@ -1,6 +1,6 @@
 <template>
   <div class="content">
-    <Menu class="menu" />
+    <Menu class="menu" show-volume show-home />
     <div class="header">
       <span>Options</span>
       <span class="separator"></span>
@@ -55,15 +55,10 @@
 
 <script>
 import { mapState } from "vuex";
-import MenuBuilder from "@/builders/MenuBuilder.js";
+import Menu from "@/components/Menu.vue";
 
 export default {
-  components: {
-    Menu: new MenuBuilder()
-      .showVolume()
-      .showHome()
-      .build()
-  },
+  components: { Menu },
   data() {
     return {
       config: { ...this.$store.state.config },

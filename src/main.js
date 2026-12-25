@@ -1,25 +1,11 @@
-import Vue from "vue";
+import { createApp } from "vue";
 import App from "./App.vue";
+import { loadAnalytics } from "./analytics";
 import router from "./router";
 import store from "./store";
 
-import VueGtag from "vue-gtag";
-import VueShepherd from "vue-shepherd";
-import VueCookies from "vue-cookies";
-
-Vue.config.productionTip = false;
-
-if (process.env.VUE_APP_ANALYTICS) {
-  Vue.use(VueGtag, {
-    // gtag.js throws when params is undefined
-    config: { id: process.env.VUE_APP_ANALYTICS, params: {} }
-  });
+if (import.meta.env.VITE_ANALYTICS) {
+  loadAnalytics(import.meta.env.VITE_ANALYTICS);
 }
-Vue.use(VueShepherd);
-Vue.use(VueCookies);
 
-new Vue({
-  router,
-  store,
-  render: h => h(App)
-}).$mount("#app");
+createApp(App).use(router).use(store).mount("#app");

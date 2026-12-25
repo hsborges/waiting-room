@@ -269,15 +269,15 @@ any position, the rule uses the worst pixel for all text over the image.
 | Button over the lightest pixel (graphical) | not measured | 4.47 |
 | Field: icon over white | 10.41 | 10.37 |
 | Field: error border over white | 5.81 | 5.81 |
-| Tour: text over white | 10.41 | 10.37 |
-| Tour: main button | 6.42 | 9.91 |
-| Tour: main button on hover | **3.54, fails** | 13.65 |
-| Tour: secondary button | 9.77 | 9.25 |
-| Tour: secondary button on hover | 8.50 | 7.31 |
+| Tour: text over white | 10.37 | 10.37 |
+| Tour: main button | 9.91 | 9.91 |
+| Tour: main button on hover | 13.65 | 13.65 |
+| Tour: secondary button | 9.25 | 9.25 |
+| Tour: secondary button on hover | 7.31 | 7.31 |
 | Timer picker: active item | **2.50, fails** | removed with #22 |
 | Timer picker: `mm`/`ss` header | **2.46, fails** | removed with #22 |
 | Volume: fill over the rail (graphical) | 3.16 | 3.16 |
-| Focus over a light surface (graphical) | no focus style of its own | 9.91 |
+| Focus over a light surface (graphical) | 9.91, only in the tour | 9.91 |
 
 The volume rail against the lightest pixel of the background, with `scrim`, is at 2.30:1. This is
 acceptable because the white fill and handle identify the control and the value.
@@ -386,18 +386,16 @@ the title follow the text size. Do not mix icon families.
 Values in use in the code at v1.4.0 and the destination of each one. "Remove" means that the value must not
 survive the application of the tokens.
 
-### Own code
-
 | Current value | Where | Destination |
 |---|---|---|
 | `Bungee`, `bold` | title (`Home.vue`) | `display`; remove the bold |
 | `bold` with Iceland | configuration buttons (`Configure.vue`) | `label`; remove the bold |
-| `bold` | main tour button (`Home.vue`) | `body-strong` |
+| `bold` | main tour button (`Tour.vue`) | `body-strong` |
 | `bold` | footer links (`MadeWithLove.vue`) | `body-strong` |
 | `Iceland` | subtitle, configuration | `subtitle`, `headline`, `label` |
 | `Avenir, Helvetica, Arial, sans-serif` | `#app` | `body`, `body-strong`, `timer` |
 | `white`, `black`, `transparent` | text, buttons, fields | `on-background`, `surface`, `on-surface`, `on-primary`; `transparent` stays |
-| `#3f434c` | tour button | `secondary` |
+| `#3f434c`, `#2a2e34`, `#f1f2f3`, `#d6d9db`, `#404040` | tour (`Tour.vue`) | `secondary`, `secondary-hover`, `secondary-container`, `secondary-container-hover`, `on-surface-variant` |
 | `#ffffff` | `site.webmanifest`: `theme_color` and `background_color` | remove; use `background` |
 | `opacity: 0.75` | buttons, field icon | remove; `primary`, `on-surface-variant` |
 | `opacity: 0`, `opacity: 1` | hidden and visible controls | stay: they are states, not colors |
@@ -429,22 +427,6 @@ survive the application of the tokens.
 | `all 0.2s linear` | volume | `surface-enter`, only `opacity` |
 | `2000`, `3000` ms | "Saved" and tour start | Motion rules |
 | `outline: none` | field | remove; `focus-ring` |
-
-### Styles imported from libraries
-
-The colors below were never chosen by the project. The dimensions in these files go away with them; the
-ones that remain valid are in the tokens.
-
-| File | Colors and other values | Destination |
-|---|---|---|
-| `shepherd.css` | `#fff`, `rgba(0,0,0,.75)`, `#f1f2f3`, `#d6d9db` | `surface`, `on-surface-variant`, `secondary-container`, `secondary-container-hover` |
-| `shepherd.css` | `3px`, `5px`, `400px`; `rgba(0,0,0,.2)` | `rounded.sm`, `rounded.md`, `tour-max-width`; shadow in Elevation |
-| `shepherd.css` | `#3288e6`, `#196fcc`, `hsla(0,0%,100%,.75)` | remove; `secondary`, `secondary-hover`, `on-secondary` |
-| `shepherd.css` | `#e6e6e6`, `hsla(0,0%,50.2%,.75)` | unused: the tour has no title or close button |
-| `shepherd.css` | `.3s`, `.5s`; browser default font, 13.33px on buttons | remove; `surface-enter`, `state-change`, `body` |
-| `VueTimepicker.css` | `#c03` | `error` |
-| `VueTimepicker.css` | `#fff`, `#161616`, `#d2d2d2`, `#797979`, `#a5a5a5`, `#41b883`, `rgba(0,0,0,.08)`, `rgba(0,0,0,.15)` | remove with #22; `field` |
-| `VueDraggableResizable.css` | `#000`, `#eee`, `#333`, `768px` | remove; only `player-handle` |
 
 ## Licenses
 

@@ -1,16 +1,21 @@
 <template>
-  <VueDraggableResizable class="content" :class="{ hidden: !showPlayer }">
+  <div
+    class="content"
+    :class="{ hidden: !showPlayer }"
+    :style="{ translate: `${left}px ${top}px`, width: `${width}px` }"
+    @pointerdown.left="startDrag"
+    @pointermove="drag"
+  >
     <i class="fas fa-arrows-alt"></i>
     <div ref="container"></div>
-  </VueDraggableResizable>
+    <i ref="resizer" class="fas fa-arrows-alt-h"></i>
+  </div>
 </template>
 
 <script>
-import url from "url";
 import { mapState } from "vuex";
-import VueDraggableResizable from "vue-draggable-resizable";
 
-import "vue-draggable-resizable/dist/VueDraggableResizable.css";
+const MIN_WIDTH = 100;
 
 let api;
 
@@ -27,29 +32,50 @@ function loadApi() {
 }
 
 export default {
-  components: { VueDraggableResizable },
+  data() {
+    return { left: 0, top: 0, width: 200 };
+  },
   mounted() {
     this.createPlayer();
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.destroyPlayer();
   },
   computed: {
     ...mapState("player", ["playing", "muted", "volume"]),
     ...mapState("config", ["song", "showPlayer"]),
-    videoId() {
-      const { query } = url.parse(this.song, true);
-      return query.v;
+    // Not new URL(): it throws when the song is not an address.
+    query() {
+      return new URLSearchParams(this.song.replace(/^[^?#]*|#.*$/g, ""));
     },
     playerVars() {
-      const { query } = url.parse(this.song, true);
+      const list = this.query.get("list");
       const vars = { loop: 1, controls: 1 };
-      if (query.list)
-        return { listType: "playlist", list: query.list, ...vars };
+      if (list) return { listType: "playlist", list, ...vars };
       else return vars;
     }
   },
   methods: {
+    // With the capture, the moves arrive even over the iframe, until the release.
+    startDrag({ target, currentTarget, pointerId, clientX, clientY }) {
+      currentTarget.setPointerCapture(pointerId);
+      const resizing = target === this.$refs.resizer;
+      this.grab = {
+        resizing,
+        x: clientX - (resizing ? this.width : this.left),
+        y: clientY - this.top
+      };
+    },
+    drag({ currentTarget, pointerId, clientX, clientY }) {
+      if (!currentTarget.hasPointerCapture(pointerId)) return;
+      const { resizing, x, y } = this.grab;
+      if (resizing) {
+        this.width = Math.max(MIN_WIDTH, clientX - x);
+      } else {
+        this.left = clientX - x;
+        this.top = clientY - y;
+      }
+    },
     async createPlayer() {
       const YT = await loadApi();
       // While the API loaded, the component may have been destroyed or a newer
@@ -62,8 +88,8 @@ export default {
       // Not in data(): Vue would make the whole API object reactive.
       this.player = new YT.Player(target, {
         host: "https://www.youtube-nocookie.com",
-        // The API rejects undefined, the case of a link with only a playlist.
-        videoId: this.videoId || "",
+        // The API rejects null, the case of a link with only a playlist.
+        videoId: this.query.get("v") || "",
         playerVars: this.playerVars,
         events: {
           onReady: this.onReady,
@@ -97,7 +123,7 @@ export default {
     },
     onEnded() {
       const list = this.player.getPlaylist();
-      if (list && list.length) {
+      if (list?.length) {
         this.send("nextVideo");
       } else {
         this.send("seekTo", 0);
@@ -128,13 +154,26 @@ export default {
   position: absolute;
   bottom: 25px;
   left: 25px;
-  border: none;
+  height: 200px;
+  touch-action: none;
+  user-select: none;
+
+  :deep(iframe) {
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+  }
 
   i {
     float: right;
     padding: 0 0 5px 5px;
     visibility: hidden;
     opacity: 0;
+  }
+
+  .fa-arrows-alt-h {
+    padding: 5px 0 5px 5px;
+    cursor: ew-resize;
   }
 
   &:hover i {
@@ -147,12 +186,5 @@ export default {
   width: 0px !important;
   height: 0px !important;
   display: none;
-}
-</style>
-
-<style lang="scss">
-iframe {
-  width: 100%;
-  height: auto;
 }
 </style>

@@ -1,5 +1,3 @@
-/* eslint-env browser */
-
 // Stand-in for https://www.youtube.com/iframe_api. Like the real one, it swaps
 // the target element for an embed iframe; the state is exposed in data-*.
 // An "ended" event on the iframe simulates the end of the video.
@@ -39,9 +37,7 @@ class Player {
 
   // Microtask, not setTimeout: the tests may have the clock paused.
   emit(name, data) {
-    queueMicrotask(
-      () => this.events[name] && this.events[name]({ target: this, data })
-    );
+    queueMicrotask(() => this.events[name]?.({ target: this, data }));
   }
 
   setState(name, code) {
@@ -92,7 +88,9 @@ class Player {
     this.setState("playing", 1);
   }
 
-  seekTo() {}
+  seekTo() {
+    // Not simulated.
+  }
 
   getIframe() {
     return this.iframe;
@@ -103,9 +101,13 @@ class Player {
     window.YT.players.delete(this);
   }
 
-  setLoop() {}
+  setLoop() {
+    // Not simulated.
+  }
 
-  setSize() {}
+  setSize() {
+    // Not simulated.
+  }
 }
 
 window.YT = {

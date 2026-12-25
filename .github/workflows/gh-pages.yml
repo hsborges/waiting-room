@@ -38,7 +38,7 @@ jobs:
       # Also generates dist/, which is published as is
       - run: yarn run check
         env:
-          VUE_APP_ANALYTICS: ${{ vars.ANALYTICS_ID }}
+          VITE_ANALYTICS: ${{ vars.ANALYTICS_ID }}
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

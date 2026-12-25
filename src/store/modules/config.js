@@ -9,10 +9,10 @@ const state = () => ({ ...defaultState });
 
 const mutations = {
   restore(state) {
-    Object.keys(defaultState).forEach(key => (state[key] = defaultState[key]));
+    Object.assign(state, defaultState);
   },
   updateConfig(state, newState) {
-    Object.keys(newState).forEach(key => (state[key] = newState[key]));
+    Object.assign(state, newState);
   }
 };
 

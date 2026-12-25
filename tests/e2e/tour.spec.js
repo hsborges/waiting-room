@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { expect, test } from "./fixtures";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -31,4 +31,31 @@ test("shows the tour on the first visit only", async ({ page }) => {
   await expect(page.getByText("Starting soon")).toBeVisible();
   await page.clock.runFor(5000);
   await expectNoTour(page);
+});
+
+test("moves through the tour with the keyboard and leaves with Escape", async ({
+  page
+}) => {
+  await page.clock.install();
+  await page.goto("./");
+  await page.clock.runFor(3000);
+  await expect(page.getByText("Welcome!")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("Welcome!")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("configure a countdown timer")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("Welcome!")).toBeVisible();
+
+  // The focus does not leave the balloon.
+  const next = page.getByRole("button", { name: "Next" });
+  await page.keyboard.press("Tab");
+  await expect(next).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(next).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Welcome!")).toBeHidden();
+  const [cookie] = await page.context().cookies();
+  expect(cookie).toMatchObject({ name: "tour", value: "1", path: "/" });
 });

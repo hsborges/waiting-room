@@ -7,9 +7,9 @@
 </template>
 
 <script>
-import Volume from "@/components/MenuVolume.vue";
 import Config from "@/components/MenuConfig.vue";
 import Home from "@/components/MenuHome.vue";
+import Volume from "@/components/MenuVolume.vue";
 
 export default {
   props: { showVolume: Boolean, showConfig: Boolean, showHome: Boolean },
@@ -27,14 +27,14 @@ export default {
   right: 0;
   top: 0;
 
-  * {
+  > * {
     display: flex;
     align-items: center;
     margin: 15px 5px 0 0;
     font-size: 1.15em;
   }
 
-  *:last-child {
+  > *:last-child {
     margin-right: 5px;
   }
 

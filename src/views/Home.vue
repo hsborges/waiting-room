@@ -1,142 +1,74 @@
 <template>
   <div class="home">
-    <Menu class="menu" />
+    <Menu class="menu" show-volume show-config />
     <div class="message">
       <span class="header">
         <i class="fas fa-microphone"></i>
         <i class="fas fa-headphones"></i>
         <span spellcheck="false" contenteditable="true">
-          {{ $store.state.config.title }}
+          {{ title }}
         </span>
       </span>
       <span class="subheader" spellcheck="false" contenteditable="true">
-        {{ $store.state.config.subtitle }}
+        {{ subtitle }}
       </span>
     </div>
     <Timer class="timer" />
+    <Tour
+      v-if="showTour"
+      :steps="tourSteps"
+      @complete="closeTour(360)"
+      @cancel="closeTour(30)"
+    />
   </div>
 </template>
 
 <script>
-import MenuBuilder from "@/builders/MenuBuilder.js";
+import { mapState } from "vuex";
+import Menu from "@/components/Menu.vue";
 import Timer from "@/components/Timer.vue";
+import Tour from "@/components/Tour.vue";
+
+const TOUR_STEPS = [
+  {
+    target: ".message",
+    text: "Welcome! Meeting waiting room is a simple app to you share your screen while the meeting not starts ...\n\nHey, you can change this text by clicking on it \\o/"
+  },
+  {
+    target: ".timer",
+    text: "...\nyou can configure a countdown timer with minutes and seconds\n..."
+  },
+  {
+    target: ".menu",
+    text: "... turn sound on/off and change the default configuration (including sound). Enjoy it!"
+  }
+];
 
 export default {
   name: "Home",
-  components: {
-    Menu: new MenuBuilder()
-      .showVolume()
-      .showConfig()
-      .build(),
-    Timer
+  components: { Menu, Timer, Tour },
+  data() {
+    return { showTour: false, tourSteps: TOUR_STEPS };
   },
+  computed: { ...mapState("config", ["title", "subtitle"]) },
   mounted() {
-    setTimeout(this.tour, 3000);
+    this.tourTimeout = setTimeout(() => {
+      this.showTour = !/(^|; )tour=/.test(document.cookie);
+    }, 3000);
+  },
+  beforeUnmount() {
+    clearTimeout(this.tourTimeout);
+    if (this.showTour) this.closeTour(30);
   },
   methods: {
-    tour() {
-      if (this.$cookies.get("tour")) return;
-
-      this.$nextTick(() => {
-        const tour = this.$shepherd({
-          useModalOverlay: true,
-          defaultStepOptions: {
-            scrollTo: { behavior: "smooth", block: "center" },
-            modalOverlayOpeningRadius: 5,
-            popperOptions: {
-              modifiers: { name: "offset", options: { offset: [0, 20] } }
-            },
-            classes: "shepherd-popup"
-          }
-        });
-
-        tour.addStep({
-          attachTo: { element: ".message", on: "auto" },
-          text: `
-          Welcome! Meeting waiting room is a simple app to you share your screen while the meeting not starts ...
-          <br><br>
-          Hey, you can change this text by clicking on it \\o/
-          `,
-          buttons: [
-            {
-              action() {
-                return this.next();
-              },
-              classes: "dark-button",
-              text: "Next"
-            }
-          ]
-        });
-
-        tour.addStep({
-          attachTo: { element: ".timer", on: "auto" },
-          text:
-            "... <br> you can configure a countdown timer with minutes and seconds <br> ...",
-          buttons: [
-            {
-              action() {
-                return this.back();
-              },
-              secondary: true,
-              text: "Previous"
-            },
-            {
-              action() {
-                return this.next();
-              },
-              classes: "dark-button",
-              text: "Next"
-            }
-          ]
-        });
-
-        tour.addStep({
-          attachTo: { element: ".menu", on: "bottom-start" },
-          text:
-            "... turn sound on/off and change the default configuration (including sound). Enjoy it!",
-          buttons: [
-            {
-              action() {
-                return this.back();
-              },
-              secondary: true,
-              text: "Previous"
-            },
-            {
-              action() {
-                return this.complete();
-              },
-              classes: "dark-button",
-              text: "Close"
-            }
-          ]
-        });
-
-        tour.on("complete", () => {
-          this.$cookies.set("tour", 1, "1y");
-        });
-
-        tour.on("cancel", () => {
-          this.$cookies.set("tour", 1, "1m");
-        });
-
-        tour.start();
-      });
+    closeTour(days) {
+      this.showTour = false;
+      // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store is too recent
+      document.cookie = `tour=1; max-age=${days * 86400}; path=/; samesite=lax`;
     }
   }
 };
 </script>
-
-<style lang="scss">
-.shepherd-popup {
-  text-align: center;
-}
-
-.dark-button {
-  background: #3f434c;
-  font-weight: bold;
-}
-</style>
 
 <style lang="scss" scoped>
 .menu {

@@ -1,10 +1,8 @@
 <template>
-  <div id="app">
-    <router-view class="content" />
-    <Love class="footer" />
-    <YoutubePlayer v-if="song" />
-    <MusicPlayer v-else />
-  </div>
+  <router-view class="content" />
+  <Love class="footer" />
+  <YoutubePlayer v-if="song" />
+  <MusicPlayer v-else />
 </template>
 
 <script>
@@ -19,8 +17,8 @@ export default {
 };
 </script>
 
+<!-- biome-ignore lint/suspicious/useScopedStyles: styles of the whole page -->
 <style lang="scss">
-@import "~shepherd.js/dist/css/shepherd.css";
 @import url("https://fonts.googleapis.com/css2?family=Bungee&family=Iceland&display=swap");
 
 body,

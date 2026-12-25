@@ -1,13 +1,13 @@
+import { version } from "../../package.json";
 import {
-  test,
   expect,
   expectKnownBug,
   openConfig,
   openHome,
   savedConfig,
-  saveSong
+  saveSong,
+  test
 } from "./fixtures";
-import { version } from "../../package.json";
 
 const DEFAULTS = { title: "Meeting", subtitle: "Starting soon" };
 const CUSTOM = { title: "Algorithms", subtitle: "Back in 5 minutes" };

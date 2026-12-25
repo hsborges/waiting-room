@@ -1,10 +1,6 @@
 <template>
   <div class="timer">
-    <form
-      v-if="showPicker"
-      class="time-picker"
-      @submit.prevent="showPicker = !showPicker"
-    >
+    <form v-if="showPicker" class="time-picker" @submit.prevent="confirm">
       <label>
         Minutes
         <input ref="minutes" v-model="minutes" type="number" min="0" max="59" />
@@ -13,35 +9,28 @@
         Seconds
         <input v-model="seconds" type="number" min="0" max="59" />
       </label>
-      <button aria-label="Confirm timer" data-testid="timer-confirm">
+      <button
+        type="submit"
+        aria-label="Confirm timer"
+        data-testid="timer-confirm"
+      >
         <i class="fas fa-check"></i>
       </button>
     </form>
     <div v-else class="display">
-      <VueCountdown
-        ref="countdown"
-        tag="span"
-        :time="timeLeft"
-        :transform="transform"
-        @progress="countdownProgress"
-        @end="clear"
-      >
-        <template slot-scope="props">
-          {{ props.minutes }}:{{ props.seconds }}
-        </template>
-      </VueCountdown>
+      <span>{{ minutes }}:{{ seconds }}</span>
       <div class="controls" :class="{ visible: !hasTimeLeft }">
         <i
           class="fas fa-cog"
           data-testid="timer-settings"
-          @click="showPicker = !showPicker"
+          @click="openPicker"
         ></i>
         <i
           v-if="hasTimeLeft"
           class="fas"
           :class="{ 'fa-pause': !paused, 'fa-play': paused }"
           data-testid="timer-toggle"
-          @click="paused = !paused"
+          @click="togglePause"
         ></i>
       </div>
     </div>
@@ -49,25 +38,23 @@
 </template>
 
 <script>
-import VueCountdown from "@chenfengyuan/vue-countdown";
-
 const pad = value => `${value}`.padStart(2, "0");
 
 export default {
-  components: { VueCountdown },
   data() {
     return {
       showPicker: false,
       paused: false,
       minutes: "00",
-      seconds: "00",
-      timeLeft: null
+      seconds: "00"
     };
   },
   created() {
-    const startsAt = this.$store.state.timer.startsAt;
-    if (startsAt && startsAt > Date.now())
-      this.timeLeft = startsAt - Date.now();
+    const { startsAt } = this.$store.state.timer;
+    if (startsAt > Date.now()) this.start(startsAt);
+  },
+  beforeUnmount() {
+    this.stop();
   },
   computed: {
     hasTimeLeft() {
@@ -75,40 +62,44 @@ export default {
     }
   },
   methods: {
-    transform(props) {
-      Object.entries(props).forEach(([key, value]) => {
-        props[key] = `${value < 10 ? `0${value}` : value}`;
-      });
+    start(endsAt) {
+      // Reads the clock on every tick: browsers slow down hidden tabs.
+      const tick = () => {
+        const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+        this.minutes = pad(Math.floor(left / 60));
+        this.seconds = pad(left % 60);
+        if (left === 0) this.stop();
+      };
 
-      return props;
+      this.stop();
+      this.interval = setInterval(tick, 1000);
+      tick();
     },
-    countdownProgress(value) {
-      this.minutes = pad(value.minutes);
-      this.seconds = pad(value.seconds);
+    stop() {
+      clearInterval(this.interval);
     },
-    clear() {
-      this.minutes = "00";
-      this.seconds = "00";
-    }
-  },
-  watch: {
-    paused(value) {
-      if (value) this.$refs.countdown.abort();
-      else this.$refs.countdown.start();
+    // When the time on the display runs out, if it starts counting now.
+    endsAt() {
+      return Date.now() + (this.minutes * 60 + Number(this.seconds)) * 1000;
     },
-    showPicker(value) {
-      if (!value) {
-        // An empty field counts as zero.
-        this.minutes = pad(Number(this.minutes));
-        this.seconds = pad(Number(this.seconds));
-        this.timeLeft = (this.minutes * 60 + Number(this.seconds)) * 1000;
-        this.$store.commit("timer/update", Date.now() + this.timeLeft);
-      } else {
-        this.$nextTick(() => {
-          this.$refs.minutes.focus();
-          this.$refs.minutes.select();
-        });
-      }
+    togglePause() {
+      this.paused = !this.paused;
+      if (this.paused) this.stop();
+      else this.start(this.endsAt());
+    },
+    async openPicker() {
+      this.stop();
+      this.showPicker = true;
+      await this.$nextTick();
+      this.$refs.minutes.focus();
+      this.$refs.minutes.select();
+    },
+    confirm() {
+      const endsAt = this.endsAt();
+      this.showPicker = false;
+      this.paused = false;
+      this.$store.commit("timer/update", endsAt);
+      this.start(endsAt);
     }
   }
 };

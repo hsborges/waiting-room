@@ -152,16 +152,17 @@ export default {
     .header {
       font: var(--font-display);
       margin: 0;
-      padding-bottom: var(--spacing-md);
+      // The gaps grow with the text: these are md and lg at its smallest size.
+      padding-bottom: calc(var(--content-size) * 15 / 72);
       border-bottom: var(--spacing-stroke) solid var(--color-on-background);
 
       .fa-microphone {
-        padding-right: var(--spacing-lg);
+        padding-right: calc(var(--content-size) * 25 / 72);
         float: left;
       }
 
       .fa-headphones {
-        padding-left: var(--spacing-lg);
+        padding-left: calc(var(--content-size) * 25 / 72);
         float: right;
       }
     }
@@ -176,11 +177,12 @@ export default {
   }
 
   .timer {
-    // Up to 2xl, less in a short window, to leave room for the notice of a link.
+    // Up to 2xl, which grows with the text. Less in a short window, to leave room
+    // for the notice of a link.
     margin-top: clamp(
       var(--spacing-lg),
       20vh - var(--spacing-2xl),
-      var(--spacing-2xl)
+      var(--content-size) * 75 / 72
     );
   }
 }

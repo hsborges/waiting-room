@@ -2,6 +2,8 @@ module.exports = {
   testDir: "tests/e2e",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
+  // The default is half of the cores, and the runner of CI does nothing else.
+  workers: process.env.CI ? "100%" : undefined,
   reporter: "list",
   use: {
     browserName: "chromium",

@@ -60,6 +60,7 @@
           data-testid="timer-confirm"
         >
           <Icon name="check" />
+          <Tooltip :text="texts.confirmTimer" />
         </button>
       </div>
       <p v-if="mode === 'start'" class="notice" role="status">
@@ -106,6 +107,7 @@
           @click="openPicker"
         >
           <Icon name="stopwatch" />
+          <Tooltip :text="texts.setTimer" />
         </button>
         <button
           v-if="hasTimeLeft"
@@ -116,6 +118,7 @@
           @click="togglePause"
         >
           <Icon :name="paused ? 'play' : 'pause'" />
+          <Tooltip :text="paused ? texts.resumeTimer : texts.pauseTimer" />
         </button>
       </div>
     </div>
@@ -125,6 +128,7 @@
 <script lang="ts">
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
+import Tooltip from "@/components/Tooltip.vue";
 import { useLanguageStore } from "@/store/modules/language";
 import { useTimerStore } from "@/store/modules/timer";
 import {
@@ -137,7 +141,7 @@ import {
 } from "@/time";
 
 export default {
-  components: { Icon },
+  components: { Icon, Tooltip },
   data() {
     return {
       showPicker: false,

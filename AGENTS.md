@@ -29,6 +29,7 @@ Vue 3 with Vite, Vue Router and Pinia, in TypeScript (strict) and SCSS. The test
 - `src/components/UnsavedDialog.vue`: asks what to do with the unsaved options. `Configure.vue` opens it before it leaves the screen or applies an update.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `src/components/Icon.vue`: the only icons of the app, as SVG. A new one needs its path there.
+- `src/components/Tooltip.vue`: the visible name of a control that only has an icon. A new one needs it inside, with the text of its `aria-label`.
 - `public/`: icons of the site, audio and fonts, copied to `dist/` as they are.
 - `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build writes `index.html`, `config/index.html`, so that GitHub Pages answers `/config` with 200, and `404.html`, each with its own metadata, and `sitemap.xml`. A new route needs its entry in `src/metadata.mts` and its own file.
 

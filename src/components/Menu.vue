@@ -48,5 +48,11 @@ export default {
     text-decoration: none;
     color: inherit;
   }
+
+  // To the left, where there is room: the volume is at the right of the sound.
+  :deep(.tooltip) {
+    right: 0;
+    left: auto;
+  }
 }
 </style>

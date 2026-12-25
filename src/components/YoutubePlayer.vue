@@ -12,6 +12,7 @@
   >
     <button type="button" :aria-label="texts.movePlayer" @keydown="move">
       <Icon name="arrows-alt" />
+      <Tooltip :text="texts.movePlayer" />
     </button>
     <div ref="container"></div>
     <button
@@ -22,6 +23,7 @@
       @keydown.right.prevent="resize(width + STEP)"
     >
       <Icon name="arrows-alt-h" />
+      <Tooltip :text="texts.resizePlayer" />
     </button>
   </div>
 </template>
@@ -30,6 +32,7 @@
 import { mapActions, mapState } from "pinia";
 import { markRaw, type PropType } from "vue";
 import Icon from "@/components/Icon.vue";
+import Tooltip from "@/components/Tooltip.vue";
 import { isRecord } from "@/guards";
 import { useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
@@ -95,7 +98,7 @@ function loadApi() {
 
 export default {
   // Identifiers from parseYoutubeLink, never the typed address.
-  components: { Icon },
+  components: { Icon, Tooltip },
   props: { video: { type: Object as PropType<YoutubeVideo>, required: true } },
   data() {
     return {

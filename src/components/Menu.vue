@@ -1,6 +1,7 @@
 <template>
   <div class="menu">
     <Volume v-if="showVolume" />
+    <Share v-if="showShare" @uncopied="$emit('uncopied', $event)" />
     <Config v-if="showConfig" />
     <Home v-if="showHome" />
   </div>
@@ -9,11 +10,18 @@
 <script lang="ts">
 import Config from "@/components/MenuConfig.vue";
 import Home from "@/components/MenuHome.vue";
+import Share from "@/components/MenuShare.vue";
 import Volume from "@/components/MenuVolume.vue";
 
 export default {
-  props: { showVolume: Boolean, showConfig: Boolean, showHome: Boolean },
-  components: { Volume, Config, Home }
+  props: {
+    showVolume: Boolean,
+    showShare: Boolean,
+    showConfig: Boolean,
+    showHome: Boolean
+  },
+  components: { Volume, Share, Config, Home },
+  emits: ["uncopied"]
 };
 </script>
 

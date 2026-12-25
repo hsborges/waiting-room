@@ -43,7 +43,7 @@ Good to know:
 
 ### Links that open a room
 
-_Copy link_, in the settings, copies a link that opens the room with the same texts, song and countdown, but not the theme. Opening it does not change the settings saved in the browser. You can also write one:
+_Share_, in the menu of the start screen, and _Copy link_, in the settings, give a link that opens the room with the same texts, song and countdown, but not the theme. Opening it does not change the settings saved in the browser. You can also write one:
 
 - [`https://hsborges.github.io/waiting-room/?title=Algorithms%20class&subtitle=Starting%20soon`](https://hsborges.github.io/waiting-room/?title=Algorithms%20class&subtitle=Starting%20soon) opens a room with the title "Algorithms class" and the subtitle "Starting soon".
 - Adding `&startsAt=2026-03-10T14%3A00-03%3A00` to it also counts down to 14:00 on March 10, 2026, in a place 3 hours behind UTC. This works only in the 25 hours before that time; at any other time, the countdown stays at `00:00` and a message says why. Use the date of your meeting.

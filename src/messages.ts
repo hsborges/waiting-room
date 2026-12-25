@@ -23,6 +23,7 @@ const LANGUAGES = {
     home: "Home",
     sound: "Sound",
     volume: "Volume",
+    share: "Share",
 
     options: "Options",
     language: "Language",
@@ -127,6 +128,7 @@ const LANGUAGES = {
     home: "Início",
     sound: "Som",
     volume: "Volume",
+    share: "Compartilhar",
 
     options: "Opções",
     language: "Idioma",

@@ -1,5 +1,12 @@
 import fs from "node:fs";
-import { expect, openConfig, openHome, setTimer, test } from "./fixtures";
+import {
+  denyCopy,
+  expect,
+  openConfig,
+  openHome,
+  setTimer,
+  test
+} from "./fixtures";
 
 const VIDEO = "aaaaaaaaaaa";
 const SAVED = {
@@ -312,5 +319,122 @@ test.describe("copy link", () => {
     await expect(page.getByRole("alert")).toContainText(
       "http://localhost/waiting-room/?title=Meeting&subtitle=Starting+soon&song="
     );
+  });
+});
+
+test.describe("share", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+  const share = page => button(page, "Share").click();
+  // Where the system has a sharing sheet, which ends with an error or not.
+  const simulateShare = (page, error) =>
+    page.addInitScript(name => {
+      window.shared = [];
+      navigator.share = async data => {
+        window.shared.push(data);
+        if (name) throw new DOMException("", name);
+      };
+    }, error);
+  const withoutShare = page =>
+    page.addInitScript(() => {
+      navigator.share = undefined;
+    });
+  const copied = page => page.evaluate(() => navigator.clipboard.readText());
+
+  test("copies the room without a countdown", async ({ page }) => {
+    await withoutShare(page);
+    await page.goto("./");
+    await share(page);
+    const status = page.locator(".menu").getByRole("status");
+    await expect(status).toHaveText("Link copied.");
+    await expect(status).toBeInViewport({ ratio: 1 });
+    await page.clock.runFor(2000);
+    await expect(status).toBeEmpty();
+    const params = new URL(await copied(page)).searchParams;
+    expect(Object.fromEntries(params)).toEqual({
+      title: "Meeting",
+      subtitle: "Starting soon",
+      song: ""
+    });
+  });
+
+  test("copies the room on the screen with its countdown", async ({ page }) => {
+    await withoutShare(page);
+    await page.goto(link({ title: "Q&A + 50% #1", song: `youtu.be/${VIDEO}` }));
+    await setTimer(page, "05", "00");
+    await share(page);
+    await expect(text(page, "Link copied.")).toBeVisible();
+    const address = await copied(page);
+    expect(new URL(address).searchParams.get("song")).toContain(VIDEO);
+
+    // Without the countdown and the room that the tab already had.
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto(address);
+    await expect(text(page, "Q&A + 50% #1")).toBeVisible();
+    await expect(page.getByText(/^0[45]:\d\d$/)).toBeVisible();
+  });
+
+  for (const error of [undefined, "AbortError"]) {
+    test(`opens the sharing of the system${error ? ", which the user closes" : ""}`, async ({
+      page
+    }) => {
+      await simulateShare(page, error);
+      await page.goto("./");
+      await page.evaluate(() => navigator.clipboard.writeText("before"));
+      await share(page);
+      await expect
+        .poll(() => page.evaluate(() => window.shared))
+        .toEqual([
+          {
+            url: "http://localhost/waiting-room/?title=Meeting&subtitle=Starting+soon&song="
+          }
+        ]);
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      await expect(page.locator(".menu").getByRole("status")).toBeEmpty();
+      expect(await copied(page)).toBe("before");
+    });
+  }
+
+  test("copies when the sharing of the system fails", async ({ page }) => {
+    await simulateShare(page, "NotAllowedError");
+    await page.goto("./");
+    await share(page);
+    await expect(text(page, "Link copied.")).toBeVisible();
+  });
+
+  test("shows the link when the browser does not copy it", async ({ page }) => {
+    await page.goto("./");
+    await denyCopy(page);
+    await share(page);
+    const address =
+      "http://localhost/waiting-room/?title=Meeting&subtitle=Starting+soon&song=";
+    await expect(page.getByRole("alert")).toContainText(address);
+    await text(page, address).click();
+    expect(await page.evaluate(() => getSelection().toString())).toBe(address);
+  });
+
+  test.describe("on a touch screen in Portuguese", () => {
+    test.use({
+      locale: "pt-BR",
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 360, height: 720 }
+    });
+
+    test("fits next to the open volume", async ({ page }) => {
+      await withoutShare(page);
+      await page.goto("./");
+      await page.getByTestId("sound-toggle").tap();
+      await button(page, "Compartilhar").tap();
+      const status = text(page, "Link copiado.");
+      await expect(status).toBeInViewport({ ratio: 1 });
+      const { x, width } = await status.boundingBox();
+      const sound = await page.getByTestId("sound-toggle").boundingBox();
+      expect(x + width).toBeLessThanOrEqual(sound.x);
+      const { width: w, height } = await page
+        .getByTestId("share")
+        .boundingBox();
+      expect([w, height]).toEqual([44, 44]);
+    });
   });
 });

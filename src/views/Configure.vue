@@ -150,14 +150,13 @@ import Icon from "@/components/Icon.vue";
 import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
 import { isKeyOf } from "@/guards";
-import { buildLink } from "@/link";
 import { MESSAGES } from "@/messages";
+import { copy, roomLink } from "@/share";
 import { configSaved } from "@/store";
 import { useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
 import { usePlayerStore } from "@/store/modules/player";
-import { useTimerStore } from "@/store/modules/timer";
 import { useUpdateStore } from "@/store/modules/update";
 import { MAX_TEXT_LENGTH } from "@/text";
 import { THEMES } from "@/themes";
@@ -219,21 +218,11 @@ export default {
     async copyLink() {
       this.songError = isInvalid(this.config.song);
       if (this.songError) return;
-      const home = new URL(import.meta.env.BASE_URL, location.origin);
-      const room = {
-        ...this.config,
-        title: this.config.title ?? this.texts.defaultTitle,
-        subtitle: this.config.subtitle ?? this.texts.defaultSubtitle
-      };
-      const link = buildLink(home, room, useTimerStore().endsAt);
+      const link = roomLink(this.config);
       this.uncopied = "";
-      try {
-        await navigator.clipboard.writeText(link);
-        this.copied = true;
-        setTimeout(() => (this.copied = false), 2000);
-      } catch {
-        this.uncopied = link;
-      }
+      this.copied = await copy(link);
+      if (this.copied) setTimeout(() => (this.copied = false), 2000);
+      else this.uncopied = link;
     },
     confirm(result: "saved" | "restored") {
       this.saveFailed = !configSaved;

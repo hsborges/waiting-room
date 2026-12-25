@@ -1,5 +1,12 @@
 import { MESSAGES } from "../../src/messages.ts";
-import { expect, openConfig, openHome, simulateUpdate, test } from "./fixtures";
+import {
+  denyCopy,
+  expect,
+  openConfig,
+  openHome,
+  simulateUpdate,
+  test
+} from "./fixtures";
 
 const { en, pt } = MESSAGES;
 const VIDEO = "https://youtu.be/aaaaaaaaaaa";
@@ -64,7 +71,13 @@ for (const [language, locale] of [
       await page.getByLabel(texts.duration).check();
       await page.getByLabel(texts.minutes).fill("5");
       await page.getByTestId("timer-confirm").click();
-      await expect(page.getByRole("status")).toHaveText(texts.timerStarted);
+      await expect(page.locator(".timer").getByRole("status")).toHaveText(
+        texts.timerStarted
+      );
+      await expectOnly(page, language);
+      await denyCopy(page);
+      await button(page, texts.share).click();
+      await expect(page.getByRole("alert")).toContainText(texts.notCopied);
       await expectOnly(page, language);
 
       await openConfig(page);

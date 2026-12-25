@@ -106,6 +106,14 @@ export async function pressOnVolume(page, key, times = 1) {
   for (let i = 0; i < times; i++) await slider.press(key);
 }
 
+// A browser without the sharing of the system that does not let the page copy.
+export const denyCopy = page =>
+  page.evaluate(() => {
+    navigator.share = undefined;
+    navigator.clipboard.writeText = () =>
+      Promise.reject(new DOMException("Denied", "NotAllowedError"));
+  });
+
 // As the browser describes a new version that waits, without a service worker.
 export const simulateUpdate = page =>
   page.addInitScript(() => {

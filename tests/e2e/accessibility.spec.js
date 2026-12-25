@@ -1,5 +1,6 @@
 import {
   axeViolations,
+  denyCopy,
   expect,
   savedConfig,
   saveSong,
@@ -74,6 +75,19 @@ for (const width of [1280, 360]) {
       await page.goto("./?title=Algorithms&song=invalid");
       await expect(button(page, "Save")).toBeVisible();
       expect(await violations(page)).toEqual([]);
+    });
+
+    test("on the link that could not be copied", async ({ page }) => {
+      await page.goto("./");
+      await denyCopy(page);
+      await tabTo(page, button(page, "Share"));
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("alert")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+      await tabTo(page, button(page, "Close"));
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      await expect(button(page, "Share")).toBeFocused();
     });
 
     test("on the settings", async ({ page }) => {
@@ -160,7 +174,7 @@ test("the start screen works with the keyboard alone", async ({ page }) => {
   await page.goto("./");
   const timer = page.getByRole("timer");
   const settings = button(page, "Set timer");
-  const status = page.getByRole("status");
+  const status = page.locator(".timer").getByRole("status");
 
   await tabTo(page, button(page, "Sound"));
   await page.keyboard.press("Space");

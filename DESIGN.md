@@ -251,7 +251,7 @@ original. New backgrounds must be dark, low in detail and pass the same contrast
   contrast does not depend on the background.
 - **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour and of the dialog.
 - **`surface`**, **`on-surface`**, **`on-surface-variant`**: fields, tour balloon and dialog.
-- **`outline`**: volume rail. **`error`**: border of an invalid field, only over `surface`.
+- **`outline`**: volume rail and hover of the editable texts. **`error`**: border of an invalid field, only over `surface`.
 - **`overlay`**: darkens the screen during the tour and behind the dialog.
 - **`focus`** over the dark background and **`focus-on-surface`** over light surfaces.
 
@@ -308,6 +308,7 @@ any position, the rule uses the worst pixel for all text over the image.
 
 The volume rail against the lightest pixel of the background, with `scrim`, is at 2.30:1. This is
 acceptable because the white fill and handle identify the control and the value.
+The hover outline of the title and subtitle has the same color, and the text cursor also says that they are editable.
 
 ## Typography
 
@@ -401,7 +402,9 @@ Every control visible only on hover also appears on focus and touch.
 | **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message; without a connection, a message in `body` with an icon above the footer, even when hidden |
 | **Tour** | `tour`, `tour-button`, `tour-button-secondary` | `-hover` variations | same as hover | none | none |
 
-- **Title and subtitle** are editable in place. Focus uses the default ring. If the browser does not store
+- **Title and subtitle** are editable in place. Hover shows the text cursor and a dashed `stroke` in `outline`, with the
+  offset of the focus ring, which is solid and replaces it. Touch has no hover: a tap focuses the text and shows the
+  ring. Without interaction nothing says that they are editable, because the audience sees the screen. If the browser does not store
   the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
 - **End of the countdown:** "Starting now" takes the place of the digits, because `00:00` is also a timer
   that never started, and one text reads better from a distance than two. It does not move, blink or

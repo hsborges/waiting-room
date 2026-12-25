@@ -1,4 +1,5 @@
 import { MAX_TEXT_LENGTH } from "../../src/text";
+import { THEMES } from "../../src/themes";
 import { expect, openConfig, openHome, test } from "./fixtures";
 
 const field = (page, name) => page.getByRole("textbox", { name, exact: true });
@@ -148,6 +149,48 @@ test("shows the focus of the keyboard", async ({ page }) => {
     await expect(field(page, name)).toHaveCSS("outline-style", "solid");
     await expect(field(page, name)).toHaveCSS("outline-width", "2px");
   }
+});
+
+test("shows on hover that the texts can be edited, in every theme", async ({
+  page
+}) => {
+  for (const theme of THEMES) {
+    await page.evaluate(id => {
+      document.documentElement.dataset.theme = id;
+    }, theme);
+    for (const name of ["Title", "Subtitle"]) {
+      const text = field(page, name);
+      await expect(text).toHaveCSS("outline-style", "none");
+      const box = await text.boundingBox();
+
+      await text.hover();
+      await expect(text).toHaveCSS("cursor", "text");
+      await expect(text).toHaveCSS("outline-style", "dashed");
+      expect(await text.boundingBox()).toEqual(box);
+
+      // The focus ring replaces it, also under the mouse.
+      await text.click();
+      await expect(text).toHaveCSS("outline-style", "solid");
+      await page.keyboard.press("Escape");
+      await expect(text).toHaveCSS("outline-style", "dashed");
+      await page.mouse.move(5, 5);
+    }
+  }
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("shows the ring on a tap and nothing after it", async ({ page }) => {
+    for (const name of ["Title", "Subtitle"]) {
+      const text = field(page, name);
+      await text.tap();
+      await expect(text).toBeFocused();
+      await expect(text).toHaveCSS("outline-style", "solid");
+      await page.keyboard.press("Enter");
+      await expect(text).toHaveCSS("outline-style", "none");
+    }
+  });
 });
 
 test.describe("when the storage is full", () => {

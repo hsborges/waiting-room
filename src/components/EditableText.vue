@@ -50,6 +50,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+// Not after a tap, which would leave it on the screen that the audience sees.
+@media (hover: hover) {
+  .editable:hover {
+    cursor: text;
+    outline: var(--spacing-stroke) dashed var(--color-outline);
+    outline-offset: var(--spacing-stroke);
+  }
+}
+
+// After the hover, to win over it.
 .editable:focus-visible {
   outline: var(--spacing-stroke) solid var(--color-focus);
   outline-offset: var(--spacing-stroke);

@@ -12,9 +12,9 @@
     "lint": "biome check --error-on-warnings",
     "test:unit": "vitest run",
     "test:e2e": "yarn build && playwright test",
-    "audit:check": "node audit.mjs",
-    "check": "node .agents/skills/review-pr/check-record.mjs --self-check && node audit.mjs --self-check && yarn lint && yarn type-check && yarn test:unit && yarn test:e2e",
-    "lighthouse": "yarn build && lhci autorun"
+    "audit:check": "node scripts/audit.mjs",
+    "check": "node .agents/skills/review-pr/check-record.mjs --self-check && node scripts/audit.mjs --self-check && yarn lint && yarn type-check && yarn test:unit && yarn test:e2e",
+    "lighthouse": "yarn build && lhci autorun --config=scripts/lighthouserc.js"
   },
   "dependencies": {
     "pinia": "^4.1.1",

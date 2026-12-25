@@ -33,6 +33,7 @@ Vue 3 with Vite, Vue Router and Pinia, in TypeScript (strict) and SCSS. The test
 - `src/components/Icon.vue`: the only icons of the app, as SVG. A new one needs its path there.
 - `src/components/Tooltip.vue`: the visible name of a control that only has an icon. A new one needs it inside, with the text of its `aria-label`.
 - `public/`: icons of the site, audio and fonts, copied to `dist/` as they are.
+- `scripts/`: the dependency audit and the Lighthouse measurement, with their data.
 - `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build writes `index.html`, `config/index.html`, so that GitHub Pages answers `/config` with 200, and `404.html`, each with its own metadata, and `sitemap.xml`. A new route needs its entry in `src/metadata.mts` and its own file.
 
 ## Commands
@@ -69,6 +70,7 @@ The unit tests are in `tests/unit/` and run in Vitest with the configuration of 
 - Components use the variables of `src/tokens.css`, not loose colors, sizes or fonts. A change there also goes in `DESIGN.md`, and a unit test compares them.
 - In `index.html` and in templates, start the paths of files in `public/` with `/`: Vite adds the base.
 - `biome.json` enables rules of the `nursery` group by name, and support for `.vue` files is experimental. Both may change in any minor version, so a PR that updates Biome checks that those rules still exist and still report errors.
+- The root has only what a tool, GitHub or an agent looks for there. A script and its data go in `scripts/`, and a document or its images in `docs/`.
 - Agent instructions (such as this file, `DESIGN.md`, `SECURITY.md` and skills), identifiers and keys of `src/messages.ts` in English; issues, commits and PRs in Portuguese.
 - Never write a text of the interface, or an accessible name, in a component: add its key to every language of `src/messages.ts`. The type check fails on a key that is missing in a language or used without existing. A new text has to fit at 360px in both languages.
 - Skills live in `.agents/skills/<name>/`, which opencode and Antigravity load. For Claude Code, add a relative symlink: `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
@@ -102,10 +104,10 @@ The `lighthouse` job measures `/` and `/config` in every PR, except one that cha
 | Best Practices | ≥ 95 |
 | Performance | ≥ 90 |
 
-- `lighthouse-baseline.json`, not the target, is the limit: the job fails when a score falls below `score - tolerance`.
+- `scripts/lighthouse-baseline.json`, not the target, is the limit: the job fails when a score falls below `score - tolerance`.
 - Only Performance varies between runs of the same code, so only it has a tolerance: 3 points.
 - A PR that improves a score raises the baseline, using the values from CI. Lowering a score or raising a tolerance requires a justification in the PR.
-- `lighthouse-server.js` behaves like GitHub Pages: it redirects `/config` to `/config/` and answers unknown paths with `404.html`. `lighthouse-baseline.json` uses `/config/` because LHCI silently ignores a route that redirects.
+- `scripts/lighthouse-server.js` behaves like GitHub Pages: it redirects `/config` to `/config/` and answers unknown paths with `404.html`. `lighthouse-baseline.json` uses `/config/` because LHCI silently ignores a route that redirects.
 
 To measure, compare with CI, prioritize and fix, use the [`lighthouse`](.agents/skills/lighthouse/SKILL.md) skill.
 

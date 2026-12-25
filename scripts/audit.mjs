@@ -1,6 +1,6 @@
 // Fails when a dependency has a high or critical advisory without a valid exception in audit-exceptions.json.
 // Yarn 1 has no exception list, and it exits with 1 both for "info" advisories and when the registry fails.
-// Audit: yarn audit:check. Self-check, without network: node audit.mjs --self-check
+// Audit: yarn audit:check. Self-check, without network: node scripts/audit.mjs --self-check
 import assert from "node:assert";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";

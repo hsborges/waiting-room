@@ -7,7 +7,7 @@ description: Measures the SEO, performance, accessibility and best practices of 
 
 Input: a finding, a route, a failed check or an issue; with none, audit all routes. The output is a [report](#report) and, only if the task asks for a fix, the change.
 
-The commands, targets and rules are in [`AGENTS.md`](../../../AGENTS.md) ("Commands" and section 2), and the scores and tolerances in [`lighthouse-baseline.json`](../../../lighthouse-baseline.json). Read both first; this skill does not repeat their numbers.
+The commands, targets and rules are in [`AGENTS.md`](../../../AGENTS.md) ("Commands" and section 2), and the scores and tolerances in [`scripts/lighthouse-baseline.json`](../../../scripts/lighthouse-baseline.json). Read both first; this skill does not repeat their numbers.
 
 ## Limits
 

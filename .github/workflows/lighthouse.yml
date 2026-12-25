@@ -36,7 +36,7 @@ jobs:
       - name: summary
         if: ${{ !cancelled() }}
         run: |
-          jq -r --slurpfile baseline lighthouse-baseline.json '
+          jq -r --slurpfile baseline scripts/lighthouse-baseline.json '
             def points: . * 100 | round;
             . as $results | $baseline[0]
             | "| Route | Category | Baseline | Minimum | Median | Runs | Result |",

@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "*"
+  pull_request: # temporary: proves only the engines job
   # Run with the tag as ref.
   workflow_dispatch:
   # Called by release.yml, whose ref is master: the tag comes as input.
@@ -17,11 +18,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-proof
   cancel-in-progress: false
 
 jobs:
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,8 +48,7 @@ jobs:
 
   # The engines of Firefox and Safari. check.yml, and build here, only run Chromium.
   engines:
-    # A manual run on a branch only builds
-    if: github.ref_type == 'tag' || inputs.tag
+    if: github.event_name == 'pull_request'
     strategy:
       # A failure in one does not hide the result of the other.
       fail-fast: false
@@ -70,8 +71,7 @@ jobs:
 
   deploy:
     needs: [build, engines]
-    # A manual run on a branch only builds
-    if: github.ref_type == 'tag' || inputs.tag
+    if: false
     runs-on: ubuntu-latest
     permissions:
       pages: write

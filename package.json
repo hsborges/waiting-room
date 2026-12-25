@@ -9,7 +9,8 @@
     "serve": "NODE_OPTIONS=--openssl-legacy-provider vue-cli-service serve",
     "build": "NODE_OPTIONS=--openssl-legacy-provider vue-cli-service build",
     "lint": "vue-cli-service lint",
-    "check": "yarn lint --no-fix --max-warnings 0 && yarn build",
+    "test:e2e": "yarn build && playwright test",
+    "check": "yarn lint --no-fix --max-warnings 0 && yarn test:e2e",
     "release": "np",
     "version": "auto-changelog -p && git add CHANGELOG.md"
   },
@@ -29,6 +30,7 @@
     "vuex-persistedstate": "^3.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@vue/cli-plugin-babel": "~4.4.0",
     "@vue/cli-plugin-eslint": "~4.4.0",
     "@vue/cli-plugin-router": "~4.4.0",

@@ -22,4 +22,5 @@ jobs:
           node-version-file: .nvmrc
 
       - run: yarn install --frozen-lockfile
+      - run: yarn playwright install --only-shell chromium
       - run: yarn run check

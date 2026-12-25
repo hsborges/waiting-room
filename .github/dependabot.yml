@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # npm fica de fora até a migração para Vite (#25), que remove a maior parte dos pacotes.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Gera títulos como "ci: bump ...", no padrão semântico do AGENTS.md.
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - "*"

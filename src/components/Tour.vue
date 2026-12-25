@@ -33,8 +33,9 @@
 import { mapState } from "pinia";
 import { useLanguageStore } from "@/store/modules/language";
 
+// The tokens tour-max-width, lg and rounded.md of DESIGN.md.
 const MAX_WIDTH = 400;
-const DISTANCE = 20;
+const DISTANCE = 25;
 const RADIUS = 5;
 
 export default {
@@ -143,23 +144,22 @@ export default {
   position: fixed;
   inset: 0;
   z-index: 9997;
-  background: rgba(0, 0, 0, 0.5);
-  animation: enter 0.2s linear;
+  background: var(--color-overlay);
+  animation: enter var(--motion-surface-enter);
 }
 
 .tour {
   position: fixed;
   z-index: 9999;
   box-sizing: border-box;
-  padding: 0.75rem;
-  border-radius: 5px;
-  background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-  color: #404040;
-  font-size: 1rem;
-  line-height: 1.3;
+  padding: var(--spacing-md);
+  border-radius: var(--rounded-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-tour);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body);
   text-align: center;
-  animation: enter 0.2s linear;
+  animation: enter var(--motion-surface-enter);
 
   &:focus {
     outline: none;
@@ -168,24 +168,24 @@ export default {
   &::before {
     content: "";
     position: absolute;
-    left: calc(var(--arrow) - 8px);
-    width: 16px;
-    height: 16px;
+    left: calc(var(--arrow) - var(--spacing-md) / 2);
+    width: var(--spacing-md);
+    height: var(--spacing-md);
     background: inherit;
     transform: rotate(45deg);
   }
 
   &.below::before {
-    top: -8px;
+    top: calc(var(--spacing-md) / -2);
   }
 
   &.above::before {
-    bottom: -8px;
+    bottom: calc(var(--spacing-md) / -2);
   }
 
   p {
     position: relative;
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--spacing-md);
     white-space: pre-line;
   }
 
@@ -193,34 +193,34 @@ export default {
     position: relative;
     display: flex;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--spacing-sm);
   }
 
   button {
-    padding: 0.5rem 1.5rem;
+    padding: var(--spacing-sm) var(--spacing-lg);
     border: none;
-    border-radius: 3px;
-    background: #3f434c;
-    color: #ffffff;
-    font-weight: bold;
+    border-radius: var(--rounded-sm);
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+    font: var(--font-body-strong);
     cursor: pointer;
 
     &:hover {
-      background: #2a2e34;
+      background: var(--color-secondary-hover);
     }
 
     &:focus-visible {
-      outline: 2px solid #3f434c;
-      outline-offset: 2px;
+      outline: var(--spacing-stroke) solid var(--color-focus-on-surface);
+      outline-offset: var(--spacing-stroke);
     }
 
     &.secondary {
-      background: #f1f2f3;
-      color: #404040;
-      font-weight: normal;
+      background: var(--color-secondary-container);
+      color: var(--color-on-secondary-container);
+      font: var(--font-body);
 
       &:hover {
-        background: #d6d9db;
+        background: var(--color-secondary-container-hover);
       }
     }
   }

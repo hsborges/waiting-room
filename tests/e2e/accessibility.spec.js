@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import {
+  axeViolations,
   expect,
   savedConfig,
   saveSong,
@@ -20,15 +20,7 @@ async function violations(page) {
     const scrim = backgroundImage.includes("rgba(0, 0, 0, 0.3)");
     app.style.background = scrim ? "rgb(84 87 93)" : "rgb(120 124 133)";
   });
-  // The content of the video belongs to YouTube.
-  const result = await new AxeBuilder({ page })
-    .exclude("iframe")
-    // Off by default in axe, but Lighthouse measures it.
-    .options({ rules: { "target-size": { enabled: true } } })
-    .analyze();
-  return result.violations.flatMap(({ id, nodes }) =>
-    nodes.map(({ target }) => `${id}: ${target}`)
-  );
+  return axeViolations(page);
 }
 
 // The slider draws the ring on its handle, and a field on the box around it.
@@ -254,6 +246,9 @@ test("the settings work with the keyboard alone", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Options" })).toBeVisible();
   await expect(page.getByRole("main")).toBeFocused();
 
+  await tabTo(page, page.getByLabel("Theme"));
+  await page.keyboard.type("Ocean");
+  await expect(page.getByLabel("Theme")).toHaveValue("ocean");
   await tabTo(page, page.getByLabel("Title", { exact: true }));
   await page.keyboard.type("Algorithms");
   await tabTo(page, page.getByLabel("Song"));

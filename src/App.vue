@@ -24,7 +24,7 @@ export default {
     )
   },
   computed: {
-    ...mapState(useConfigStore, ["song"]),
+    ...mapState(useConfigStore, ["song", "theme"]),
     ...mapState(useLanguageStore, ["language", "texts"]),
     // Null also for an invalid link saved by an earlier version.
     video() {
@@ -44,6 +44,16 @@ export default {
     },
     title(title) {
       document.title = title;
+    },
+    // The script of index.html sets it before the first paint.
+    theme: {
+      immediate: true,
+      handler(theme) {
+        document.documentElement.dataset.theme = theme;
+        // The bar of the installed app and of some browsers.
+        document.querySelector('meta[name="theme-color"]').content =
+          getComputedStyle(document.body).backgroundColor;
+      }
     }
   }
 };
@@ -66,24 +76,20 @@ export default {
 
 body,
 html {
-  margin: 0px;
-  // Below the image, when the content is taller than the window.
-  background-color: #2a2e34;
+  margin: 0;
+  // What shows when the page is pulled beyond its end.
+  background-color: var(--color-background);
 }
 
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  height: 100vh;
-  width: 100vw;
-  min-height: 500px;
-  background-color: #2a2e34;
-  // The gradient is the scrim, which gives the text its contrast.
-  background-image:
-    linear-gradient(#0000004d, #0000004d), url("assets/background-dark.avif");
+  min-height: max(100vh, var(--spacing-page-min-height));
+  background-color: var(--color-background);
+  background-image: var(--backdrop);
   background-size: cover;
-  color: white;
+  color: var(--color-on-background);
   display: flex;
   flex-direction: column;
 
@@ -102,8 +108,8 @@ html {
 }
 
 :focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
+  outline: var(--spacing-stroke) solid var(--color-focus);
+  outline-offset: var(--spacing-stroke);
 }
 
 // Only for screen readers.
@@ -114,22 +120,6 @@ html {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-// The left half: the only part that "cover" shows in these windows.
-@media (max-aspect-ratio: 4/5) {
-  #app {
-    background-image:
-      linear-gradient(#0000004d, #0000004d),
-      url("assets/background-dark-portrait.avif");
-  }
-}
-
-@media screen and (max-width: 600px) {
-  html,
-  body {
-    font-size: 10px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

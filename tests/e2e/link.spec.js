@@ -6,7 +6,8 @@ const SAVED = {
   title: "My room",
   subtitle: "My subtitle",
   song: "",
-  showPlayer: true
+  showPlayer: true,
+  theme: "ocean"
 };
 // The first example of the documentation, which starts at 17:00 UTC.
 const [EXAMPLE] = fs
@@ -90,6 +91,48 @@ test("ignores what is not valid, says why and keeps the rest", async ({
   await button(page, "Close").click();
   await expect(status).toHaveCount(0);
 });
+
+// The most that the screen shows: a long title, the longest time and the notice.
+for (const [width, height] of [
+  [1000, 500],
+  [360, 720],
+  [320, 500]
+]) {
+  test(`fits a full screen in ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(
+      link({
+        title: "Telecommunications and Advanced Algorithms",
+        startsAt: "2026-03-11T16:30Z"
+      })
+    );
+    const box = locator => locator.boundingBox();
+    await expect(text(page, "24:29:59")).toBeVisible();
+    await text(page, "24:29:59").hover();
+    await page.evaluate(() => scrollTo(0, 0));
+
+    // Neither cut nor over one another, from the top to the bottom.
+    const boxes = [
+      await box(page.getByRole("link", { name: "Options" })),
+      await box(page.getByRole("heading")),
+      await box(page.getByRole("textbox", { name: "Subtitle" })),
+      await box(page.getByRole("timer")),
+      await box(page.getByText("This room came from a link")),
+      await box(button(page, "Close")),
+      await box(page.getByRole("contentinfo"))
+    ];
+    boxes.slice(1).forEach((lower, i) => {
+      expect(lower.y).toBeGreaterThanOrEqual(boxes[i].y + boxes[i].height);
+    });
+    for (const { x, width: own } of [
+      ...boxes,
+      await box(page.getByTestId("timer-toggle"))
+    ]) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x + own).toBeLessThanOrEqual(width);
+    }
+  });
+}
 
 test("offers nothing to save when only the time comes in the link", async ({
   page

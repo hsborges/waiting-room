@@ -225,9 +225,8 @@ export default {
 <style lang="scss" scoped>
 .content {
   position: absolute;
-  bottom: 25px;
-  left: 25px;
-  height: 245px;
+  bottom: var(--spacing-lg);
+  left: var(--spacing-lg);
   touch-action: none;
   user-select: none;
 
@@ -239,14 +238,14 @@ export default {
 
   button {
     display: block;
-    width: 44px;
-    height: 44px;
+    width: var(--spacing-control-height);
+    height: var(--spacing-control-height);
     margin-left: auto;
     padding: 0;
     border: none;
     background: none;
     color: inherit;
-    font-size: 24px;
+    font-size: var(--spacing-icon);
     cursor: move;
     // Transparent but not hidden, so that the keyboard can reach them.
     opacity: 0;
@@ -270,18 +269,12 @@ export default {
 
 .unavailable {
   margin: 0;
-  padding: 10px 25px 0;
+  padding: var(--spacing-sm) var(--spacing-lg) 0;
   text-align: center;
-  font:
-    16px / 1.3 Avenir,
-    Helvetica,
-    Arial,
-    sans-serif;
+  font: var(--font-body);
 }
 
 .hidden {
-  width: 0px !important;
-  height: 0px !important;
   display: none;
 }
 </style>

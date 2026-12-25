@@ -4,13 +4,15 @@ const DEFAULTS = {
   title: "Meeting",
   subtitle: "Starting soon",
   song: "",
-  showPlayer: false
+  showPlayer: false,
+  theme: "weave"
 };
 const CUSTOM = {
   title: "Algorithms",
   subtitle: "Back in 5 minutes",
   song: "https://www.youtube.com/watch?v=aaaaaaaaaaa",
-  showPlayer: true
+  showPlayer: true,
+  theme: "ocean"
 };
 
 const stored = (page, key) =>
@@ -26,13 +28,15 @@ async function openWith(page, items) {
   await page.reload();
 }
 
-async function expectConfig(page, { title, subtitle, song, showPlayer }) {
+async function expectConfig(page, config) {
+  const { title, subtitle, song, showPlayer, theme } = config;
   await expect(page.getByText(title, { exact: true })).toBeVisible();
   await expect(page.getByText(subtitle, { exact: true })).toBeVisible();
   await openConfig(page);
   await expect(page.getByTestId("title")).toHaveValue(title);
   await expect(page.getByTestId("subtitle")).toHaveValue(subtitle);
   await expect(page.getByTestId("song")).toHaveValue(song);
+  await expect(page.getByTestId("theme")).toHaveValue(theme);
   await expect(page.getByRole("checkbox")).toBeChecked({ checked: showPlayer });
 }
 
@@ -74,7 +78,7 @@ test("stores nothing before the first change", async ({ page }) => {
 
 for (const key of ["waiting-room", "vuex"]) {
   test(`keeps only the valid fields of ${key}`, async ({ page }) => {
-    const config = { ...CUSTOM, subtitle: null, song: ["a"], unknown: "x" };
+    const config = { ...CUSTOM, subtitle: null, song: ["a"], theme: "x" };
     const expected = { ...DEFAULTS, title: CUSTOM.title, showPlayer: true };
 
     await openWith(page, { [key]: JSON.stringify({ config }) });

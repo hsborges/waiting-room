@@ -1,6 +1,7 @@
 import { createPinia } from "pinia";
 import { parseLink } from "@/link";
 import { MESSAGES } from "@/messages";
+import { THEMES } from "@/themes";
 import { MAX_TIME_LEFT, timerUntil } from "@/time";
 import { useConfigStore } from "./modules/config";
 import { useLanguageStore } from "./modules/language";
@@ -20,7 +21,8 @@ const CONFIG_TYPES = {
   title: "string",
   subtitle: "string",
   song: "string",
-  showPlayer: "boolean"
+  showPlayer: "boolean",
+  theme: "string"
 };
 
 // `storage` is a name because reading a blocked storage from `globalThis` throws.
@@ -32,13 +34,16 @@ function read(storage, key, module) {
   }
 }
 
-// Anyone can change the storage: keeps only known fields of the right type.
+// Anyone can change the storage: keeps only known fields of the right type, and a
+// theme that exists.
 function valid(saved) {
-  return Object.fromEntries(
+  const config = Object.fromEntries(
     Object.entries(CONFIG_TYPES)
       .filter(([field, type]) => typeof saved?.[field] === type)
       .map(([field]) => [field, saved[field]])
   );
+  if (!THEMES.includes(config.theme)) delete config.theme;
+  return config;
 }
 
 // Keeps only a timer that has not ended, paused or counting down. More time left

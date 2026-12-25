@@ -1,0 +1,103 @@
+/* The tokens of DESIGN.md, which explains when to use each one. */
+:root {
+  --color-background: #2a2e34;
+  --color-on-background: #ffffff;
+  --color-scrim: #0000004d;
+  --color-overlay: #00000080;
+  --color-primary: #cacbcc;
+  --color-primary-hover: #ffffff;
+  --color-primary-disabled: #8e9196;
+  --color-on-primary: #000000;
+  --color-secondary: #3f434c;
+  --color-secondary-hover: #2a2e34;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #f1f2f3;
+  --color-secondary-container-hover: #d6d9db;
+  --color-on-secondary-container: #404040;
+  --color-surface: #ffffff;
+  --color-on-surface: #000000;
+  --color-on-surface-variant: #404040;
+  --color-outline: #8e9196;
+  --color-error: #cc0033;
+  --color-focus: #ffffff;
+  --color-focus-on-surface: #3f434c;
+
+  /* The gradient is the scrim, which gives the text its contrast. */
+  --backdrop:
+    linear-gradient(var(--color-scrim), var(--color-scrim)),
+    url("./assets/background-dark.avif");
+
+  --font-display: 400 72px / 1.2 "Bungee", sans-serif;
+  --font-subtitle: 400 72px / 1 "Waiting Room Text", sans-serif;
+  --font-timer: 400 72px / 1 Avenir, Helvetica, Arial, sans-serif;
+  --font-headline: 400 64px / 1 "Waiting Room Text", sans-serif;
+  --font-label: 400 24px / 1 "Waiting Room Text", sans-serif;
+  --font-body: 400 16px / 1.3 Avenir, Helvetica, Arial, sans-serif;
+  --font-body-strong: 700 16px / 1.3 Avenir, Helvetica, Arial, sans-serif;
+
+  --spacing-xs: 5px;
+  --spacing-sm: 10px;
+  --spacing-md: 15px;
+  --spacing-lg: 25px;
+  --spacing-xl: 50px;
+  --spacing-2xl: 75px;
+  --spacing-stroke: 2px;
+  --spacing-icon: 24px;
+  --spacing-control-height: 44px;
+  --spacing-button-width: 150px;
+  --spacing-tour-max-width: 400px;
+  --spacing-page-min-height: 500px;
+
+  --rounded-sm: 3px;
+  --rounded-md: 5px;
+  --rounded-lg: 8px;
+  --rounded-full: 9999px;
+
+  --shadow-tour: 0 1px 4px #00000033;
+
+  --motion-state-change: 100ms linear;
+  --motion-surface-enter: 200ms linear;
+}
+
+/* The left half: the only part that "cover" shows in these windows. */
+@media (max-aspect-ratio: 4 / 5) {
+  :root {
+    --backdrop:
+      linear-gradient(var(--color-scrim), var(--color-scrim)),
+      url("./assets/background-dark-portrait.avif");
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --font-display: 400 45px / 1.2 "Bungee", sans-serif;
+    --font-subtitle: 400 45px / 1 "Waiting Room Text", sans-serif;
+    --font-timer: 400 45px / 1 Avenir, Helvetica, Arial, sans-serif;
+    --font-headline: 400 40px / 1 "Waiting Room Text", sans-serif;
+    --font-label: 400 20px / 1 "Waiting Room Text", sans-serif;
+  }
+}
+
+/* The themes of src/themes.js. An unknown one matches nothing: the default. */
+:root[data-theme="ocean"] {
+  --color-background: #11324d;
+  --color-primary: #c5d3df;
+  --color-secondary: #1f4a6e;
+  --color-secondary-hover: #143450;
+  --color-focus-on-surface: #1f4a6e;
+  --backdrop: linear-gradient(135deg, #0a2033, #184567);
+}
+
+:root[data-theme="forest"] {
+  --color-background: #143526;
+  --color-primary: #c6d6cc;
+  --color-secondary: #245742;
+  --color-secondary-hover: #153a2b;
+  --color-focus-on-surface: #245742;
+  --backdrop: linear-gradient(135deg, #0b2218, #1d4935);
+}
+
+:root[data-theme="black"] {
+  --color-background: #000000;
+  --backdrop: none;
+}

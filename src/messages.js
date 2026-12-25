@@ -27,6 +27,14 @@ export const MESSAGES = {
     language: "Language",
     title: "Title",
     subtitle: "Subtitle",
+    theme: "Theme",
+    // The keys are the themes of src/themes.js.
+    themeNames: {
+      weave: "Weave",
+      ocean: "Ocean",
+      forest: "Forest",
+      black: "Black"
+    },
     song: "Song",
     songError: "Invalid link. Paste a YouTube video URL.",
     showPlayer: "Show player",
@@ -123,6 +131,13 @@ export const MESSAGES = {
     language: "Idioma",
     title: "Título",
     subtitle: "Subtítulo",
+    theme: "Tema",
+    themeNames: {
+      weave: "Trama",
+      ocean: "Oceano",
+      forest: "Floresta",
+      black: "Preto"
+    },
     song: "Música",
     songError: "Link inválido. Cole o endereço de um vídeo do YouTube.",
     showPlayer: "Mostrar player",

@@ -5,13 +5,15 @@ const DEFAULTS = {
   title: null,
   subtitle: null,
   song: null,
-  showPlayer: false
+  showPlayer: false,
+  theme: "weave"
 };
 const CUSTOM = {
   title: "Algorithms",
   subtitle: "Back in 5 minutes",
   song: "https://www.youtube.com/watch?v=aaaaaaaaaaa",
-  showPlayer: true
+  showPlayer: true,
+  theme: "ocean"
 };
 
 let items;
@@ -134,7 +136,9 @@ describe.each(["waiting-room", "vuex"])("with the key %s", key => {
     '"text"',
     '{"config":null}',
     '{"config":"text"}',
-    '{"config":{"title":1,"subtitle":{"a":1},"song":42,"showPlayer":"yes"}}'
+    '{"config":{"title":1,"subtitle":{"a":1},"song":42,"showPlayer":"yes","theme":["ocean"]}}',
+    '{"config":{"theme":"unknown"}}',
+    '{"config":{"theme":"constructor"}}'
   ])("uses the defaults when it has '%s'", async value => {
     items.set(key, value);
     expect((await loadConfig()).$state).toEqual(DEFAULTS);

@@ -3,6 +3,7 @@ import App from "./App.vue";
 import { loadAnalytics } from "./analytics";
 import router from "./router";
 import store from "./store";
+import "./tokens.css";
 import { registerServiceWorker } from "./updates";
 
 if (import.meta.env.VITE_ANALYTICS) {

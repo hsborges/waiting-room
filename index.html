@@ -3,8 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <!-- policy -->
+    <script>
+    // Before the first paint. src/App.vue applies the theme again, validated.
+    try {
+      const read = (storage, key) => JSON.parse(storage.getItem(key))?.config;
+      const config =
+        read(sessionStorage, "waiting-room-link") ??
+        read(localStorage, "waiting-room");
+      document.documentElement.dataset.theme = config.theme;
+    } catch {
+      // Nothing saved, or not readable: the default theme.
+    }
+    </script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- The background of the default theme. src/App.vue changes it. -->
+    <meta name="theme-color" content="#2a2e34" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

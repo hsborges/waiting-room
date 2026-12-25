@@ -6,24 +6,36 @@
       <span class="separator"></span>
     </div>
     <div class="options">
-      <div class="option">
-        <label class="label" for="language">{{ texts.language }}</label>
-        <div class="input">
-          <select
-            id="language"
-            data-testid="language"
-            :value="language"
-            @change="setLanguage($event.target.value)"
-          >
-            <option
-              v-for="({ languageName }, code) in MESSAGES"
-              :key="code"
-              :value="code"
-              :lang="code"
+      <div class="selects">
+        <div class="option">
+          <label class="label" for="language">{{ texts.language }}</label>
+          <div class="input">
+            <select
+              id="language"
+              data-testid="language"
+              :value="language"
+              @change="setLanguage($event.target.value)"
             >
-              {{ languageName }}
-            </option>
-          </select>
+              <option
+                v-for="({ languageName }, code) in MESSAGES"
+                :key="code"
+                :value="code"
+                :lang="code"
+              >
+                {{ languageName }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="option">
+          <label class="label" for="theme">{{ texts.theme }}</label>
+          <div class="input">
+            <select id="theme" data-testid="theme" v-model="config.theme">
+              <option v-for="id in THEMES" :key="id" :value="id">
+                {{ texts.themeNames[id] }}
+              </option>
+            </select>
+          </div>
         </div>
       </div>
       <div class="option">
@@ -147,6 +159,7 @@ import { usePlayerStore } from "@/store/modules/player";
 import { useTimerStore } from "@/store/modules/timer";
 import { useUpdateStore } from "@/store/modules/update";
 import { MAX_TEXT_LENGTH } from "@/text";
+import { THEMES } from "@/themes";
 import { applyUpdate } from "@/updates";
 import { parseYoutubeLink } from "@/youtube";
 
@@ -167,7 +180,8 @@ export default {
       // The link that the browser did not let the page copy.
       uncopied: "",
       MAX_TEXT_LENGTH,
-      MESSAGES
+      MESSAGES,
+      THEMES
     };
   },
   computed: {
@@ -231,151 +245,153 @@ export default {
 
 <style lang="scss" scoped>
 .content {
-  font-family: "Waiting Room Text", sans-serif;
-  padding-top: 10vh;
-  padding-left: 30%;
   width: 40%;
+  margin: 0 auto;
+  padding-top: 10vh;
 
   .header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    font-size: 4em;
     text-align: center;
 
     h1 {
       margin: 0;
-      font: inherit;
+      font: var(--font-headline);
     }
 
     .separator {
-      border-bottom: 2px solid;
-      margin: 10px 0 0.5em 0;
-      width: 100%;
+      display: block;
+      border-bottom: var(--spacing-stroke) solid;
+      margin: var(--spacing-sm) 0 var(--spacing-lg);
     }
   }
 
   .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+
+    // One below the other when there is no room for both.
+    .selects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: inherit;
+
+      .option {
+        flex: 1 1 var(--spacing-button-width);
+      }
+    }
+
     .option {
       .label {
         display: block;
-        font-size: 1.5em;
+        margin-bottom: var(--spacing-xs);
+        font: var(--font-label);
       }
 
       .input {
         display: flex;
         align-items: center;
 
-        width: 100%;
-        border-radius: 3px;
-        height: 25px;
-        background-color: white;
+        box-sizing: border-box;
+        border-radius: var(--rounded-sm);
+        height: var(--spacing-control-height);
+        background-color: var(--color-surface);
 
         &:focus-within {
-          outline: 2px solid white;
-          outline-offset: 2px;
+          outline: var(--spacing-stroke) solid var(--color-focus);
+          outline-offset: var(--spacing-stroke);
         }
 
         input,
         select {
-          padding-left: 2%;
+          box-sizing: border-box;
           flex-grow: 1;
-          height: 22px;
+          min-width: 0;
+          height: 100%;
+          padding: 0 var(--spacing-sm);
           background-color: transparent;
+          color: var(--color-on-surface);
           border: none;
+          // The ring goes around the whole field.
           outline: none;
-          font-size: 1em;
+          font: var(--font-body);
         }
 
         svg {
-          justify-self: flex-end;
-          font-size: 0.85em;
-          margin: 0 10px;
-          color: black;
-          opacity: 0.75;
+          flex-shrink: 0;
+          margin-right: var(--spacing-sm);
+          font-size: var(--spacing-icon);
+          color: var(--color-on-surface-variant);
         }
       }
 
       .input.invalid {
-        box-sizing: border-box;
-        border: 2px solid #cc0033;
+        border: var(--spacing-stroke) solid var(--color-error);
       }
 
       .error {
-        margin-top: 5px;
-        font:
-          16px / 1.3 Avenir,
-          Helvetica,
-          Arial,
-          sans-serif;
+        margin-top: var(--spacing-xs);
       }
 
       .checkbox {
         display: flex;
         align-items: center;
         float: right;
-        font-size: 1.1em;
-        margin-top: 5px;
+        min-height: var(--spacing-control-height);
 
         input {
-          width: 24px;
-          height: 24px;
-          margin: 0 5px 0 0;
+          width: var(--spacing-icon);
+          height: var(--spacing-icon);
+          margin: 0 var(--spacing-xs) 0 0;
         }
-      }
-
-      &:not(:last-child) {
-        margin-bottom: 25px;
       }
     }
   }
 
   .save-error {
     clear: both;
-    padding-top: 25px;
+    padding-top: var(--spacing-lg);
   }
 
   .message {
     clear: both;
     margin: 0;
-    padding-top: 25px;
+    padding-top: var(--spacing-lg);
     overflow-wrap: anywhere;
-    font:
-      16px / 1.3 Avenir,
-      Helvetica,
-      Arial,
-      sans-serif;
   }
 
   .buttons {
+    clear: both;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 25px;
-    margin-top: 75px;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg) 0;
 
     .button {
       display: flex;
       align-items: center;
+      justify-content: center;
+      width: var(--spacing-button-width);
+      height: var(--spacing-control-height);
       padding: 0;
       border: none;
-      font: bold 1.5em "Waiting Room Text", sans-serif;
-      justify-content: center;
-      height: 40px;
-      width: 150px;
-      background-color: white;
-      color: black;
-      opacity: 0.75;
-      border-radius: 7.5px;
+      border-radius: var(--rounded-lg);
+      background-color: var(--color-primary);
+      color: var(--color-on-primary);
+      font: var(--font-label);
       cursor: pointer;
 
       svg {
-        margin-left: 10px;
-        font-size: 0.9em;
+        margin-left: var(--spacing-sm);
+        font-size: var(--spacing-icon);
+      }
+
+      &:hover {
+        background-color: var(--color-primary-hover);
       }
 
       &.disabled {
+        background-color: var(--color-primary-disabled);
         cursor: not-allowed;
       }
     }
@@ -384,20 +400,14 @@ export default {
 
 @media screen and (max-width: 600px) {
   .content {
-    padding-left: 10%;
     width: 80%;
 
-    .options .option .input svg {
-      font-size: 1.5em;
+    .options .selects .option {
+      flex-basis: 100%;
     }
 
     .buttons {
-      gap: 10px;
-      margin-top: 25px;
-
-      .button {
-        width: 120px;
-      }
+      gap: var(--spacing-sm);
     }
   }
 }

@@ -59,23 +59,23 @@ export default {
 
 <style lang="scss" scoped>
 @mixin rail {
-  height: 5px;
-  border-radius: 9999px;
-  background: linear-gradient(to right, white var(--volume), #8e9196 0);
+  height: var(--spacing-xs);
+  border-radius: var(--rounded-full);
+  background: linear-gradient(to right, var(--color-on-background) var(--volume), var(--color-outline) 0);
 }
 
 @mixin handle {
   box-sizing: border-box;
-  width: 15px;
-  height: 15px;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
   border: none;
-  border-radius: 9999px;
-  background: white;
+  border-radius: var(--rounded-full);
+  background: var(--color-on-background);
 }
 
 @mixin focus-ring {
-  outline: 2px solid white;
-  outline-offset: 2px;
+  outline: var(--spacing-stroke) solid var(--color-focus);
+  outline-offset: var(--spacing-stroke);
 }
 
 @mixin revealed {
@@ -85,8 +85,8 @@ export default {
   }
 
   .slider {
-    width: 50px;
-    margin-right: 5px;
+    width: var(--spacing-xl);
+    margin-right: var(--spacing-xs);
     pointer-events: auto;
   }
 }
@@ -95,8 +95,8 @@ export default {
   position: relative;
 
   button {
-    width: 44px;
-    height: 44px;
+    width: var(--spacing-control-height);
+    height: var(--spacing-control-height);
     padding: 0;
     border: none;
     background: none;
@@ -109,13 +109,13 @@ export default {
   .value {
     visibility: hidden;
     opacity: 0;
-    transition: all 0.2s linear;
+    transition: opacity var(--motion-surface-enter);
   }
 
   .slider {
     appearance: none;
     width: 0;
-    height: 44px;
+    height: var(--spacing-control-height);
     margin: 0;
     background: transparent;
     cursor: pointer;
@@ -133,7 +133,7 @@ export default {
     &::-webkit-slider-thumb {
       @include handle;
       appearance: none;
-      margin-top: -5px;
+      margin-top: calc(-1 * var(--spacing-xs));
     }
 
     &::-moz-range-thumb {
@@ -156,11 +156,10 @@ export default {
 
   .value {
     position: absolute;
-    top: 32px;
-    right: 5px;
-    width: 50px;
-    font-size: 16px;
-    line-height: 1.3;
+    top: calc(var(--spacing-control-height) - var(--spacing-sm));
+    right: var(--spacing-xs);
+    width: var(--spacing-xl);
+    font: var(--font-body);
     text-align: center;
     pointer-events: none;
   }

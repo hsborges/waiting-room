@@ -40,40 +40,29 @@ export default {
 <style lang="scss" scoped>
 .link-notice {
   p {
-    margin: 0 0 10px;
-    font:
-      16px / 1.3 Avenir,
-      Helvetica,
-      Arial,
-      sans-serif;
+    margin: 0 0 var(--spacing-sm);
+    font: var(--font-body);
   }
 
   button {
-    width: 150px;
-    height: 44px;
-    margin: 0 5px;
+    width: var(--spacing-button-width);
+    height: var(--spacing-control-height);
+    margin: 0 var(--spacing-xs) var(--spacing-sm);
     border: none;
-    border-radius: 8px;
-    background-color: #cacbcc;
-    color: #000000;
-    font: 400 24px / 1 "Waiting Room Text", sans-serif;
+    border-radius: var(--rounded-lg);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font: var(--font-label);
     cursor: pointer;
 
     &:hover {
-      background-color: #ffffff;
+      background-color: var(--color-primary-hover);
     }
 
     &:focus-visible {
-      outline: 2px solid #ffffff;
-      outline-offset: 2px;
+      outline: var(--spacing-stroke) solid var(--color-focus);
+      outline-offset: var(--spacing-stroke);
     }
-  }
-}
-
-@media screen and (max-width: 600px) {
-  .link-notice button {
-    width: 120px;
-    font-size: 20px;
   }
 }
 </style>

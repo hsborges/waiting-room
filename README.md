@@ -18,7 +18,8 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 - Countdown by duration, of up to 24 hours, 59 minutes and 59 seconds, or to a start time, with pause.
 - Looping background music: the track that comes with the app, or a YouTube video or playlist.
 - Volume control and an optional on-screen YouTube player, which can be moved and resized.
-- Texts, music and language saved in your own browser.
+- Four themes, with different backgrounds.
+- Texts, music, theme and language saved in your own browser.
 - Interface in English and Portuguese: it follows the browser, and _Language_, in the settings, changes it.
 - Guided tour on the first visit.
 - Installable, and opens without a connection after the first visit.
@@ -26,7 +27,7 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 ## How to use
 
 1. Open the [demo](https://hsborges.github.io/waiting-room/), which runs the latest published version.
-2. Click the gear in the top right corner, fill in _Title_, _Subtitle_ and, if you want, _Song_, and click _Save_. The house icon takes you back to the room.
+2. Click the gear in the top right corner, fill in _Title_, _Subtitle_ and, if you want, _Song_, choose a _Theme_, and click _Save_. The house icon takes you back to the room.
 3. Click the gear next to the countdown, enter a duration or choose _Start time_, and confirm. The start time uses the time zone of your device; a time that has already passed today counts down to tomorrow.
 4. Click the speaker to turn on the sound, which starts off.
 5. Share your screen in the meeting, with audio if you are using music.
@@ -35,7 +36,7 @@ Good to know:
 
 - In _Song_, paste the link of a YouTube video or playlist. The `watch`, `youtu.be`, `shorts`, `embed`, `live` and `playlist` formats work, with or without `https://`.
 - You can also click the title or subtitle and edit it in place. Enter or clicking elsewhere saves the change, and Esc cancels it. To leave a text empty, use the settings.
-- _Copy link_, in the settings, copies a link that opens the room with the same texts, song and countdown. Opening it does not change the settings saved in the browser. Do not put personal data in it: links stay in histories and logs. The format, for people and agents that create links, is in [`docs/url-parameters.md`](docs/url-parameters.md).
+- _Copy link_, in the settings, copies a link that opens the room with the same texts, song and countdown, but not the theme. Opening it does not change the settings saved in the browser. Do not put personal data in it: links stay in histories and logs. The format, for people and agents that create links, is in [`docs/url-parameters.md`](docs/url-parameters.md).
 - An AI agent opened in a copy of this repository can create that link from your calendar, or from the title and time you give it: ask it to prepare the waiting room. It shows you the content first and does not send the link to anyone.
 - Without a connection, everything works except YouTube; the track that comes with the app needs to have played once before. A new version never interrupts a countdown: when one is ready, _Update_ appears in the settings.
 - Reloading the page keeps the countdown, running or paused. Each tab has its own countdown, and closing the tab discards it.

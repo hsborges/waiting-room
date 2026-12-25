@@ -1,5 +1,5 @@
 <template>
-  <router-link to="/">
+  <router-link to="/" aria-label="Home">
     <Icon name="home" />
   </router-link>
 </template>

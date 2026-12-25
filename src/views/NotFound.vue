@@ -1,9 +1,9 @@
 <template>
-  <div class="not-found">
+  <main class="not-found">
     <h1>Page not found</h1>
     <p>Check the address or go back to the home screen.</p>
     <router-link to="/">Back to home</router-link>
-  </div>
+  </main>
 </template>
 
 <style lang="scss" scoped>

@@ -21,6 +21,7 @@
     "vue-router": "^5.7.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.12",
     "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",

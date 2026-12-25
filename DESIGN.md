@@ -211,7 +211,7 @@ components:
 
 The tokens above are the official values; the text explains when and why to use them. They describe the
 proposed identity. The code still uses the old values, listed in [Inventory](#inventory), until #45
-applies the tokens as CSS variables. The main sections from Overview to Do's and Don'ts are the format's.
+applies the tokens as CSS variables; only the `scrim` and the focus ring are already in place. The main sections from Overview to Do's and Don'ts are the format's.
 
 ## Overview
 
@@ -262,8 +262,8 @@ any position, the rule uses the worst pixel for all text over the image.
 
 | Combination | Today | Proposal |
 |---|---|---|
-| White text over the lightest pixel | **4.18, fails for text** | 7.26 (with `scrim`) |
-| White text over the average color of the image | 13.65 | 16.30 (with `scrim`) |
+| White text over the lightest pixel | 7.26 (with `scrim`; 4.18 before it) | 7.26 (with `scrim`) |
+| White text over the average color of the image | 16.30 (with `scrim`) | 16.30 (with `scrim`) |
 | White text if the image does not load | **1.00, fails** | 13.65 (`background`) |
 | Button: text over the button | 12.06 | 12.93 |
 | Button on hover | same as normal | 21.00 |
@@ -368,6 +368,9 @@ Every control visible only on hover also appears on focus and touch.
   the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
 - **Link notice:** below the timer, when a link has just been opened: problems and the offer to save in
   `body`, and `button`s "Save" and "Close". It stays until the user answers and does not return on a reload.
+- **Player with the keyboard:** the arrow keys move it or change its width, from its two handles. Esc hides it, the
+  same as unchecking "Show player".
+- **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.
 - **Checkbox and radio:** native, with the label in `body`. **Footer:** `body`, links in `body-strong`.
 
 ### Iconography

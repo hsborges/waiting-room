@@ -21,24 +21,22 @@ export default {
 .menu {
   display: flex;
   flex-direction: row;
-  padding-right: 10px;
 
   position: absolute;
-  right: 0;
-  top: 0;
+  // Room for the focus ring, which the window would cut.
+  right: 4px;
+  top: 4px;
 
   > * {
     display: flex;
     align-items: center;
-    margin: 15px 5px 0 0;
     font-size: 1.15em;
   }
 
-  > *:last-child {
-    margin-right: 5px;
-  }
-
   a {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
     text-decoration: none;
     color: inherit;
   }
@@ -49,8 +47,6 @@ export default {
 @media screen and (max-width: 600px) {
   .menu {
     font-size: 1.5em;
-    padding-right: 5px;
-    margin-top: -5px;
   }
 }
 </style>

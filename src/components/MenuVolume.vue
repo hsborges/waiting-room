@@ -1,10 +1,14 @@
 <template>
   <div class="volume-control" :class="{ playing: !muted }">
-    <Icon
-      :name="muted || volume === 0 ? 'volume-mute' : 'volume-up'"
+    <button
+      type="button"
+      aria-label="Sound"
+      :aria-pressed="!muted && volume > 0"
       data-testid="sound-toggle"
       @click.prevent="toggle"
-    />
+    >
+      <Icon :name="muted || volume === 0 ? 'volume-mute' : 'volume-up'" />
+    </button>
     <input
       v-model.number="sliderValue"
       type="range"
@@ -84,9 +88,15 @@ export default {
 .volume-control {
   position: relative;
 
-  svg {
+  button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font-size: inherit;
     cursor: pointer;
-    margin-right: 5px;
   }
 
   .slider,
@@ -100,8 +110,7 @@ export default {
     appearance: none;
     width: 0;
     height: 44px;
-    // Keeps the 44px touch target from making the menu taller.
-    margin: -22px 0;
+    margin: 0;
     background: transparent;
     cursor: pointer;
     // Even with no width, the handle would cover the icon.
@@ -141,7 +150,7 @@ export default {
 
   .value {
     position: absolute;
-    top: 100%;
+    top: 32px;
     right: 5px;
     width: 50px;
     font-size: 16px;
@@ -157,8 +166,9 @@ export default {
       visibility: visible;
     }
 
+    // Not after a click on the button, because the audience sees this screen.
     &:hover,
-    &:focus-within {
+    &:has(:focus-visible, .slider:focus) {
       @include revealed;
     }
 

@@ -24,7 +24,7 @@ export default {
     )
   },
   computed: {
-    ...mapState(useConfigStore, ["song"]),
+    ...mapState(useConfigStore, ["song", "theme"]),
     ...mapState(useLanguageStore, ["language", "texts"]),
     // Null also for an invalid link saved by an earlier version.
     video() {
@@ -44,6 +44,13 @@ export default {
     },
     title(title) {
       document.title = title;
+    },
+    // The script of index.html sets it before the first paint.
+    theme: {
+      immediate: true,
+      handler(theme) {
+        document.documentElement.dataset.theme = theme;
+      }
     }
   }
 };
@@ -77,9 +84,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   min-height: max(100vh, var(--spacing-page-min-height));
   background-color: var(--color-background);
-  // The gradient is the scrim, which gives the text its contrast.
-  background-image:
-    linear-gradient(var(--color-scrim), var(--color-scrim)), url("assets/background-dark.avif");
+  background-image: var(--backdrop);
   background-size: cover;
   color: var(--color-on-background);
   display: flex;
@@ -112,15 +117,6 @@ html {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-// The left half: the only part that "cover" shows in these windows.
-@media (max-aspect-ratio: 4/5) {
-  #app {
-    background-image:
-      linear-gradient(var(--color-scrim), var(--color-scrim)),
-      url("assets/background-dark-portrait.avif");
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

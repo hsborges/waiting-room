@@ -53,6 +53,16 @@
         </div>
       </div>
       <div class="option">
+        <label class="label" for="theme">{{ texts.theme }}</label>
+        <div class="input">
+          <select id="theme" data-testid="theme" v-model="config.theme">
+            <option v-for="id in THEMES" :key="id" :value="id">
+              {{ texts.themeNames[id] }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="option">
         <label class="label" for="song">{{ texts.song }}</label>
         <div class="input" :class="{ invalid: songError }">
           <input
@@ -147,6 +157,7 @@ import { usePlayerStore } from "@/store/modules/player";
 import { useTimerStore } from "@/store/modules/timer";
 import { useUpdateStore } from "@/store/modules/update";
 import { MAX_TEXT_LENGTH } from "@/text";
+import { THEMES } from "@/themes";
 import { applyUpdate } from "@/updates";
 import { parseYoutubeLink } from "@/youtube";
 
@@ -167,7 +178,8 @@ export default {
       // The link that the browser did not let the page copy.
       uncopied: "",
       MAX_TEXT_LENGTH,
-      MESSAGES
+      MESSAGES,
+      THEMES
     };
   },
   computed: {

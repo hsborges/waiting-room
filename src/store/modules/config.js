@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { THEMES } from "@/themes";
 
 export const useConfigStore = defineStore("config", {
   state: () => ({
@@ -6,6 +7,7 @@ export const useConfigStore = defineStore("config", {
     title: null,
     subtitle: null,
     song: null,
-    showPlayer: false
+    showPlayer: false,
+    theme: THEMES[0]
   })
 });

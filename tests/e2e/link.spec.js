@@ -6,7 +6,8 @@ const SAVED = {
   title: "My room",
   subtitle: "My subtitle",
   song: "",
-  showPlayer: true
+  showPlayer: true,
+  theme: "ocean"
 };
 // The first example of the documentation, which starts at 17:00 UTC.
 const [EXAMPLE] = fs

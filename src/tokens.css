@@ -22,6 +22,11 @@
   --color-focus: #ffffff;
   --color-focus-on-surface: #3f434c;
 
+  /* The gradient is the scrim, which gives the text its contrast. */
+  --backdrop:
+    linear-gradient(var(--color-scrim), var(--color-scrim)),
+    url("./assets/background-dark.avif");
+
   --font-display: 400 72px / 1.2 "Bungee", sans-serif;
   --font-subtitle: 400 72px / 1 "Waiting Room Text", sans-serif;
   --font-timer: 400 72px / 1 Avenir, Helvetica, Arial, sans-serif;
@@ -54,6 +59,15 @@
   --motion-surface-enter: 200ms linear;
 }
 
+/* The left half: the only part that "cover" shows in these windows. */
+@media (max-aspect-ratio: 4 / 5) {
+  :root {
+    --backdrop:
+      linear-gradient(var(--color-scrim), var(--color-scrim)),
+      url("./assets/background-dark-portrait.avif");
+  }
+}
+
 @media (max-width: 600px) {
   :root {
     --font-display: 400 45px / 1.2 "Bungee", sans-serif;
@@ -62,4 +76,28 @@
     --font-headline: 400 40px / 1 "Waiting Room Text", sans-serif;
     --font-label: 400 20px / 1 "Waiting Room Text", sans-serif;
   }
+}
+
+/* The themes of src/themes.js. An unknown one matches nothing: the default. */
+:root[data-theme="ocean"] {
+  --color-background: #11324d;
+  --color-primary: #c5d3df;
+  --color-secondary: #1f4a6e;
+  --color-secondary-hover: #143450;
+  --color-focus-on-surface: #1f4a6e;
+  --backdrop: linear-gradient(135deg, #0a2033, #184567);
+}
+
+:root[data-theme="forest"] {
+  --color-background: #143526;
+  --color-primary: #c6d6cc;
+  --color-secondary: #245742;
+  --color-secondary-hover: #153a2b;
+  --color-focus-on-surface: #245742;
+  --backdrop: linear-gradient(135deg, #0b2218, #1d4935);
+}
+
+:root[data-theme="black"] {
+  --color-background: #000000;
+  --backdrop: none;
 }

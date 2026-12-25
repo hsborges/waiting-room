@@ -3,6 +3,7 @@
 version: alpha
 name: Meeting Waiting Room
 description: Dark, high-contrast waiting screen, made to be shared in a video call.
+# The colors are the ones of the default theme. "Themes", below, has the others.
 colors:
   background: "#2A2E34"
   on-background: "#FFFFFF"
@@ -222,7 +223,8 @@ side of a video call: they see a thumbnail, from a distance, in compressed video
 
 - **Personality:** welcoming, calm and direct, with a touch of signboard lettering in the title.
 - **Hierarchy:** title, subtitle and timer are the content. The rest is controls and stays discreet.
-- **Appearance:** monochromatic. Large white text on a dark background, with no accent color.
+- **Appearance:** monochromatic. Large white text on a dark background, with no accent color. A
+  [theme](#themes) changes the hue of the background and buttons, not this rule.
 - **Reading from a distance:** what the audience needs to read uses `display`, `subtitle` or `timer`.
   Nothing smaller than that may carry information essential to the audience.
 
@@ -251,13 +253,34 @@ original. New backgrounds must be dark, low in detail and pass the same contrast
 - **`overlay`**: darkens the screen during the tour.
 - **`focus`** over the dark background and **`focus-on-surface`** over light surfaces.
 
+### Themes
+
+The user chooses one in the settings, where it is saved with the rest. The front matter has the colors of
+the default, Weave. Each of the others is a block of `src/tokens.css` that changes only `background`,
+`primary`, `secondary`, `secondary-hover`, `focus-on-surface` and the background image (`--backdrop`), and
+has its identifier in `src/themes.js` and its name in `src/messages.js`. What it does not change stays as in Weave.
+
+| Theme | Background | White text at the lightest point | Button there (graphical) |
+|---|---|---|---|
+| Weave (default) | the image above, with `scrim` | 7.26 | 4.47 |
+| Ocean | blue gradient, `#0A2033` to `#184567` | 10.07 | 6.60 |
+| Forest | green gradient, `#0B2218` to `#1D4935` | 10.21 | 6.75 |
+| Black | flat black, the lightest for a slow connection | 21.00 | 12.93 |
+
+- A new theme is dark, with white text and a background made with CSS, or an image with its license
+  recorded in [Licenses](#licenses). It does not need the `scrim` if it passes without it.
+- `tests/e2e/theme.spec.js` measures every theme of `src/themes.js` in the pixels of the background, at
+  its worst point, with the targets below, and runs axe on its screens.
+- The theme is there from the first paint: a script in `index.html` reads it before the app starts. A saved
+  theme that no longer exists becomes the default, so do not reuse the identifier of a removed one.
+
 ### Contrast
 
 Targets: 4.5:1 for text (WCAG AA), 3:1 for necessary graphical parts and **7:1 for text over the image**,
 as a margin for video compression. Ratios calculated with the WCAG 2 formula; colors with transparency
 were composited over the background before the calculation.
 
-The worst case of the image is its lightest pixel, `rgb(120, 124, 133)`, at x=1136, y=3 of the 1440×900
+The table is for Weave. The worst case of the image is its lightest pixel, `rgb(120, 124, 133)`, at x=1136, y=3 of the 1440×900
 file. Measured in the app at nine window sizes, it falls behind the menu at 1200×900; there are only icons
 there, which need 3:1, and the texts were at 5.04:1 or more. Since long titles and new screens can occupy
 any position, the rule uses the worst pixel for all text over the image.
@@ -361,6 +384,7 @@ Every control visible only on hover also appears on focus and touch.
 |---|---|---|---|---|---|
 | **Button** | `button` | `button-hover` | `button-active` | `button-disabled`, `not-allowed` cursor; applies during "Saved" | not applicable; the error stays on the field |
 | **Field** | `field`, label in `label` above | no change | focused: ring | `primary-disabled` background | `field-error-border` and a message in `body` with an icon, below the field |
+| **Theme** | native `select` in a `field`; applies on "Save" | no change | focused: ring | none | none |
 | **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
 | **Timer** | digits; the gear only stays visible at `00:00` | shows gear and pause | editing: native radios for duration or start time, their `field`s and confirm; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field |

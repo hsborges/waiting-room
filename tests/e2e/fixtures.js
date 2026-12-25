@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect } from "@playwright/test";
 
 const DIST = path.resolve("dist");
@@ -115,3 +116,15 @@ export const simulateUpdate = page =>
     navigator.serviceWorker.register = async () =>
       Object.assign(new EventTarget(), registration);
   });
+
+export async function axeViolations(page) {
+  // The content of the video belongs to YouTube.
+  const { violations } = await new AxeBuilder({ page })
+    .exclude("iframe")
+    // Off by default in axe, but Lighthouse measures it.
+    .options({ rules: { "target-size": { enabled: true } } })
+    .analyze();
+  return violations.flatMap(({ id, nodes }) =>
+    nodes.map(({ target }) => `${id}: ${target}`)
+  );
+}

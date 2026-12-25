@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { detectLanguage, MESSAGES } from "@/messages";
+import { THEMES } from "@/themes";
 
 // { a: { b: "text" } } becomes [["a.b", "text"]].
 const flatten = (messages, prefix = "") =>
@@ -16,6 +17,10 @@ test.each(Object.keys(MESSAGES))("%s has every text", language => {
   for (const [key, text] of flatten(MESSAGES[language])) {
     expect(text, key).toEqual(expect.stringMatching(/\S/));
   }
+});
+
+test("every theme has a name", () => {
+  expect(Object.keys(MESSAGES.en.themeNames)).toEqual(THEMES);
 });
 
 test("the interface uses only texts that exist", () => {

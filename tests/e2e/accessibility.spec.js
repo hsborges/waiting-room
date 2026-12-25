@@ -246,11 +246,11 @@ test("the settings work with the keyboard alone", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Options" })).toBeVisible();
   await expect(page.getByRole("main")).toBeFocused();
 
-  await tabTo(page, page.getByLabel("Title", { exact: true }));
-  await page.keyboard.type("Algorithms");
   await tabTo(page, page.getByLabel("Theme"));
   await page.keyboard.type("Ocean");
   await expect(page.getByLabel("Theme")).toHaveValue("ocean");
+  await tabTo(page, page.getByLabel("Title", { exact: true }));
+  await page.keyboard.type("Algorithms");
   await tabTo(page, page.getByLabel("Song"));
   await page.keyboard.type(VIDEO);
   await tabTo(page, page.getByLabel("Show player"));

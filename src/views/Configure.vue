@@ -6,24 +6,36 @@
       <span class="separator"></span>
     </div>
     <div class="options">
-      <div class="option">
-        <label class="label" for="language">{{ texts.language }}</label>
-        <div class="input">
-          <select
-            id="language"
-            data-testid="language"
-            :value="language"
-            @change="setLanguage($event.target.value)"
-          >
-            <option
-              v-for="({ languageName }, code) in MESSAGES"
-              :key="code"
-              :value="code"
-              :lang="code"
+      <div class="selects">
+        <div class="option">
+          <label class="label" for="language">{{ texts.language }}</label>
+          <div class="input">
+            <select
+              id="language"
+              data-testid="language"
+              :value="language"
+              @change="setLanguage($event.target.value)"
             >
-              {{ languageName }}
-            </option>
-          </select>
+              <option
+                v-for="({ languageName }, code) in MESSAGES"
+                :key="code"
+                :value="code"
+                :lang="code"
+              >
+                {{ languageName }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="option">
+          <label class="label" for="theme">{{ texts.theme }}</label>
+          <div class="input">
+            <select id="theme" data-testid="theme" v-model="config.theme">
+              <option v-for="id in THEMES" :key="id" :value="id">
+                {{ texts.themeNames[id] }}
+              </option>
+            </select>
+          </div>
         </div>
       </div>
       <div class="option">
@@ -50,16 +62,6 @@
             :maxlength="MAX_TEXT_LENGTH"
             @input="config.subtitle = $event.target.value"
           />
-        </div>
-      </div>
-      <div class="option">
-        <label class="label" for="theme">{{ texts.theme }}</label>
-        <div class="input">
-          <select id="theme" data-testid="theme" v-model="config.theme">
-            <option v-for="id in THEMES" :key="id" :value="id">
-              {{ texts.themeNames[id] }}
-            </option>
-          </select>
         </div>
       </div>
       <div class="option">
@@ -263,6 +265,21 @@ export default {
   }
 
   .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+
+    // One below the other when there is no room for both.
+    .selects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: inherit;
+
+      .option {
+        flex: 1 1 var(--spacing-button-width);
+      }
+    }
+
     .option {
       .label {
         display: block;
@@ -327,10 +344,6 @@ export default {
           margin: 0 var(--spacing-xs) 0 0;
         }
       }
-
-      &:not(:last-child) {
-        margin-bottom: var(--spacing-lg);
-      }
     }
   }
 
@@ -352,7 +365,7 @@ export default {
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--spacing-lg);
-    padding: var(--spacing-2xl) 0 var(--spacing-lg);
+    padding: var(--spacing-lg) 0;
 
     .button {
       display: flex;
@@ -389,9 +402,12 @@ export default {
   .content {
     width: 80%;
 
+    .options .selects .option {
+      flex-basis: 100%;
+    }
+
     .buttons {
       gap: var(--spacing-sm);
-      padding-top: var(--spacing-lg);
     }
   }
 }

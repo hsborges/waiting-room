@@ -335,8 +335,10 @@ Single centered column. The spacing scale is 5, 10, 15, 25, 50 and 75px.
 - **Breakpoint:** only one, 600px (`max-width: 600px` is a phone).
 - **Home screen:** content centered on both axes; `2xl` between the message and the timer, down
   to `lg` in a short window. A long title makes the page taller, and never covers the menu or the footer.
-- **Configuration:** column with 40% of the width (80% on phones), 10vh from the top; `lg` between the
-  fields and between the buttons, `2xl` before the buttons; on phones, `sm` and `lg`.
+- **Configuration:** column with 40% of the width (80% on phones), 10vh from the top; `md` between the
+  fields, `lg` before and between the buttons (`sm` between them on phones). Language and theme share a
+  row, except on phones. The buttons are visible without scrolling in 1280×720, also with the notice of a
+  link and an error on the song: a new field has to keep that.
 - **Menu:** top right corner. **Player:** bottom left corner, `lg` from the edges.
   **Footer:** centered at the bottom.
 - **Page:** 100% of the window, with minimum height `page-min-height`.

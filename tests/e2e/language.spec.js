@@ -129,6 +129,68 @@ for (const [language, locale] of [
   });
 }
 
+for (const [language, locale] of [
+  ["pt", "pt-BR"],
+  ["en", "en-GB"]
+]) {
+  const texts = MESSAGES[language];
+
+  test.describe(`the settings in ${locale}`, () => {
+    test.use({ locale });
+    const boxes = page =>
+      Promise.all(
+        ["language", "theme"].map(id => page.getByTestId(id).boundingBox())
+      );
+
+    test("show the buttons in 1280x720 without scrolling", async ({ page }) => {
+      const names = [texts.defaults, texts.save, texts.copyLink];
+      const expectVisible = async () => {
+        for (const name of names) {
+          await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+        }
+      };
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto("./config");
+      await expectVisible();
+      const [first, second] = await boxes(page);
+      expect(second.y).toBe(first.y);
+      expect(second.x).toBeGreaterThan(first.x + first.width);
+
+      // The most that the screen shows: the notice of a link and an error.
+      await page.goto("./?title=A");
+      await openConfig(page);
+      await expect(page.getByText(texts.linkInSettings)).toBeVisible();
+      await page.getByTestId("song").fill("invalid");
+      await button(page, texts.save).click();
+      await expect(page.getByRole("alert")).toHaveText(texts.songError);
+      await page.evaluate(() => scrollTo(0, 0));
+      await expectVisible();
+
+      // Tab goes from left to right and from the top to the bottom.
+      await page.getByTestId("language").focus();
+      let last = { x: 0, y: 0 };
+      for (let i = 0; i < 9; i++) {
+        const { x, y } = await page.locator(":focus").boundingBox();
+        expect(y > last.y || (y === last.y && x > last.x)).toBe(true);
+        last = { x, y };
+        if (i < 8) await page.keyboard.press("Tab");
+      }
+      await expect(button(page, texts.copyLink)).toBeFocused();
+    });
+
+    test("have one column on phones", async ({ page }) => {
+      for (const width of [360, 600]) {
+        await page.setViewportSize({ width, height: 720 });
+        await page.goto("./config");
+        await expect(page.getByTestId("theme")).toBeVisible();
+        const [first, second] = await boxes(page);
+        expect(second.x).toBe(first.x);
+        expect(second.y).toBeGreaterThan(first.y + first.height);
+      }
+    });
+  });
+}
+
 test("changes at once and keeps the choice, but not what was not saved", async ({
   page
 }) => {

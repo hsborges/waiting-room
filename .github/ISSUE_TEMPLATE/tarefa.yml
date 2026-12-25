@@ -1,0 +1,34 @@
+name: Tarefa
+description: Registrar trabalho de documentação, refatoração, desempenho, testes, build, CI ou manutenção.
+title: "chore: "
+body:
+  - type: markdown
+    attributes:
+      value: "Se `chore` não for o tipo adequado, troque-o no título por `docs`, `refactor`, `perf`, `test`, `build` ou `ci`."
+  - type: textarea
+    attributes:
+      label: Contexto
+      description: A situação atual e por que ela precisa mudar.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Escopo
+      description: O que deve mudar, em itens curtos.
+      placeholder: "- Item do escopo"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Critérios de aceite
+      description: Condições verificáveis que definem quando a issue está pronta.
+      placeholder: "- [ ] Condição verificável"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Dependências
+      description: 'Uma linha "- Bloqueada por #N" para cada issue que precisa ser fechada antes, ou "Nenhuma".'
+      placeholder: "- Bloqueada por #N"
+    validations:
+      required: true

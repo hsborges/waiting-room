@@ -1,0 +1,36 @@
+name: Bug
+description: Relatar um comportamento incorreto do app.
+title: "fix: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Não relate vulnerabilidades aqui: esta issue é pública.** Use o [canal privado de segurança](https://github.com/hsborges/waiting-room/security/advisories/new).
+  - type: textarea
+    attributes:
+      label: Contexto
+      description: O que acontece, o que deveria acontecer, os passos para reproduzir e o navegador usado.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Escopo
+      description: O que deve mudar, em itens curtos.
+      placeholder: "- Item do escopo"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Critérios de aceite
+      description: Condições verificáveis que definem quando a issue está pronta.
+      placeholder: "- [ ] Condição verificável"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Dependências
+      description: 'Uma linha "- Bloqueada por #N" para cada issue que precisa ser fechada antes, ou "Nenhuma".'
+      placeholder: "- Bloqueada por #N"
+    validations:
+      required: true

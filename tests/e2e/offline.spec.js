@@ -330,6 +330,44 @@ updateTest(
   }
 );
 
+updateTest(
+  "has the saved theme before the app starts, after an update and offline",
+  async ({ page, site }) => {
+    // What the page has when its empty body arrives, before the app runs.
+    await page.addInitScript(() =>
+      new MutationObserver((_changes, observer) => {
+        const app = document.getElementById("app");
+        if (!app) return;
+        observer.disconnect();
+        const { theme } = document.documentElement.dataset;
+        window.start = { theme, children: app.childElementCount };
+      }).observe(document, { childList: true, subtree: true })
+    );
+    const start = () => page.evaluate(() => window.start);
+    const saved = { theme: "ocean", children: 0 };
+
+    await visit(page, "./config");
+    expect(await start()).toEqual({ children: 0 });
+    await page.getByTestId("theme").selectOption("ocean");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    publish(site, "2");
+    await findUpdate(page);
+    const reloaded = page.waitForEvent("load");
+    await page.getByRole("button", { name: "Update" }).click();
+    await reloaded;
+    expect(await start()).toEqual(saved);
+
+    site.stop();
+    await page.goto("./");
+    expect(await version(page)).toBe("2");
+    expect(await start()).toEqual(saved);
+    await expect(page.locator("#app")).toHaveCSS(
+      "background-image",
+      /^linear-gradient\(135deg/
+    );
+  }
+);
+
 updateTest("does not reload a page in use", async ({ page, site }) => {
   await visit(page);
   await openConfig(page);

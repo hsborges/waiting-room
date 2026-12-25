@@ -31,6 +31,16 @@ test.each([
   expect(variables(root, prefix)).toEqual(tokens);
 });
 
+test("the manifest and the page have the background of DESIGN.md", () => {
+  const { background } = variables(root, "color-");
+  const manifest = JSON.parse(readFileSync("public/site.webmanifest", "utf8"));
+  expect(manifest.theme_color).toBe(background);
+  expect(manifest.background_color).toBe(background);
+  expect(readFileSync("index.html", "utf8")).toContain(
+    `<meta name="theme-color" content="${background}" />`
+  );
+});
+
 test("has the motion of DESIGN.md", () => {
   const motion = group(design, "motion");
   for (const [name, value] of Object.entries(variables(root, "motion-"))) {

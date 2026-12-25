@@ -50,6 +50,9 @@ export default {
       immediate: true,
       handler(theme) {
         document.documentElement.dataset.theme = theme;
+        // The bar of the installed app and of some browsers.
+        document.querySelector('meta[name="theme-color"]').content =
+          getComputedStyle(document.body).backgroundColor;
       }
     }
   }

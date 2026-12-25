@@ -1,5 +1,12 @@
 import { THEMES } from "../../src/themes";
-import { axeViolations, expect, openConfig, openHome, test } from "./fixtures";
+import {
+  axeViolations,
+  expect,
+  openConfig,
+  openHome,
+  simulateUpdate,
+  test
+} from "./fixtures";
 
 const withTheme = theme => ({
   cookies: [],
@@ -142,8 +149,14 @@ for (const theme of THEMES) {
         expect(await axeViolations(page)).toEqual([]);
       };
 
-      await page.goto("./?title=Algorithms&song=invalid");
+      // With every message that a screen may have.
+      await simulateUpdate(page);
+      await page.route("https://www.youtube.com/iframe_api", route =>
+        route.abort()
+      );
+      await page.goto("./?song=youtu.be/aaaaaaaaaaa&startsAt=invalid");
       await expect(button(page, "Close")).toBeVisible();
+      await expect(page.getByText("YouTube is not available")).toBeVisible();
       await check();
       await page.clock.runFor(3000);
       await expect(button(page, "Next")).toBeVisible();
@@ -151,6 +164,8 @@ for (const theme of THEMES) {
       await page.keyboard.press("Escape");
       await openConfig(page);
       await expect(page.getByLabel("Theme")).toHaveValue(theme);
+      await expect(button(page, "Update")).toBeVisible();
+      await expect(page.getByText("YouTube is not available")).toBeVisible();
       await check();
     });
 
@@ -158,6 +173,12 @@ for (const theme of THEMES) {
       await page.goto("./");
       await expect(page.getByRole("heading")).toBeVisible();
       const expected = await background(page);
+      const [r, g, b] = await token(page, "background");
+      const color = `rgb(${r}, ${g}, ${b})`;
+      await expect(page.locator("body")).toHaveCSS("background-color", color);
+      // The bar of the installed app.
+      const bar = page.locator('meta[name="theme-color"]');
+      await expect(bar).toHaveAttribute("content", color);
 
       await page.route("**/*.js", route => route.abort());
       await page.reload();

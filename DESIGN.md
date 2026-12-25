@@ -242,7 +242,9 @@ original. New backgrounds must be dark, low in detail and pass the same contrast
 ## Colors
 
 - **`background`**: average color of the background image. It covers a loading failure, which would
-  leave white text on white, and is used for `theme_color` and `background_color`.
+  leave white text on white, shows when the page is pulled beyond its end, and
+  colors the bar of the installed app. The manifest has the one of the default theme, for the bar and the
+  screen that the system shows before the page: it is a fixed file, which cannot know the saved theme.
 - **`scrim`**: 30% black between the image and the text.
 - **`on-background`**: all text, icons and dividers over the background.
 - **`primary`** and variations: configuration buttons. `#CACBCC` is opaque, so its
@@ -427,7 +429,7 @@ Values that are still outside the tokens, and why.
 
 | Value | Where | Destination |
 |---|---|---|
-| `#2A2E34` | `site.webmanifest`: `theme_color` and `background_color` | stays: a manifest does not read CSS. A unit test compares it with `background` |
+| `#2A2E34` | `site.webmanifest`: `theme_color` and `background_color`; `theme-color` in `index.html` | stays: they do not read CSS. A unit test compares them with `background` |
 | `600px` | breakpoint in the `@media` rules | stays: CSS variables do not work there |
 | `100vh`, `20vh`, `10vh`, `40%`, `80%` | page height, space above the timer, configuration column | stay: they are the Layout rules |
 | `1em`, `2lh` and similar | icons that follow the text, editable text, two lines of a notice | stay: they are relative to a token |

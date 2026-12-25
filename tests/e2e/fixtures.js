@@ -16,18 +16,20 @@ const TOUR_SEEN = {
 };
 
 // Every request ends here, so nothing reaches the network: the app comes from
-// dist/ (404 for missing files, like GitHub Pages) and YouTube is simulated.
+// dist/, like GitHub Pages, and YouTube is simulated. The difference: a folder
+// without the final slash answers directly, because Playwright sends the target
+// of a redirect to the network.
 function answer(route) {
   const { hostname, pathname } = new URL(route.request().url());
 
   if (hostname === "localhost" && pathname.startsWith(BASE_PATH)) {
-    const file = path.join(
-      DIST,
-      pathname.slice(BASE_PATH.length) || "index.html"
-    );
+    let file = path.join(DIST, pathname.slice(BASE_PATH.length));
+    if (fs.statSync(file, { throwIfNoEntry: false })?.isDirectory()) {
+      file = path.join(file, "index.html");
+    }
     return fs.existsSync(file)
       ? route.fulfill({ path: file })
-      : route.fulfill({ status: 404 });
+      : route.fulfill({ status: 404, path: path.join(DIST, "404.html") });
   }
   if (hostname === "www.youtube.com" && pathname === "/iframe_api") {
     return route.fulfill({ path: path.join(__dirname, "youtube-api.js") });

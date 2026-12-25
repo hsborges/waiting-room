@@ -11,6 +11,11 @@ const routes = [
     path: "/config",
     name: "Config",
     component: () => import("../views/Configure.vue")
+  },
+  {
+    path: "/:path(.*)*",
+    name: "NotFound",
+    component: () => import("../views/NotFound.vue")
   }
 ];
 

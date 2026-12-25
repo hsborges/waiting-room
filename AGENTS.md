@@ -26,6 +26,7 @@ Vue 3 with Vite, Vue Router and Pinia, in TypeScript (strict) and SCSS. The test
 - `src/guards.ts`: the type guards for what comes from outside the app.
 - `src/service-worker.ts`, published as `sw.js` without the types, and `src/updates.ts`: offline use and updates that do not interrupt a countdown. [`docs/service-worker.md`](docs/service-worker.md) has the rules and how to turn the worker off in an emergency. Never delete `sw.js` from the site.
 - `src/components/EditableText.vue`: the title and subtitle edited in place on the start screen, as plain text only.
+- `src/components/UnsavedDialog.vue`: asks what to do with the unsaved options. `Configure.vue` opens it before it leaves the screen or applies an update.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `src/components/Icon.vue`: the only icons of the app, as SVG. A new one needs its path there.
 - `public/`: icons of the site, audio and fonts, copied to `dist/` as they are.

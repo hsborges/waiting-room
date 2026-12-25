@@ -249,10 +249,10 @@ original. New backgrounds must be dark, low in detail and pass the same contrast
 - **`on-background`**: all text, icons and dividers over the background.
 - **`primary`** and variations: configuration buttons. `#CACBCC` is opaque, so its
   contrast does not depend on the background.
-- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour.
-- **`surface`**, **`on-surface`**, **`on-surface-variant`**: fields and tour balloon.
+- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour and of the dialog.
+- **`surface`**, **`on-surface`**, **`on-surface-variant`**: fields, tour balloon and dialog.
 - **`outline`**: volume rail. **`error`**: border of an invalid field, only over `surface`.
-- **`overlay`**: darkens the screen during the tour.
+- **`overlay`**: darkens the screen during the tour and behind the dialog.
 - **`focus`** over the dark background and **`focus-on-surface`** over light surfaces.
 
 ### Themes
@@ -354,12 +354,12 @@ Single centered column. The spacing scale is 5, 10, 15, 25, 50 and 75px.
 
 ## Elevation & Depth
 
-Flat interface. Only the tour balloon floats, with `--shadow-tour` and the `overlay` behind.
+Flat interface. Only the tour balloon and the dialog float, with `--shadow-tour` and the `overlay` behind.
 Do not use shadows on text or buttons: compression turns them into a blur.
 
 ## Shapes
 
-`sm` on fields and tour buttons, `md` on the tour balloon and highlight, `lg` on buttons, `full` on the
+`sm` on fields and on the buttons of the tour and the dialog, `md` on the tour balloon, its highlight and the dialog, `lg` on buttons, `full` on the
 volume. Dividers use `stroke`.
 
 ## Motion & Micro-interaction
@@ -416,6 +416,9 @@ Every control visible only on hover also appears on focus and touch.
 - **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.
 - **Language selector:** first in the settings, a native select in the shape of the **Field**. It applies at once, without "Save".
 - **New version:** a message in `body` and an "Update" `button`, only in the configuration, which the audience does not see.
+- **Unsaved changes:** a native modal `dialog` in the colors and width of the tour, without animation, only when leaving the configuration, or updating, with changes.
+  "Save" (`tour-button`), "Discard" and "Keep editing" (`tour-button-secondary`) are one below the other, `control-height` tall. The focus starts on "Keep editing", which Esc also chooses.
+  An invalid song returns to its field. To close or reload the page, the browser asks with its own text.
 - **Checkbox and radio:** native, with the label in `body`. **Footer:** `body`, links in `body-strong`.
 
 ### Iconography

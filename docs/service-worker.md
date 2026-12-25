@@ -21,7 +21,7 @@ The browser looks for one each time the page opens, stores it, and keeps the ope
 
 - when all the tabs of the app are closed;
 - right away, with a reload, if nobody has touched the page, there is no countdown running, no notice of a link is open and no other tab has the app;
-- when the user clicks the button of the options that has the text `update` of `src/messages.ts`. The countdown continues after the reload. Other tabs in use are not reloaded and keep the code of their version.
+- when the user clicks the button of the options that has the text `update` of `src/messages.ts`. With unsaved changes, the options ask first what to do with them. The countdown continues after the reload. Other tabs in use are not reloaded and keep the code of their version.
 
 ## Emergency: turn it off
 

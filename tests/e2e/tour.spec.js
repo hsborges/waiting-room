@@ -3,6 +3,8 @@ import { expect, test } from "./fixtures";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
+const LONG_TITLE = "Planning ".repeat(12).slice(0, 100);
+
 // Hidden or not: the dialog enters the page before it becomes visible, so
 // checking only that it is not visible would pass too early.
 const expectNoTour = page =>
@@ -156,19 +158,6 @@ test("leaves the keys to the controls in use during the tour", async ({
   await expectNoTour(page);
 });
 
-test.describe("in a short window", () => {
-  test.use({ locale: "pt-BR", viewport: { width: 1000, height: 500 } });
-
-  test("keeps the buttons inside it", async ({ page }) => {
-    await page.clock.install();
-    await page.goto("./");
-    await page.clock.runFor(3000);
-    await expect(
-      page.getByRole("button", { name: MESSAGES.pt.skip })
-    ).toBeInViewport({ ratio: 1 });
-  });
-});
-
 for (const [language, locale] of [
   ["en", "en-US"],
   ["pt", "pt-BR"]
@@ -195,5 +184,47 @@ for (const [language, locale] of [
       await page.getByRole("button", { name: texts.skip }).tap();
       await expectNoTour(page);
     });
+  });
+
+  test.describe(`inside the window, in ${language}`, () => {
+    test.use({ locale });
+
+    for (const [width, height, title] of [
+      [1280, 720, "Meeting"],
+      [1000, 500, "Meeting"],
+      [360, 640, "Meeting"],
+      [1280, 720, LONG_TITLE],
+      [1000, 500, LONG_TITLE],
+      [360, 640, LONG_TITLE],
+      // Shorter than the balloon, whose text scrolls.
+      [320, 180, LONG_TITLE]
+    ]) {
+      test(`keeps the balloon at ${width}x${height} with ${title.length} characters`, async ({
+        page
+      }) => {
+        const texts = MESSAGES[language];
+        await page.setViewportSize({ width, height });
+        await page.clock.install();
+        await page.goto(`./?title=${encodeURIComponent(title)}`);
+        await expect(page.getByRole("heading")).toHaveText(title);
+        await page.clock.runFor(3000);
+        const balloon = page.getByRole("dialog");
+        for (const [text, ...buttons] of [
+          [texts.tourMessage, texts.skip, texts.next],
+          [texts.tourTimer, texts.skip, texts.previous, texts.next],
+          [texts.tourMenu, texts.previous, texts.close]
+        ]) {
+          await expect(page.locator("#tour-text")).toHaveText(text);
+          await expect(balloon).toBeInViewport({ ratio: 1 });
+          for (const name of buttons) {
+            await expect(balloon.getByRole("button", { name })).toBeInViewport({
+              ratio: 1
+            });
+          }
+          await balloon.getByRole("button", { name: buttons.at(-1) }).click();
+        }
+        await expectNoTour(page);
+      });
+    }
   });
 }

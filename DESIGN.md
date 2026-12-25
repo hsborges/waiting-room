@@ -421,6 +421,8 @@ Every control visible only on hover also appears on focus and touch.
 - **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.
 - **Tour:** "Skip", a `tour-button-secondary` at the left of every step but the last, and Esc both leave it. The keys
   work wherever the focus is, except in a control that uses them, such as the highlighted text.
+  The balloon goes above or below its target, on the side with more room, and always stays inside the window: without
+  room, it covers part of the target. In a window shorter than the balloon, its text scrolls and the buttons stay visible.
 - **Language selector:** first in the settings, a native select in the shape of the **Field**. It applies at once, without "Save".
 - **New version:** a message in `body` and an "Update" `button`, only in the configuration, which the audience does not see.
 - **Unsaved changes:** a native modal `dialog` in the colors and width of the tour, without animation, only when leaving the configuration, or updating, with changes.

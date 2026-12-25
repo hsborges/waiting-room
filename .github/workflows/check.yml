@@ -16,10 +16,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # the audit step compares with the previous commit, which in a PR is its base
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+
+      # Only when the dependencies change, so that a new advisory does not block unrelated PRs: audit.yml finds it.
+      # Before the installation, which runs code from the packages.
+      - name: audit
+        run: git diff --quiet HEAD^1 -- package.json yarn.lock audit.mjs audit-exceptions.json || yarn audit:check
 
       - run: yarn install --frozen-lockfile
       - run: yarn playwright install --only-shell chromium

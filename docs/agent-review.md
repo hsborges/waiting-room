@@ -117,7 +117,7 @@ The maintainer reviews these changes before the next release. The merge does not
 | Category | Change |
 |---|---|
 | `workflows` | `.github/workflows/` |
-| `dependências` | Dependencies in `package.json` or `yarn.lock` |
+| `dependências` | Dependencies in `package.json` or `yarn.lock`, or exceptions in `audit-exceptions.json` |
 | `segurança` | `SECURITY.md` or a surface of its threat model |
 | `AGENTS.md` | `AGENTS.md` or this document |
 | `skills` | Agent skills |

@@ -35,8 +35,8 @@ export default {
 
   a {
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: var(--spacing-control-height);
+    height: var(--spacing-control-height);
     text-decoration: none;
     color: inherit;
   }

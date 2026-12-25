@@ -143,8 +143,8 @@ export default {
   position: fixed;
   inset: 0;
   z-index: 9997;
-  background: rgba(0, 0, 0, 0.5);
-  animation: enter 0.2s linear;
+  background: var(--color-overlay);
+  animation: enter var(--motion-surface-enter);
 }
 
 .tour {
@@ -152,14 +152,14 @@ export default {
   z-index: 9999;
   box-sizing: border-box;
   padding: 0.75rem;
-  border-radius: 5px;
-  background: #ffffff;
+  border-radius: var(--rounded-md);
+  background: var(--color-surface);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-  color: #404040;
+  color: var(--color-on-surface-variant);
   font-size: 1rem;
   line-height: 1.3;
   text-align: center;
-  animation: enter 0.2s linear;
+  animation: enter var(--motion-surface-enter);
 
   &:focus {
     outline: none;
@@ -199,28 +199,28 @@ export default {
   button {
     padding: 0.5rem 1.5rem;
     border: none;
-    border-radius: 3px;
-    background: #3f434c;
-    color: #ffffff;
+    border-radius: var(--rounded-sm);
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
     font-weight: bold;
     cursor: pointer;
 
     &:hover {
-      background: #2a2e34;
+      background: var(--color-secondary-hover);
     }
 
     &:focus-visible {
-      outline: 2px solid #3f434c;
-      outline-offset: 2px;
+      outline: var(--spacing-stroke) solid var(--color-focus-on-surface);
+      outline-offset: var(--spacing-stroke);
     }
 
     &.secondary {
-      background: #f1f2f3;
-      color: #404040;
+      background: var(--color-secondary-container);
+      color: var(--color-on-secondary-container);
       font-weight: normal;
 
       &:hover {
-        background: #d6d9db;
+        background: var(--color-secondary-container-hover);
       }
     }
   }

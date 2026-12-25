@@ -102,8 +102,8 @@ export default {
 
 <style lang="scss" scoped>
 .menu {
-  padding-left: 25px;
-  padding-bottom: 15px;
+  padding-left: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
 }
 
 .home {
@@ -122,23 +122,23 @@ export default {
     flex-direction: column;
     align-items: center;
     font-size: 4.5em;
-    padding: 15px;
+    padding: var(--spacing-md);
 
     .header {
       font-family: "Bungee", sans-serif;
       font-weight: bold;
       font-size: inherit;
       margin: 0;
-      padding-bottom: 15px;
-      border-bottom: 2px solid white;
+      padding-bottom: var(--spacing-md);
+      border-bottom: var(--spacing-stroke) solid var(--color-on-background);
 
       .fa-microphone {
-        padding-right: 25px;
+        padding-right: var(--spacing-lg);
         float: left;
       }
 
       .fa-headphones {
-        padding-left: 25px;
+        padding-left: var(--spacing-lg);
         float: right;
       }
     }
@@ -149,16 +149,16 @@ export default {
   }
 
   .save-error {
-    padding: 0 15px;
+    padding: 0 var(--spacing-md);
   }
 
   .link-notice {
-    padding: 25px 15px 0;
+    padding: var(--spacing-lg) var(--spacing-md) 0;
   }
 
   .timer {
     font-size: 3.75em;
-    margin-top: 75px;
+    margin-top: var(--spacing-2xl);
   }
 }
 
@@ -170,9 +170,9 @@ export default {
       }
 
       svg {
-        margin-bottom: 10px;
+        margin-bottom: var(--spacing-sm);
         // The bottom of an image includes its margin, which would raise it.
-        vertical-align: calc(-0.125em - 10px);
+        vertical-align: calc(-0.125em - var(--spacing-sm));
         float: initial !important;
       }
     }

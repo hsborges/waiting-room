@@ -18,10 +18,6 @@ export default {
 
 <style lang="scss" scoped>
 .save-error {
-  font:
-    16px / 1.3 Avenir,
-    Helvetica,
-    Arial,
-    sans-serif;
+  font: var(--font-body);
 }
 </style>

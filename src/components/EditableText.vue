@@ -49,8 +49,8 @@ export default {
 
 <style lang="scss" scoped>
 .editable:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
+  outline: var(--spacing-stroke) solid var(--color-focus);
+  outline-offset: var(--spacing-stroke);
 }
 
 // Keeps a text left empty in the settings clickable.

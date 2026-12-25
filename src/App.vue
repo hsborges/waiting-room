@@ -68,7 +68,7 @@ body,
 html {
   margin: 0px;
   // Below the image, when the content is taller than the window.
-  background-color: #2a2e34;
+  background-color: var(--color-background);
 }
 
 #app {
@@ -77,13 +77,13 @@ html {
   -moz-osx-font-smoothing: grayscale;
   height: 100vh;
   width: 100vw;
-  min-height: 500px;
-  background-color: #2a2e34;
+  min-height: var(--spacing-page-min-height);
+  background-color: var(--color-background);
   // The gradient is the scrim, which gives the text its contrast.
   background-image:
-    linear-gradient(#0000004d, #0000004d), url("assets/background-dark.avif");
+    linear-gradient(var(--color-scrim), var(--color-scrim)), url("assets/background-dark.avif");
   background-size: cover;
-  color: white;
+  color: var(--color-on-background);
   display: flex;
   flex-direction: column;
 
@@ -102,8 +102,8 @@ html {
 }
 
 :focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
+  outline: var(--spacing-stroke) solid var(--color-focus);
+  outline-offset: var(--spacing-stroke);
 }
 
 // Only for screen readers.
@@ -120,7 +120,7 @@ html {
 @media (max-aspect-ratio: 4/5) {
   #app {
     background-image:
-      linear-gradient(#0000004d, #0000004d),
+      linear-gradient(var(--color-scrim), var(--color-scrim)),
       url("assets/background-dark-portrait.avif");
   }
 }

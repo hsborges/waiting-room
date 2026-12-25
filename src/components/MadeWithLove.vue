@@ -40,7 +40,7 @@ export default {
 .love {
   width: 100%;
   text-align: center;
-  padding: 5px 0;
+  padding: var(--spacing-xs) 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -48,7 +48,7 @@ export default {
 
   a {
     text-decoration: none;
-    color: white;
+    color: var(--color-on-background);
     font-weight: bold;
 
     &.fa-github {

@@ -216,7 +216,7 @@ export default {
 
 <style lang="scss" scoped>
 .timer {
-  min-height: 75px;
+  min-height: var(--spacing-2xl);
   display: flex;
 
   * {
@@ -228,14 +228,14 @@ export default {
     flex-direction: column;
 
     .modes label {
-      height: 44px;
-      margin: 0 10px;
-      font: 16px/1.3 Avenir, Helvetica, Arial, sans-serif;
+      height: var(--spacing-control-height);
+      margin: 0 var(--spacing-sm);
+      font: var(--font-body);
       cursor: pointer;
     }
 
     .modes input {
-      margin: 0 5px 0 0;
+      margin: 0 var(--spacing-xs) 0 0;
     }
 
     .fields {
@@ -244,46 +244,46 @@ export default {
 
     .notice {
       box-sizing: border-box;
-      max-width: 400px;
+      max-width: var(--spacing-tour-max-width);
       min-height: 42px;
-      margin: 10px 0 0;
-      padding: 0 10px;
-      font: 16px/1.3 Avenir, Helvetica, Arial, sans-serif;
+      margin: var(--spacing-sm) 0 0;
+      padding: 0 var(--spacing-sm);
+      font: var(--font-body);
     }
 
     .fields label {
       flex-direction: column;
       align-items: stretch;
-      margin-right: 10px;
-      font: 24px/1 "Waiting Room Text", sans-serif;
+      margin-right: var(--spacing-sm);
+      font: var(--font-label);
     }
 
     .fields input {
       box-sizing: border-box;
-      width: 75px;
-      height: 44px;
-      margin-top: 5px;
-      padding: 0 10px;
-      border: 2px solid #ffffff;
-      border-radius: 3px;
-      background-color: #ffffff;
-      color: #000000;
-      font: 16px/1.3 Avenir, Helvetica, Arial, sans-serif;
+      width: var(--spacing-2xl);
+      height: var(--spacing-control-height);
+      margin-top: var(--spacing-xs);
+      padding: 0 var(--spacing-sm);
+      border: var(--spacing-stroke) solid var(--color-surface);
+      border-radius: var(--rounded-sm);
+      background-color: var(--color-surface);
+      color: var(--color-on-surface);
+      font: var(--font-body);
 
       &[type="time"] {
-        width: 150px;
+        width: var(--spacing-button-width);
       }
 
       // Not `:invalid`, which would mark the empty start time from the start.
       &:user-invalid {
-        border-color: #cc0033;
+        border-color: var(--color-error);
       }
     }
 
     button {
       justify-content: center;
-      width: 44px;
-      height: 44px;
+      width: var(--spacing-control-height);
+      height: var(--spacing-control-height);
       padding: 0;
       border: none;
       background: none;
@@ -294,28 +294,28 @@ export default {
 
     input:focus-visible,
     button:focus-visible {
-      outline: 2px solid #ffffff;
-      outline-offset: 2px;
+      outline: var(--spacing-stroke) solid var(--color-focus);
+      outline-offset: var(--spacing-stroke);
     }
   }
 
   .display {
     position: relative;
     font-size: 0.95em;
-    margin: 0 50px;
+    margin: 0 var(--spacing-xl);
 
     .controls {
       position: absolute;
       left: 100%;
       // Transparent but not hidden, so that the keyboard can reach them.
       opacity: 0;
-      transition: opacity 0.1s linear;
+      transition: opacity var(--motion-state-change);
     }
 
     button {
       justify-content: center;
-      width: 44px;
-      height: 44px;
+      width: var(--spacing-control-height);
+      height: var(--spacing-control-height);
       padding: 0;
       border: none;
       background: none;
@@ -344,10 +344,6 @@ export default {
 @media screen and (max-width: 600px) {
   .timer {
     font-size: 0.9em;
-
-    .time-picker .fields label {
-      font-size: 20px;
-    }
   }
 }
 </style>

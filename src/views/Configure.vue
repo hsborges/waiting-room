@@ -250,8 +250,8 @@ export default {
     }
 
     .separator {
-      border-bottom: 2px solid;
-      margin: 10px 0 0.5em 0;
+      border-bottom: var(--spacing-stroke) solid;
+      margin: var(--spacing-sm) 0 0.5em 0;
       width: 100%;
     }
   }
@@ -268,13 +268,13 @@ export default {
         align-items: center;
 
         width: 100%;
-        border-radius: 3px;
-        height: 25px;
-        background-color: white;
+        border-radius: var(--rounded-sm);
+        height: var(--spacing-lg);
+        background-color: var(--color-surface);
 
         &:focus-within {
-          outline: 2px solid white;
-          outline-offset: 2px;
+          outline: var(--spacing-stroke) solid var(--color-focus);
+          outline-offset: var(--spacing-stroke);
         }
 
         input,
@@ -291,24 +291,20 @@ export default {
         svg {
           justify-self: flex-end;
           font-size: 0.85em;
-          margin: 0 10px;
-          color: black;
+          margin: 0 var(--spacing-sm);
+          color: var(--color-on-surface);
           opacity: 0.75;
         }
       }
 
       .input.invalid {
         box-sizing: border-box;
-        border: 2px solid #cc0033;
+        border: var(--spacing-stroke) solid var(--color-error);
       }
 
       .error {
-        margin-top: 5px;
-        font:
-          16px / 1.3 Avenir,
-          Helvetica,
-          Arial,
-          sans-serif;
+        margin-top: var(--spacing-xs);
+        font: var(--font-body);
       }
 
       .checkbox {
@@ -316,44 +312,40 @@ export default {
         align-items: center;
         float: right;
         font-size: 1.1em;
-        margin-top: 5px;
+        margin-top: var(--spacing-xs);
 
         input {
-          width: 24px;
-          height: 24px;
-          margin: 0 5px 0 0;
+          width: var(--spacing-icon);
+          height: var(--spacing-icon);
+          margin: 0 var(--spacing-xs) 0 0;
         }
       }
 
       &:not(:last-child) {
-        margin-bottom: 25px;
+        margin-bottom: var(--spacing-lg);
       }
     }
   }
 
   .save-error {
     clear: both;
-    padding-top: 25px;
+    padding-top: var(--spacing-lg);
   }
 
   .message {
     clear: both;
     margin: 0;
-    padding-top: 25px;
+    padding-top: var(--spacing-lg);
     overflow-wrap: anywhere;
-    font:
-      16px / 1.3 Avenir,
-      Helvetica,
-      Arial,
-      sans-serif;
+    font: var(--font-body);
   }
 
   .buttons {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 25px;
-    margin-top: 75px;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-2xl);
 
     .button {
       display: flex;
@@ -363,7 +355,7 @@ export default {
       font: bold 1.5em "Waiting Room Text", sans-serif;
       justify-content: center;
       height: 40px;
-      width: 150px;
+      width: var(--spacing-button-width);
       background-color: white;
       color: black;
       opacity: 0.75;
@@ -371,7 +363,7 @@ export default {
       cursor: pointer;
 
       svg {
-        margin-left: 10px;
+        margin-left: var(--spacing-sm);
         font-size: 0.9em;
       }
 
@@ -392,8 +384,8 @@ export default {
     }
 
     .buttons {
-      gap: 10px;
-      margin-top: 25px;
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-lg);
 
       .button {
         width: 120px;

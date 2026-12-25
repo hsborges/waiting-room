@@ -38,6 +38,7 @@
 </template>
 
 <script>
+import { mapActions, mapState } from "pinia";
 import { useTimerStore } from "@/store/modules/timer";
 
 const pad = value => `${value}`.padStart(2, "0");
@@ -46,31 +47,35 @@ export default {
   data() {
     return {
       showPicker: false,
-      paused: false,
       minutes: "00",
       seconds: "00"
     };
   },
   created() {
-    const { startsAt } = useTimerStore();
-    if (startsAt > Date.now()) this.start(startsAt);
+    if (this.paused) this.show(this.remaining);
+    else if (this.endsAt > Date.now()) this.count();
   },
   beforeUnmount() {
     this.stop();
   },
   computed: {
+    ...mapState(useTimerStore, ["endsAt", "remaining", "paused"]),
     hasTimeLeft() {
       return this.minutes > 0 || this.seconds > 0;
     }
   },
   methods: {
-    start(endsAt) {
+    ...mapActions(useTimerStore, ["start", "pause"]),
+    show(milliseconds) {
+      const left = Math.max(0, Math.round(milliseconds / 1000));
+      this.minutes = pad(Math.floor(left / 60));
+      this.seconds = pad(left % 60);
+    },
+    count() {
       // Reads the clock on every tick: browsers slow down hidden tabs.
       const tick = () => {
-        const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
-        this.minutes = pad(Math.floor(left / 60));
-        this.seconds = pad(left % 60);
-        if (left === 0) this.stop();
+        this.show(this.endsAt - Date.now());
+        if (!this.hasTimeLeft) this.stop();
       };
 
       this.stop();
@@ -80,14 +85,18 @@ export default {
     stop() {
       clearInterval(this.interval);
     },
-    // When the time on the display runs out, if it starts counting now.
-    endsAt() {
-      return Date.now() + (this.minutes * 60 + Number(this.seconds)) * 1000;
+    // The time on the display, in milliseconds.
+    displayed() {
+      return (this.minutes * 60 + Number(this.seconds)) * 1000;
     },
     togglePause() {
-      this.paused = !this.paused;
-      if (this.paused) this.stop();
-      else this.start(this.endsAt());
+      if (this.paused) {
+        this.start(this.remaining);
+        this.count();
+      } else {
+        this.stop();
+        this.pause(this.displayed());
+      }
     },
     async openPicker() {
       this.stop();
@@ -97,11 +106,9 @@ export default {
       this.$refs.minutes.select();
     },
     confirm() {
-      const endsAt = this.endsAt();
       this.showPicker = false;
-      this.paused = false;
-      useTimerStore().update(endsAt);
-      this.start(endsAt);
+      this.start(this.displayed());
+      this.count();
     }
   }
 };

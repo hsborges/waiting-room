@@ -16,7 +16,6 @@
   "dependencies": {
     "@chenfengyuan/vue-countdown": "^1.1.5",
     "core-js": "^3.6.5",
-    "ismobilejs": "^1.1.1",
     "vue": "^2.6.11",
     "vue-cookies": "^1.7.3",
     "vue-draggable-resizable": "^2.2.0",

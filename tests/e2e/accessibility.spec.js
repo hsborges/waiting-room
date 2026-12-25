@@ -64,7 +64,12 @@ for (const width of [1280, 360]) {
       await setTimer(page, "05", "00");
       await page.getByRole("timer").hover();
       expect(await violations(page)).toEqual([]);
+    });
 
+    test("on the timer form", async ({ page }) => {
+      await page.goto("./");
+      await page.getByTestId("sound-toggle").click();
+      await setTimer(page, "05", "00");
       await page.getByTestId("timer-settings").click();
       expect(await violations(page)).toEqual([]);
       await page.getByLabel("Hours").fill("26");
@@ -73,8 +78,11 @@ for (const width of [1280, 360]) {
       expect(await violations(page)).toEqual([]);
       await page.getByLabel("Start time").check();
       expect(await violations(page)).toEqual([]);
+    });
 
-      await page.keyboard.press("Escape");
+    test("on the ended timer", async ({ page }) => {
+      await page.goto("./");
+      await page.getByTestId("sound-toggle").click();
       await setTimer(page, "00", "01");
       await expect(page.getByText("Starting now")).toBeVisible();
       await page.getByText("Starting now").hover();

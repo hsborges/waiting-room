@@ -1,0 +1,273 @@
+import fs from "node:fs";
+import { expect, openConfig, openHome, setTimer, test } from "./fixtures";
+
+const VIDEO = "aaaaaaaaaaa";
+const SAVED = {
+  title: "My room",
+  subtitle: "My subtitle",
+  song: "",
+  showPlayer: true
+};
+// The first example of the documentation, which starts at 17:00 UTC.
+const [EXAMPLE] = fs
+  .readFileSync("docs/url-parameters.md", "utf8")
+  .match(/(?<=```text\n.+)\?.+/);
+
+const text = (page, value) => page.getByText(value, { exact: true });
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const notice = page => page.getByText("This room came from a link");
+const link = params => `./?${new URLSearchParams(params)}`;
+const stored = page =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("waiting-room")).config);
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-03-10T16:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-03-10T16:00:01Z"));
+});
+
+// Runs once, unlike addInitScript, which would undo the changes on a reload.
+async function saveSettings(page) {
+  await page.goto("./");
+  await page.evaluate(
+    config => localStorage.setItem("waiting-room", JSON.stringify({ config })),
+    SAVED
+  );
+}
+
+for (const timezoneId of ["America/Campo_Grande", "Asia/Tokyo"]) {
+  test.describe(`in ${timezoneId}`, () => {
+    test.use({ timezoneId });
+
+    test("opens the documented room at the right time", async ({ page }) => {
+      await page.goto(`./${EXAMPLE}`);
+      await expect(text(page, "Algorithms class")).toBeVisible();
+      await expect(text(page, "Starting soon")).toBeVisible();
+      await expect(text(page, "59:59")).toBeVisible();
+      await expect(page.locator("iframe")).toHaveAttribute(
+        "src",
+        /\/embed\/jfKfPfyJRdk\?/
+      );
+    });
+  });
+}
+
+test("shows HTML as text", async ({ page }) => {
+  const html = '<img src="x" onerror="window.hacked = true"><b>Hi</b>';
+  await page.goto(link({ title: html, subtitle: html }));
+  for (const name of ["Title", "Subtitle"]) {
+    const field = page.getByRole("textbox", { name, exact: true });
+    await expect(field).toHaveText(html);
+    await expect(field.locator("*")).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => window.hacked)).toBeUndefined();
+});
+
+test("ignores what is not valid, says why and keeps the rest", async ({
+  page
+}) => {
+  const hosts = new Set();
+  page.on("request", request => hosts.add(new URL(request.url()).hostname));
+  await page.goto(
+    link({
+      title: "a".repeat(5000),
+      subtitle: "Back soon",
+      song: `https://evil.example/watch?v=${VIDEO}`,
+      startsAt: "2026-03-10T17:00"
+    })
+  );
+  await expect(text(page, "Meeting")).toBeVisible();
+  await expect(text(page, "Back soon")).toBeVisible();
+  await expect(text(page, "00:00")).toBeVisible();
+  const status = page.getByRole("status");
+  await expect(status).toContainText("Title ignored");
+  await expect(status).toContainText("Song ignored");
+  await expect(status).toContainText("Start time ignored");
+  await expect(status).not.toContainText("evil.example");
+  await expect(page.locator("audio")).toHaveCount(1);
+  expect([...hosts]).not.toContain("evil.example");
+  expect([...hosts]).not.toContain("www.youtube.com");
+
+  await button(page, "Close").click();
+  await expect(status).toHaveCount(0);
+});
+
+test("offers nothing to save when only the time comes in the link", async ({
+  page
+}) => {
+  await saveSettings(page);
+  await page.goto(link({ startsAt: "2026-03-10T17:00Z" }));
+  await expect(text(page, "59:59")).toBeVisible();
+  await expect(text(page, SAVED.title)).toBeVisible();
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
+
+test("does not send the parameters to YouTube", async ({ page }) => {
+  let referer;
+  // What the real script sends: the address of the page when it runs.
+  await page.route("https://www.youtube.com/iframe_api", route => {
+    referer = route.request().headers().referer;
+    return route.fulfill({
+      contentType: "text/javascript",
+      body: "window.sent = [location.href, document.referrer];"
+    });
+  });
+  await page.goto(link({ title: "Secret", song: `youtu.be/${VIDEO}` }));
+  await expect(text(page, "Secret")).toBeVisible();
+  await page.waitForFunction(() => window.sent);
+  expect(await page.evaluate(() => window.sent)).toEqual([
+    "http://localhost/waiting-room/",
+    ""
+  ]);
+  expect(referer).toBe("http://localhost/");
+  await openConfig(page);
+  await openHome(page);
+  await expect(page).toHaveURL("http://localhost/waiting-room/");
+});
+
+test.describe("with saved settings", () => {
+  test.beforeEach(({ page }) => saveSettings(page));
+
+  test("shows the room only in this tab, also after a reload and an edit", async ({
+    page,
+    context
+  }) => {
+    await page.goto(link({ title: "From the link" }));
+    await expect(notice(page)).toBeVisible();
+    await expect(text(page, SAVED.subtitle)).toBeVisible();
+    await button(page, "Close").click();
+    const subtitle = page.getByRole("textbox", { name: "Subtitle" });
+    await subtitle.fill("Edited");
+    await subtitle.press("Enter");
+
+    await page.reload();
+    await expect(text(page, "From the link")).toBeVisible();
+    await expect(text(page, "Edited")).toBeVisible();
+    await expect(notice(page)).toHaveCount(0);
+
+    // Not even the defaults replace the saved settings without a Save.
+    await openConfig(page);
+    await expect(notice(page)).toBeVisible();
+    await text(page, "Defaults").click();
+    await page.reload();
+    await expect(page.getByTestId("title")).toHaveValue("Meeting");
+
+    expect(await stored(page)).toEqual(SAVED);
+    const other = await context.newPage();
+    await other.goto("./");
+    await expect(text(other, SAVED.title)).toBeVisible();
+  });
+
+  test("a second link does not mix with the first", async ({ page }) => {
+    await page.goto(link({ title: "First", subtitle: "One" }));
+    await page.goto(link({ title: "Second" }));
+    await expect(text(page, "Second")).toBeVisible();
+    await expect(text(page, SAVED.subtitle)).toBeVisible();
+  });
+
+  test("replaces them after a Save on the start screen", async ({ page }) => {
+    await page.goto(link({ title: "From the link" }));
+    await button(page, "Save").click();
+    await expect(notice(page)).toHaveCount(0);
+    expect(await stored(page)).toEqual({ ...SAVED, title: "From the link" });
+
+    // It is a normal room again.
+    await openConfig(page);
+    await expect(notice(page)).toHaveCount(0);
+    await page.getByTestId("title").fill("Changed");
+    await text(page, "Save").click();
+    await page.reload();
+    await expect(page.getByTestId("title")).toHaveValue("Changed");
+  });
+
+  test("replaces them after a Save in the settings", async ({ page }) => {
+    await page.goto(link({ title: "From the link" }));
+    await openConfig(page);
+    await expect(notice(page)).toBeVisible();
+    await text(page, "Save").click();
+    await expect(notice(page)).toHaveCount(0);
+    expect(await stored(page)).toEqual({ ...SAVED, title: "From the link" });
+    await openHome(page);
+    await expect(page.getByRole("status")).toHaveCount(0);
+  });
+});
+
+test.describe("in a tab with a countdown", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("./");
+    await setTimer(page, "05", "00");
+    await expect(text(page, "05:00")).toBeVisible();
+  });
+
+  test("the start time of the link wins, and then what the user does", async ({
+    page
+  }) => {
+    await page.goto(link({ startsAt: "2026-03-10T17:00Z" }));
+    await expect(text(page, "59:59")).toBeVisible();
+    await text(page, "59:59").hover();
+    await page.getByTestId("timer-toggle").click();
+    await page.clock.runFor(10000);
+    await page.reload();
+    await expect(text(page, "59:59")).toBeVisible();
+  });
+
+  test("a link without a start time keeps it", async ({ page }) => {
+    await page.goto(link({ title: "From the link" }));
+    await expect(text(page, "05:00")).toBeVisible();
+  });
+
+  test("a start time that has passed clears it", async ({ page }) => {
+    await page.goto(link({ startsAt: "2026-03-10T15:00Z" }));
+    await expect(text(page, "00:00")).toBeVisible();
+    await expect(page.getByRole("status")).toContainText("already passed");
+  });
+});
+
+test.describe("copy link", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+  test("copies the form and the countdown", async ({ page }) => {
+    await page.goto("./");
+    await setTimer(page, "05", "00");
+    await openConfig(page);
+    await page.getByTestId("title").fill("Q&A + 50% #1");
+    await page.getByTestId("song").fill(`youtu.be/${VIDEO}?si=tracker`);
+    await button(page, "Copy link").click();
+    await expect(button(page, "Copied")).toBeVisible();
+    await page.clock.runFor(2000);
+    await expect(button(page, "Copy link")).toBeVisible();
+
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(Object.fromEntries(new URL(copied).searchParams)).toEqual({
+      title: "Q&A + 50% #1",
+      subtitle: "Starting soon",
+      song: `https://www.youtube.com/watch?v=${VIDEO}`,
+      startsAt: expect.stringMatching(/^2026-03-10T16:05:0\d\.\d{3}Z$/)
+    });
+    // Copying saves nothing.
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+
+    await page.goto(copied);
+    await expect(text(page, "Q&A + 50% #1")).toBeVisible();
+    await expect(page.getByText(/^04:5\d$/)).toBeVisible();
+  });
+
+  test("does not copy an invalid song", async ({ page }) => {
+    await page.goto("./config");
+    await page.getByTestId("song").fill("https://example.com/");
+    await button(page, "Copy link").click();
+    await expect(page.getByRole("alert")).toContainText("Invalid link");
+    await expect(button(page, "Copy link")).toBeVisible();
+  });
+
+  test("shows the link when the browser does not copy it", async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = () =>
+        Promise.reject(new DOMException("Denied", "NotAllowedError"));
+    });
+    await page.goto("./config");
+    await button(page, "Copy link").click();
+    await expect(page.getByRole("alert")).toContainText(
+      "http://localhost/waiting-room/?title=Meeting&subtitle=Starting+soon&song="
+    );
+  });
+});

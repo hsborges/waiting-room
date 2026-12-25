@@ -20,6 +20,7 @@
     </div>
     <SaveError v-if="saveFailed" />
     <Timer class="timer" />
+    <LinkNotice @save="saveLink" />
     <Tour
       v-if="showTour"
       :steps="tourSteps"
@@ -34,11 +35,13 @@ import { mapState } from "pinia";
 import { defineAsyncComponent } from "vue";
 import EditableText from "@/components/EditableText.vue";
 import Icon from "@/components/Icon.vue";
+import LinkNotice from "@/components/LinkNotice.vue";
 import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
 import Timer from "@/components/Timer.vue";
 import { configSaved } from "@/store";
 import { useConfigStore } from "@/store/modules/config";
+import { useLinkStore } from "@/store/modules/link";
 
 const TOUR_STEPS = [
   {
@@ -60,6 +63,7 @@ export default {
   components: {
     EditableText,
     Icon,
+    LinkNotice,
     Menu,
     SaveError,
     Timer,
@@ -86,6 +90,10 @@ export default {
       // Not for longer, because the audience also sees this screen.
       clearTimeout(this.errorTimeout);
       this.errorTimeout = setTimeout(() => (this.saveFailed = false), 10000);
+    },
+    saveLink() {
+      useLinkStore().accept();
+      this.save({});
     },
     closeTour(days) {
       this.showTour = false;
@@ -144,6 +152,10 @@ export default {
 
   .save-error {
     padding: 0 15px;
+  }
+
+  .link-notice {
+    padding: 25px 15px 0;
   }
 
   .timer {

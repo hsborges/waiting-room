@@ -33,6 +33,7 @@ Good to know:
 
 - In _Song_, paste the link of a YouTube video or playlist. The `watch`, `youtu.be`, `shorts`, `embed`, `live` and `playlist` formats work, with or without `https://`.
 - You can also click the title or subtitle and edit it in place. Enter or clicking elsewhere saves the change, and Esc cancels it. To leave a text empty, use the settings.
+- _Copy link_, in the settings, copies a link that opens the room with the same texts, song and countdown. Opening it does not change the settings saved in the browser. Do not put personal data in it: links stay in histories and logs. The format, for people and agents that create links, is in [`docs/url-parameters.md`](docs/url-parameters.md).
 - Reloading the page keeps the countdown, running or paused. Each tab has its own countdown, and closing the tab discards it.
 
 ## Development

@@ -1,12 +1,16 @@
 import { createPinia } from "pinia";
+import { parseLink } from "@/link";
 import { MAX_TIME_LEFT, timerUntil } from "@/time";
 import { useConfigStore } from "./modules/config";
+import { useLinkStore } from "./modules/link";
 import { useTimerStore } from "./modules/timer";
 
 const STORAGE_KEY = "waiting-room";
 // Used before Pinia, with the same format. It is only read, never changed or
 // deleted, so the settings survive a rollback of the site.
 const LEGACY_KEY = "vuex";
+// In sessionStorage: the settings of a link, until the user saves them.
+const LINK_KEY = "waiting-room-link";
 
 const CONFIG_TYPES = {
   title: "string",
@@ -47,10 +51,10 @@ function validTimer({ endsAt, remaining }) {
 }
 
 // Tells whether the browser stored it.
-function save(storage, store) {
+function save(storage, store, key = STORAGE_KEY) {
   try {
     const value = JSON.stringify({ [store.$id]: store.$state });
-    globalThis[storage].setItem(STORAGE_KEY, value);
+    globalThis[storage].setItem(key, value);
     return true;
   } catch (error) {
     console.warn("The changes last only until the page is closed.", error);
@@ -58,7 +62,27 @@ function save(storage, store) {
   }
 }
 
+function forgetLink() {
+  try {
+    sessionStorage.removeItem(LINK_KEY);
+  } catch {
+    // Blocked storage: there is nothing to forget.
+  }
+}
+
+// Takes the parameters out of the address, before the router reads it and before
+// Analytics and YouTube, which send the whole address to Google.
+function takeLink() {
+  const link = parseLink(globalThis.location?.search);
+  if (link) history.replaceState(history.state, "", location.pathname);
+  return link;
+}
+
 const pinia = createPinia();
+
+const link = useLinkStore(pinia);
+const opened = takeLink();
+const linked = opened ? undefined : read("sessionStorage", LINK_KEY, "config");
 
 const config = useConfigStore(pinia);
 const saved = read("localStorage", STORAGE_KEY, "config");
@@ -66,12 +90,31 @@ const legacy = saved ? undefined : read("localStorage", LEGACY_KEY, "config");
 
 config.$patch(valid(saved ?? legacy));
 if (legacy) save("localStorage", config);
+if (linked) {
+  // It has every field, so a missing one is a default, not the saved one.
+  config.$reset();
+  config.$patch(valid(linked));
+  link.$patch({ active: true });
+}
 
 // Whether the last change will still be there when the page opens again.
 export let configSaved = true;
 config.$subscribe(() => {
-  configSaved = save("localStorage", config);
+  if (link.active) {
+    configSaved = save("sessionStorage", config, LINK_KEY);
+  } else {
+    configSaved = save("localStorage", config);
+    if (configSaved) forgetLink();
+  }
 });
+
+if (opened) {
+  const { problems } = opened;
+  const active = Object.keys(opened.config).length > 0;
+  forgetLink();
+  link.$patch({ active, open: active || problems.length > 0, problems });
+  if (active) config.$patch(opened.config);
+}
 
 // In sessionStorage, which survives a reload, each tab has its own timer.
 const timer = useTimerStore(pinia);
@@ -84,5 +127,7 @@ if (savedTimer) {
   saveTimer();
 }
 timer.$subscribe(saveTimer);
+// The countdown of the tab stays when the link has no start time.
+if (opened?.timer) timer.$patch(opened.timer);
 
 export default pinia;

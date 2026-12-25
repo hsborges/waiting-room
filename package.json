@@ -2,9 +2,12 @@
   "name": "waiting-room",
   "version": "1.4.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
+    "serve": "NODE_OPTIONS=--openssl-legacy-provider vue-cli-service serve",
+    "build": "NODE_OPTIONS=--openssl-legacy-provider vue-cli-service build",
     "lint": "vue-cli-service lint",
     "release": "np",
     "version": "auto-changelog -p && git add CHANGELOG.md"

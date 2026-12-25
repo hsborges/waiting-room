@@ -11,7 +11,7 @@ Found a security flaw? Do not open an issue or PR: follow [`SECURITY.md`](SECURI
 3. **Make the change**, only within the scope of the issue. The [README](README.md#development) shows how to run the project, and `AGENTS.md` lists the commands and conventions.
 4. **Validate** with `yarn run check`, the same command that CI runs.
 5. **Open the PR** against `master` and fill in every section of the template.
-6. **Respond to the review** until the last commit is approved. Section 4 of `AGENTS.md` explains who can review and what an approval covers.
+6. **Respond to the review** until the last commit is approved. Section 4 of `AGENTS.md` explains who can review and what an approval covers. The `agent-review` check stays red until then; that is expected.
 7. **Merge.** With the checks passing and the review approved, the PR is squashed into a single commit and its branch is deleted.
 
 ## The PR title

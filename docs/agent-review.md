@@ -57,7 +57,7 @@ Each field is one line that starts with `- ` in the first column and appears onc
 
 ### Observations
 
-The number identifies the observation in the whole PR: it starts at 1, continues across records and reviewers, and is never reused.
+The number identifies the observation in the whole PR: it starts at 1, continues across records and reviewers, and is never reused. A record mentions each number at most once.
 
 | Severity | Meaning |
 |---|---|
@@ -87,6 +87,19 @@ All of these must be true:
 3. no observation from any record is pending.
 
 The reviewer therefore uses `REPROVADO` whenever an observation is pending. If a record says `APROVADO` with one pending, the PR is not approved.
+
+### Status check
+
+The [`agent-review`](../.github/workflows/agent-review.yml) workflow applies these rules and sets the `agent-review` status on the head SHA: `success` only if the PR is approved, otherwise `failure` with the reason. It is therefore red until the first approval. It runs when the PR is opened, reopened or receives a commit, and when any comment is created, edited or deleted, so a new comment is enough to evaluate the PR again.
+
+### PRs opened by bots
+
+There is no exemption: a PR from Dependabot or from the release automation needs a record like any other, because an update can bring malicious code and a release publishes the site. In the record:
+
+- `Autor` is the bot, for example `Dependabot, sem modelo`, and `Cliente e modelo distintos do autor?` is `sim`;
+- without an issue, the criteria are that the PR changes only what it declares and that the other checks pass.
+
+When the bot updates its PR, the head SHA changes and a new record is required, so review it right before the merge. GitHub holds the checks of a PR opened with the `GITHUB_TOKEN`, such as the release PR, until the maintainer [approves them](../CONTRIBUTING.md#releases). The `agent-review` status does not wait for that approval: it appears when the record is posted, and until then the PR stays blocked.
 
 ## Disagreement
 
@@ -169,4 +182,6 @@ Revalidation, which approves the PR:
 
 ## Limitation
 
-All agents use the same GitHub account, so client and model are self-declared, and so is the reviewer's independence. The record shows what was declared, not proof of who reviewed.
+All agents use the same GitHub account, so client and model are self-declared, and so is the reviewer's independence. The record shows what was declared, not proof of who reviewed. The `agent-review` status checks the record, with the same limit: whoever can write to the repository can also post a false record or set the status directly.
+
+Separate identities would make the reviewer verifiable. A second GitHub account with write access would work with the current check and could also approve natively, but it is one more credential to protect, and GitHub's terms allow only one free machine account per person. A GitHub App per agent has short-lived tokens and its own name on each comment, but it needs a private key available to each agent, and the check would need a list of accepted Apps, because an App is not a collaborator with write permission. Either one proves the account, not the model, and only helps if each agent cannot reach the other's credential, which is not the case while all of them run on the same machine and user. For now the cost is not worth it; reconsider if agents run in isolated environments or if other people review.

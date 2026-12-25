@@ -10,7 +10,7 @@
     "build": "NODE_OPTIONS=--openssl-legacy-provider vue-cli-service build",
     "lint": "vue-cli-service lint",
     "test:e2e": "yarn build && playwright test",
-    "check": "yarn lint --no-fix --max-warnings 0 && yarn test:e2e",
+    "check": "node .agents/skills/review-pr/check-record.mjs --self-check && yarn lint --no-fix --max-warnings 0 && yarn test:e2e",
     "lighthouse": "yarn build && lhci autorun"
   },
   "dependencies": {

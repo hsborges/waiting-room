@@ -30,7 +30,7 @@ Use Yarn 1; the lockfile is `yarn.lock`.
 | `yarn build` | Generate the production version in `dist/` |
 | `yarn playwright install --only-shell chromium` | Download the browser used by the E2E tests. Run it once, before the first `yarn run check`, and again whenever the Playwright version changes |
 | `yarn test:e2e` | Build and run the E2E tests. To run them again on the current `dist/`, use `yarn playwright test` |
-| `yarn run check` | Validate everything, the same locally and in CI: lint without fixes, which also fails on warnings, build and E2E tests. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
+| `yarn run check` | Validate everything, the same locally and in CI: self-check of the review record script, lint without fixes, which also fails on warnings, build and E2E tests. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
 | `yarn lighthouse` | Build and measure `/` and `/config` with Lighthouse, the same as the `lighthouse` job in CI. Takes about two minutes and needs Chrome and port 4015 free, so it is not part of `yarn run check` |
 
 The E2E tests are in `tests/e2e/` and run against the production build, without a server or network access: `fixtures.js` serves `dist/` and simulates YouTube. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call. There are no unit tests yet (#28).
@@ -90,7 +90,7 @@ Use the templates: the forms in `.github/ISSUE_TEMPLATE/` and `.github/pull_requ
 - The approval is valid only for the reviewed SHA: a new commit requires a new review.
 - The author agent does not approve or merge its own PR.
 
-To review or revalidate a PR, use the [`review-pr`](.agents/skills/review-pr/SKILL.md) skill. The review cycle, the record format, what to do on disagreement and the changes listed for the maintainer are in [`docs/agent-review.md`](docs/agent-review.md). The enforcement in CI belongs to #10.
+To review or revalidate a PR, use the [`review-pr`](.agents/skills/review-pr/SKILL.md) skill. The review cycle, the record format, what to do on disagreement and the changes listed for the maintainer are in [`docs/agent-review.md`](docs/agent-review.md). The `agent-review` status enforces the approval: it stays red until a valid record approves the current head SHA, also in PRs opened by bots.
 
 ### 5. Information security
 

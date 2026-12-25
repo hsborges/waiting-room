@@ -62,7 +62,7 @@ The commands, targets and rules are in [`AGENTS.md`](../../../AGENTS.md) ("Comma
 
 6. **Measure again** with step 1, into `<dir>/after`, on the same machine and in the same conditions, and repeat the comparison of step 2. The fix holds only if:
 
-   - the audit passes, or its metric improved in most runs. Compare the metric, such as `.audits["largest-contentful-paint"].numericValue`, and not only the score, which can change group by chance (see [Local and CI](#local-and-ci));
+   - the audit passes, or its metric improved in most runs. Compare the metric, such as `.audits["largest-contentful-paint"].numericValue`, and not only the score, which on `/` can change by chance (see [Local and CI](#local-and-ci));
    - no other category dropped on any route, beyond the variation of Performance;
    - the page still looks and works the same, including keyboard use and accessible names, and `yarn run check` passes.
 
@@ -84,7 +84,7 @@ Then run the command of step 2 on `<dir>/ci`.
 | Difference | Cause | What to trust |
 |---|---|---|
 | Accessibility, Best Practices or SEO | Not noise: these do not depend on speed. The code, the Chrome version or a local variable differs, such as `VUE_APP_ANALYTICS` in an `.env` file, which CI does not set | Find the cause before continuing |
-| Performance of `/`, with runs in two groups far apart | Network: when Google Fonts answers late, the text painted with the font becomes the LCP. If it happens in most runs, the median falls to the lower group | Neither median alone: see which group each run is in by its LCP. Within the tolerance, it is the same result |
+| Performance of `/`, with runs far apart | Network: when Google Fonts answers late, the text painted with the font becomes the LCP. If it happens in most runs, the median falls too | Not the median alone: compare the LCP of each run, which shows the runs where it happened. Within the tolerance, it is the same result |
 | Performance, a few points in all runs | Machine: another CPU, or load during the measurement, seen as a low or uneven CPU benchmark. It mostly changes TBT | Differences within the tolerance mean the same result |
 | Performance beyond the tolerance | Load, a slow network or different code | Measure again on an idle machine; if it remains, CI |
 
@@ -96,8 +96,8 @@ Lighthouse does not see everything. "Not scored" means that SEO can be at its ta
 
 | Area | Where | Audits | Not scored, and cautions |
 |---|---|---|---|
-| Metadata | `public/index.html`, `src/router/index.js` | `document-title`, `meta-description`, `canonical`, `is-crawlable`, `http-status-code` | A missing canonical URL, `og:` tags, sitemap, and the name and icon paths of `public/site.webmanifest`. `og:` tags must be in the built HTML, because link previews do not run JavaScript. `noindex` fails `is-crawlable`: it is a decision for the maintainer, not a fix |
-| Structured data | `public/index.html` | None; `structured-data` is manual | Must be valid JSON-LD, describe only what the page shows and pass <https://validator.schema.org>. Never build it from what the user typed |
+| Metadata | `public/index.html`, `src/router/index.js` | `document-title`, `meta-description`, `canonical`, `is-crawlable`, `http-status-code` | A missing canonical URL, `og:` tags, sitemap, and the name and icon paths of `public/site.webmanifest`. `og:` tags must be in the built HTML, because link previews do not run JavaScript. A `robots.txt` in this repository has no effect, because it is only read at the root of the domain. `noindex` fails `is-crawlable`: it is a decision for the maintainer, not a fix |
+| Structured data | `public/index.html` | None; `structured-data` is manual | Must be valid JSON-LD, describe only what the page shows and pass <https://validator.schema.org>, with only public content pasted there. Never build it from what the user typed |
 | Images | `src/`, `public/images/` | `image-delivery-insight`, `unsized-images`, `lcp-discovery-insight`, `image-alt` | Compare before and after by eye. Keep a real `alt`; it is empty only for decoration |
 | Fonts | `src/App.vue`, `public/libs/fontawesome/` | `render-blocking-insight`, `font-display-insight`, `network-dependency-tree-insight` | Prefer local files with only the characters used, but the user types the title: keep accented letters. A local font found only after the JavaScript runs can delay the LCP more than the blocking request did: measure, and preload the ones the first screen uses if that happens. An icon that stands alone needs an accessible name |
 | Unused JavaScript and CSS | `src/main.js`, `src/router/index.js`, `package.json` | `unused-javascript`, `unused-css-rules`, `legacy-javascript-insight`, `duplicated-javascript-insight` | Load on demand what the first screen does not use. Test the feature afterwards: unused in the audit does not mean unused in the app |

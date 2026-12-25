@@ -19,5 +19,7 @@ export default defineConfig(({ command }) => ({
   plugins: [vue(), githubPages],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) }
-  }
+  },
+  // Only these files: the ones in tests/e2e/ belong to Playwright.
+  test: { include: ["tests/unit/**/*.spec.js"] }
 }));

@@ -16,6 +16,7 @@ Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 - `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (end time while it counts down, or time left while paused). Only `config` is persisted, in the `waiting-room` key of `localStorage`. `src/store/index.js` validates it, and converts the `vuex` key of the versions before Pinia without changing it.
 - `src/App.vue`: keeps the player outside the routes. Uses `YoutubePlayer` when `config.song` is a valid YouTube link; otherwise, `MusicPlayer`.
 - `src/youtube.js`: `parseYoutubeLink`, the only reader of YouTube links. The player receives only the identifiers it returns.
+- `src/time.js`: converts between milliseconds and the minutes and seconds of the timer.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `public/`: icons, audio and Font Awesome, copied to `dist/` as they are.
 - `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build copies `index.html` to `config/index.html`, so that GitHub Pages answers `/config` with 200, and to `404.html`. A new route needs its own copy.
@@ -31,12 +32,15 @@ Use Yarn 1; the lockfile is `yarn.lock`.
 | `yarn lint` | Check lint and formatting with Biome, without changing files. `yarn lint --write` fixes and rewrites the files |
 | `yarn build` | Generate the production version in `dist/` |
 | `yarn playwright install --only-shell chromium` | Download the browser used by the E2E tests. Run it once, before the first `yarn run check`, and again whenever the Playwright version changes |
+| `yarn test:unit` | Run the unit tests, in about a second. `yarn vitest` runs them again on every change |
 | `yarn test:e2e` | Build and run the E2E tests. To run them again on the current `dist/`, use `yarn playwright test` |
-| `yarn run check` | Validate everything, the same locally and in CI: self-check of the review record and audit scripts, lint and formatting without fixes, which also fails on warnings, build and E2E tests. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
+| `yarn run check` | Validate everything, the same locally and in CI: self-check of the review record and audit scripts, lint and formatting without fixes, which also fails on warnings, unit tests, build and E2E tests. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
 | `yarn audit:check` | Fail on a high or critical advisory without a valid exception. Needs network access, so it is not part of `yarn run check`; CI runs it when the dependencies change and every day. See [`SECURITY.md`](SECURITY.md#dependency-audit) |
 | `yarn lighthouse` | Build and measure `/` and `/config` with Lighthouse, the same as the `lighthouse` job in CI. Takes about two minutes and needs Chrome and port 4015 free, so it is not part of `yarn run check` |
 
-The E2E tests are in `tests/e2e/` and run against the production build, without a server or network access: `fixtures.js` serves `dist/` and simulates YouTube. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call. There are no unit tests yet (#28).
+The E2E tests are in `tests/e2e/` and run against the production build, without a server or network access: `fixtures.js` serves `dist/` and simulates YouTube. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call.
+
+The unit tests are in `tests/unit/` and run in Vitest with the configuration of `vite.config.mjs`, in Node, without a browser. Pure functions and stores are tested there; `tests/e2e/` keeps only what needs a browser.
 
 ## Conventions
 

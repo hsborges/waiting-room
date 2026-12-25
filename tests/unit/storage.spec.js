@@ -1,0 +1,113 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { nextTick } from "vue";
+
+const DEFAULTS = {
+  title: "Meeting",
+  subtitle: "Starting soon",
+  song: null,
+  showPlayer: false
+};
+const CUSTOM = {
+  title: "Algorithms",
+  subtitle: "Back in 5 minutes",
+  song: "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+  showPlayer: true
+};
+
+let items;
+
+beforeEach(() => {
+  items = new Map();
+  vi.stubGlobal("localStorage", {
+    getItem: key => items.get(key) ?? null,
+    setItem: (key, value) => items.set(key, value)
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+// The storage is read when the module loads, so each test loads it again.
+async function loadConfig() {
+  vi.resetModules();
+  const { default: pinia } = await import("@/store");
+  const { useConfigStore } = await import("@/store/modules/config");
+  return useConfigStore(pinia);
+}
+
+const save = (key, config) => items.set(key, JSON.stringify({ config }));
+const saved = key => JSON.parse(items.get(key)).config;
+
+test("uses the defaults and stores nothing before the first change", async () => {
+  expect((await loadConfig()).$state).toEqual(DEFAULTS);
+  expect(items.size).toBe(0);
+});
+
+test("saves every change and restores it", async () => {
+  const config = await loadConfig();
+  config.$patch(CUSTOM);
+  await nextTick();
+  expect((await loadConfig()).$state).toEqual(CUSTOM);
+
+  config.$reset();
+  await nextTick();
+  expect(saved("waiting-room")).toEqual(DEFAULTS);
+});
+
+test("converts the old key without changing it", async () => {
+  save("vuex", CUSTOM);
+  const old = items.get("vuex");
+  expect((await loadConfig()).$state).toEqual(CUSTOM);
+  expect(saved("waiting-room")).toEqual(CUSTOM);
+  expect(items.get("vuex")).toBe(old);
+});
+
+test("prefers the new key to the old one", async () => {
+  save("vuex", CUSTOM);
+  save("waiting-room", { ...CUSTOM, title: "Databases" });
+  expect((await loadConfig()).title).toBe("Databases");
+});
+
+describe.each(["waiting-room", "vuex"])("with the key %s", key => {
+  test.each([
+    "{not json",
+    "",
+    "null",
+    "[]",
+    '"text"',
+    '{"config":null}',
+    '{"config":"text"}',
+    '{"config":{"title":1,"subtitle":{"a":1},"song":42,"showPlayer":"yes"}}'
+  ])("uses the defaults when it has '%s'", async value => {
+    items.set(key, value);
+    expect((await loadConfig()).$state).toEqual(DEFAULTS);
+  });
+
+  test("keeps empty and huge texts", async () => {
+    const texts = { title: "", subtitle: "a".repeat(100000) };
+    save(key, texts);
+    expect((await loadConfig()).$state).toEqual({ ...DEFAULTS, ...texts });
+  });
+
+  test("ignores unknown fields", async () => {
+    items.set(key, '{"config":{"title":"A","unknown":"x","__proto__":{}}}');
+    expect((await loadConfig()).$state).toEqual({ ...DEFAULTS, title: "A" });
+  });
+});
+
+test("works without a storage that can be read or written", async () => {
+  const warn = vi.spyOn(console, "warn").mockReturnValue();
+  const denied = () => {
+    throw new DOMException("Denied", "SecurityError");
+  };
+  vi.stubGlobal("localStorage", { getItem: denied, setItem: denied });
+
+  const config = await loadConfig();
+  expect(config.$state).toEqual(DEFAULTS);
+  config.$patch({ title: "Algorithms" });
+  await nextTick();
+  expect(config.title).toBe("Algorithms");
+  expect(warn).toHaveBeenCalledOnce();
+});

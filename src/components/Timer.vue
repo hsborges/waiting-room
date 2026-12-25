@@ -40,8 +40,7 @@
 <script>
 import { mapActions, mapState } from "pinia";
 import { useTimerStore } from "@/store/modules/timer";
-
-const pad = value => `${value}`.padStart(2, "0");
+import { toDisplay, toMilliseconds } from "@/time";
 
 export default {
   data() {
@@ -67,9 +66,7 @@ export default {
   methods: {
     ...mapActions(useTimerStore, ["start", "pause"]),
     show(milliseconds) {
-      const left = Math.max(0, Math.round(milliseconds / 1000));
-      this.minutes = pad(Math.floor(left / 60));
-      this.seconds = pad(left % 60);
+      Object.assign(this, toDisplay(milliseconds));
     },
     count() {
       // Reads the clock on every tick: browsers slow down hidden tabs.
@@ -85,17 +82,13 @@ export default {
     stop() {
       clearInterval(this.interval);
     },
-    // The time on the display, in milliseconds.
-    displayed() {
-      return (this.minutes * 60 + Number(this.seconds)) * 1000;
-    },
     togglePause() {
       if (this.paused) {
         this.start(this.remaining);
         this.count();
       } else {
         this.stop();
-        this.pause(this.displayed());
+        this.pause(toMilliseconds(this));
       }
     },
     async openPicker() {
@@ -107,7 +100,7 @@ export default {
     },
     confirm() {
       this.showPicker = false;
-      this.start(this.displayed());
+      this.start(toMilliseconds(this));
       this.count();
     }
   }

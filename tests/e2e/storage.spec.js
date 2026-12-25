@@ -73,24 +73,6 @@ test("stores nothing before the first change", async ({ page }) => {
 });
 
 for (const key of ["waiting-room", "vuex"]) {
-  for (const value of [
-    "{not json",
-    "",
-    "null",
-    "[]",
-    '"text"',
-    '{"config":null}',
-    '{"config":"text"}',
-    '{"config":{"title":1,"subtitle":{"a":1},"song":42,"showPlayer":"yes"}}'
-  ]) {
-    test(`uses the defaults when ${key} has ${value || "an empty text"}`, async ({
-      page
-    }) => {
-      await openWith(page, { [key]: value });
-      await expectConfig(page, DEFAULTS);
-    });
-  }
-
   test(`keeps only the valid fields of ${key}`, async ({ page }) => {
     const config = { ...CUSTOM, subtitle: null, song: ["a"], unknown: "x" };
     const expected = { ...DEFAULTS, title: CUSTOM.title, showPlayer: true };

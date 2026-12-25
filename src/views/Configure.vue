@@ -1,16 +1,17 @@
 <template>
-  <div class="content">
+  <main class="content">
     <Menu class="menu" show-volume show-home />
     <div class="header">
-      <span>Options</span>
+      <h1>Options</h1>
       <span class="separator"></span>
     </div>
     <div class="options">
       <div class="option">
-        <div class="label">Title</div>
+        <label class="label" for="title">Title</label>
         <div class="input">
           <input
             type="text"
+            id="title"
             data-testid="title"
             v-model="config.title"
             :maxlength="MAX_TEXT_LENGTH"
@@ -18,10 +19,11 @@
         </div>
       </div>
       <div class="option">
-        <div class="label">Subtitle</div>
+        <label class="label" for="subtitle">Subtitle</label>
         <div class="input">
           <input
             type="text"
+            id="subtitle"
             data-testid="subtitle"
             v-model="config.subtitle"
             :maxlength="MAX_TEXT_LENGTH"
@@ -29,10 +31,11 @@
         </div>
       </div>
       <div class="option">
-        <div class="label">Song</div>
+        <label class="label" for="song">Song</label>
         <div class="input" :class="{ invalid: songError }">
           <input
             type="url"
+            id="song"
             data-testid="song"
             v-model="config.song"
             :aria-invalid="songError"
@@ -45,9 +48,9 @@
           <Icon name="exclamation-circle" />
           Invalid link. Paste a YouTube video URL.
         </div>
-        <div class="checkbox">
+        <label class="checkbox">
           <input type="checkbox" v-model="config.showPlayer" /> Show player
-        </div>
+        </label>
       </div>
     </div>
     <SaveError v-if="saveFailed" />
@@ -58,28 +61,41 @@
       Could not copy. Select and copy this link: {{ uncopied }}
     </p>
     <div class="buttons">
-      <div
+      <button
+        type="button"
         class="button"
         :class="{ disabled: saved || restored }"
         @click="restore"
       >
         Defaults
         <Icon :name="restored ? 'check' : 'undo'" />
-      </div>
-      <div
+      </button>
+      <button
+        type="button"
         class="button"
         :class="{ disabled: saved || restored }"
         @click="save"
       >
         {{ saved ? "Saved" : "Save" }}
         <Icon :name="saved ? 'check' : 'save'" />
-      </div>
+      </button>
       <button type="button" class="button" @click="copyLink">
         {{ copied ? "Copied" : "Copy link" }}
         <Icon :name="copied ? 'check' : 'link'" />
       </button>
     </div>
-  </div>
+    <p class="visually-hidden" role="status">
+      {{
+        saved
+          ? "Settings saved."
+          : restored
+            ? "Defaults restored."
+            : copied
+              ? "Link copied."
+              : ""
+      }}
+    </p>
+  </main>
 </template>
 
 <script>
@@ -153,6 +169,8 @@ export default {
     },
     confirm(result) {
       this.saveFailed = !configSaved;
+      this.saved = false;
+      this.restored = false;
       this[result] = configSaved;
       setTimeout(() => (this[result] = false), 2000);
     }
@@ -175,6 +193,11 @@ export default {
     font-size: 4em;
     text-align: center;
 
+    h1 {
+      margin: 0;
+      font: inherit;
+    }
+
     .separator {
       border-bottom: 2px solid;
       margin: 10px 0 0.5em 0;
@@ -185,6 +208,7 @@ export default {
   .options {
     .option {
       .label {
+        display: block;
         font-size: 1.5em;
       }
 
@@ -196,6 +220,11 @@ export default {
         border-radius: 3px;
         height: 25px;
         background-color: white;
+
+        &:focus-within {
+          outline: 2px solid white;
+          outline-offset: 2px;
+        }
 
         input {
           padding-left: 2%;
@@ -236,6 +265,12 @@ export default {
         float: right;
         font-size: 1.1em;
         margin-top: 5px;
+
+        input {
+          width: 24px;
+          height: 24px;
+          margin: 0 5px 0 0;
+        }
       }
 
       &:not(:last-child) {
@@ -271,8 +306,9 @@ export default {
     .button {
       display: flex;
       align-items: center;
-      font-size: 1.5em;
-      font-weight: bold;
+      padding: 0;
+      border: none;
+      font: bold 1.5em "Waiting Room Text", sans-serif;
       justify-content: center;
       height: 40px;
       width: 150px;
@@ -289,17 +325,6 @@ export default {
 
       &.disabled {
         cursor: not-allowed;
-      }
-    }
-
-    button {
-      padding: 0;
-      border: none;
-      font-family: inherit;
-
-      &:focus-visible {
-        outline: 2px solid white;
-        outline-offset: 2px;
       }
     }
   }

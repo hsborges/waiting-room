@@ -1,5 +1,6 @@
 <template>
-  <router-view class="content" />
+  <!-- The router focuses the content after a change of screen. -->
+  <router-view class="content" tabindex="-1" />
   <Love class="footer" />
   <YoutubePlayer v-if="video" :video="video" />
   <MusicPlayer v-else />
@@ -59,7 +60,9 @@ html {
   width: 100vw;
   min-height: 500px;
   background-color: #2a2e34;
-  background-image: url("assets/background-dark.avif");
+  // The gradient is the scrim, which gives the text its contrast.
+  background-image:
+    linear-gradient(#0000004d, #0000004d), url("assets/background-dark.avif");
   background-size: cover;
   color: white;
   display: flex;
@@ -67,13 +70,34 @@ html {
 
   .content {
     flex-grow: 1;
+
+    &:focus {
+      outline: none;
+    }
   }
+}
+
+:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+// Only for screen readers.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 // The left half: the only part that "cover" shows in these windows.
 @media (max-aspect-ratio: 4/5) {
   #app {
-    background-image: url("assets/background-dark-portrait.avif");
+    background-image:
+      linear-gradient(#0000004d, #0000004d),
+      url("assets/background-dark-portrait.avif");
   }
 }
 
@@ -81,6 +105,15 @@ html {
   html,
   body {
     font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 </style>

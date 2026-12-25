@@ -6,9 +6,23 @@
     @pointerdown.left="startDrag"
     @pointermove="drag"
   >
-    <Icon name="arrows-alt" />
+    <button
+      type="button"
+      aria-label="Move player with the arrow keys"
+      @keydown="move"
+    >
+      <Icon name="arrows-alt" />
+    </button>
     <div ref="container"></div>
-    <Icon ref="resizer" name="arrows-alt-h" />
+    <button
+      ref="resizer"
+      type="button"
+      aria-label="Resize player with the left and right arrow keys"
+      @keydown.left="resize(width - STEP)"
+      @keydown.right="resize(width + STEP)"
+    >
+      <Icon name="arrows-alt-h" />
+    </button>
   </div>
 </template>
 
@@ -19,6 +33,13 @@ import { useConfigStore } from "@/store/modules/config";
 import { usePlayerStore } from "@/store/modules/player";
 
 const MIN_WIDTH = 100;
+const STEP = 20;
+const MOVES = {
+  ArrowLeft: [-STEP, 0],
+  ArrowRight: [STEP, 0],
+  ArrowUp: [0, -STEP],
+  ArrowDown: [0, STEP]
+};
 
 let api;
 
@@ -39,7 +60,7 @@ export default {
   components: { Icon },
   props: { video: { type: Object, required: true } },
   data() {
-    return { left: 0, top: 0, width: 200 };
+    return { left: 0, top: 0, width: 200, STEP };
   },
   mounted() {
     this.createPlayer();
@@ -62,7 +83,7 @@ export default {
     // With the capture, the moves arrive even over the iframe, until the release.
     startDrag({ target, currentTarget, pointerId, clientX, clientY }) {
       currentTarget.setPointerCapture(pointerId);
-      const resizing = this.$refs.resizer.$el.contains(target);
+      const resizing = this.$refs.resizer.contains(target);
       this.grab = {
         resizing,
         x: clientX - (resizing ? this.width : this.left),
@@ -73,11 +94,22 @@ export default {
       if (!currentTarget.hasPointerCapture(pointerId)) return;
       const { resizing, x, y } = this.grab;
       if (resizing) {
-        this.width = Math.max(MIN_WIDTH, clientX - x);
+        this.resize(clientX - x);
       } else {
         this.left = clientX - x;
         this.top = clientY - y;
       }
+    },
+    resize(width) {
+      this.width = Math.max(MIN_WIDTH, width);
+    },
+    move(event) {
+      const step = MOVES[event.key];
+      if (!step) return;
+      // The arrows would also scroll the page.
+      event.preventDefault();
+      this.left += step[0];
+      this.top += step[1];
     },
     async createPlayer() {
       const YT = await loadApi();
@@ -157,7 +189,7 @@ export default {
   position: absolute;
   bottom: 25px;
   left: 25px;
-  height: 200px;
+  height: 245px;
   touch-action: none;
   user-select: none;
 
@@ -167,21 +199,34 @@ export default {
     height: auto;
   }
 
-  svg {
-    float: right;
-    padding: 0 0 5px 5px;
-    visibility: hidden;
+  button {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font-size: 24px;
+    cursor: move;
+    // Transparent but not hidden, so that the keyboard can reach them.
     opacity: 0;
   }
 
-  .fa-arrows-alt-h {
-    padding: 5px 0 5px 5px;
+  button:last-child {
     cursor: ew-resize;
   }
 
-  &:hover svg {
-    visibility: initial;
+  &:hover button,
+  &:has(:focus-visible) button {
     opacity: 1;
+  }
+
+  @media (hover: none) {
+    button {
+      opacity: 1;
+    }
   }
 }
 

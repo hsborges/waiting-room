@@ -8,6 +8,7 @@
       :class="placement.side"
       :style="placement.style"
       role="dialog"
+      aria-label="Tour"
       aria-describedby="tour-text"
       tabindex="-1"
       @keydown.esc="$emit('cancel')"
@@ -85,9 +86,11 @@ export default {
     this.observer = new ResizeObserver(this.measure);
     window.addEventListener("resize", this.measure);
     window.addEventListener("scroll", this.measure, true);
+    this.previousFocus = document.activeElement;
     this.show();
   },
   beforeUnmount() {
+    this.previousFocus.focus();
     this.observer.disconnect();
     window.removeEventListener("resize", this.measure);
     window.removeEventListener("scroll", this.measure, true);
@@ -102,7 +105,11 @@ export default {
     show() {
       this.observer.disconnect();
       this.observer.observe(this.element());
-      this.element().scrollIntoView({ behavior: "smooth", block: "center" });
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      this.element().scrollIntoView({
+        behavior: still ? "auto" : "smooth",
+        block: "center"
+      });
       this.measure();
       this.$refs.balloon.focus({ preventScroll: true });
     },
@@ -218,13 +225,6 @@ export default {
 @keyframes enter {
   from {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .overlay,
-  .tour {
-    animation: none;
   }
 }
 </style>

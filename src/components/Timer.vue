@@ -1,6 +1,11 @@
 <template>
   <div class="timer">
-    <form v-if="showPicker" class="time-picker" @submit.prevent="confirm">
+    <form
+      v-if="showPicker"
+      class="time-picker"
+      @submit.prevent="confirm"
+      @keydown.esc="cancel"
+    >
       <div class="modes" role="radiogroup" aria-label="Count down by">
         <label>
           <input v-model="mode" type="radio" name="mode" value="duration" />
@@ -53,17 +58,32 @@
       </p>
     </form>
     <div v-else class="display">
-      <span>{{ hours > 0 ? `${hours}:` : "" }}{{ minutes }}:{{ seconds }}</span>
+      <span role="timer"
+        >{{ hours > 0 ? `${hours}:` : "" }}{{ minutes }}:{{ seconds }}</span
+      >
       <div class="controls" :class="{ visible: !hasTimeLeft }">
-        <Icon name="cog" data-testid="timer-settings" @click="openPicker" />
-        <Icon
+        <button
+          ref="settings"
+          type="button"
+          aria-label="Set timer"
+          data-testid="timer-settings"
+          @click="openPicker"
+        >
+          <Icon name="cog" />
+        </button>
+        <button
           v-if="hasTimeLeft"
-          :name="paused ? 'play' : 'pause'"
+          ref="toggle"
+          type="button"
+          :aria-label="paused ? 'Resume timer' : 'Pause timer'"
           data-testid="timer-toggle"
           @click="togglePause"
-        />
+        >
+          <Icon :name="paused ? 'play' : 'pause'" />
+        </button>
       </div>
     </div>
+    <p class="visually-hidden" role="status">{{ announcement }}</p>
   </div>
 </template>
 
@@ -90,12 +110,12 @@ export default {
       minutes: "00",
       seconds: "00",
       time: "",
-      startsAt: null
+      startsAt: null,
+      announcement: ""
     };
   },
   created() {
-    if (this.paused) this.show(this.remaining);
-    else if (this.endsAt > Date.now()) this.count();
+    this.restore();
   },
   beforeUnmount() {
     this.stop();
@@ -119,6 +139,11 @@ export default {
   },
   methods: {
     ...mapActions(useTimerStore, ["start", "pause"]),
+    restore() {
+      if (this.paused) this.show(this.remaining);
+      else if (this.endsAt > Date.now()) this.count();
+      else this.show(0);
+    },
     show(milliseconds) {
       Object.assign(this, toDisplay(milliseconds));
     },
@@ -126,7 +151,12 @@ export default {
       // Reads the clock on every tick: browsers slow down hidden tabs.
       const tick = () => {
         this.show(this.endsAt - Date.now());
-        if (!this.hasTimeLeft) this.stop();
+        if (this.hasTimeLeft) return;
+        this.stop();
+        this.announcement = "Time is up";
+        // The button that leaves the screen now may have the focus.
+        if (document.activeElement === this.$refs.toggle)
+          this.$refs.settings.focus();
       };
 
       this.stop();
@@ -147,12 +177,22 @@ export default {
     },
     async openPicker() {
       this.stop();
+      this.announcement = "";
       this.mode = "duration";
       this.time = "";
       this.showPicker = true;
       await this.$nextTick();
       this.$refs.minutes.focus();
       this.$refs.minutes.select();
+    },
+    async closePicker() {
+      this.showPicker = false;
+      await this.$nextTick();
+      this.$refs.settings.focus();
+    },
+    cancel() {
+      this.restore();
+      this.closePicker();
     },
     confirm() {
       if (this.mode === "start") {
@@ -166,8 +206,9 @@ export default {
       } else {
         this.start(toMilliseconds(this));
       }
-      this.showPicker = false;
       this.count();
+      this.announcement = this.hasTimeLeft ? "Timer started" : "Timer cleared";
+      this.closePicker();
     }
   }
 };
@@ -266,26 +307,35 @@ export default {
     .controls {
       position: absolute;
       left: 100%;
-      visibility: hidden;
+      // Transparent but not hidden, so that the keyboard can reach them.
       opacity: 0;
-      transition: visibility 0.1s linear, opacity 0.1s linear;
+      transition: opacity 0.1s linear;
     }
 
-    svg {
-      font-size: 0.4em;
-      padding-left: 10px;
+    button {
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font-size: 24px;
       cursor: pointer;
     }
-  }
 
-  .display:hover .controls {
-    opacity: 1;
-    visibility: visible;
-  }
+    // Not after a click, because the audience sees this screen.
+    &:hover .controls,
+    .controls:has(:focus-visible),
+    .controls.visible {
+      opacity: 1;
+    }
 
-  .controls.visible {
-    opacity: 1;
-    visibility: visible;
+    @media (hover: none) {
+      .controls {
+        opacity: 1;
+      }
+    }
   }
 }
 </style>
@@ -297,17 +347,6 @@ export default {
 
     .time-picker .fields label {
       font-size: 20px;
-    }
-
-    .display {
-      svg {
-        font-size: 0.6em;
-      }
-
-      .fa-pause,
-      .fa-play {
-        visibility: hidden;
-      }
     }
   }
 }

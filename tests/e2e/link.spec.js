@@ -78,7 +78,7 @@ test("ignores what is not valid, says why and keeps the rest", async ({
   await expect(text(page, "Meeting")).toBeVisible();
   await expect(text(page, "Back soon")).toBeVisible();
   await expect(text(page, "00:00")).toBeVisible();
-  const status = page.getByRole("status");
+  const status = page.locator(".link-notice");
   await expect(status).toContainText("Title ignored");
   await expect(status).toContainText("Song ignored");
   await expect(status).toContainText("Start time ignored");
@@ -98,7 +98,7 @@ test("offers nothing to save when only the time comes in the link", async ({
   await page.goto(link({ startsAt: "2026-03-10T17:00Z" }));
   await expect(text(page, "59:59")).toBeVisible();
   await expect(text(page, SAVED.title)).toBeVisible();
-  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.locator(".link-notice")).toHaveCount(0);
 });
 
 test("does not send the parameters to YouTube", async ({ page }) => {
@@ -187,7 +187,7 @@ test.describe("with saved settings", () => {
     await expect(notice(page)).toHaveCount(0);
     expect(await stored(page)).toEqual({ ...SAVED, title: "From the link" });
     await openHome(page);
-    await expect(page.getByRole("status")).toHaveCount(0);
+    await expect(page.locator(".link-notice")).toHaveCount(0);
   });
 });
 
@@ -218,7 +218,7 @@ test.describe("in a tab with a countdown", () => {
   test("a start time that has passed clears it", async ({ page }) => {
     await page.goto(link({ startsAt: "2026-03-10T15:00Z" }));
     await expect(text(page, "00:00")).toBeVisible();
-    await expect(page.getByRole("status")).toContainText("already passed");
+    await expect(page.locator(".link-notice")).toContainText("already passed");
   });
 });
 

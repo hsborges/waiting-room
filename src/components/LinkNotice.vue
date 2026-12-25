@@ -22,6 +22,12 @@ export default {
   components: { Icon },
   emits: ["save"],
   computed: { ...mapState(useLinkStore, ["active", "open", "problems"]) },
+  watch: {
+    // The button that had the focus left with the notice.
+    open(open) {
+      if (!open) document.querySelector("main").focus();
+    }
+  },
   methods: { ...mapActions(useLinkStore, ["close"]) }
 };
 </script>

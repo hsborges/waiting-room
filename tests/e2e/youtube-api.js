@@ -18,6 +18,7 @@ class Player {
     this.events = events;
     this.playlist = playerVars.list ? ["aaaaaaaaaaa", "bbbbbbbbbbb"] : null;
     this.iframe = document.createElement("iframe");
+    this.iframe.title = "video player";
     this.load(videoId, playerVars);
     this.iframe.dataset.state = "cued";
     this.iframe.dataset.muted = "false";

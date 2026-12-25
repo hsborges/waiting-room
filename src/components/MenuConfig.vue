@@ -1,5 +1,5 @@
 <template>
-  <router-link to="/config">
+  <router-link to="/config" aria-label="Options">
     <Icon name="cog" />
   </router-link>
 </template>

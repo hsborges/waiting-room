@@ -43,7 +43,7 @@ Use Yarn 1; the lockfile is `yarn.lock`.
 | `yarn audit:check` | Fail on a high or critical advisory without a valid exception. Needs network access, so it is not part of `yarn run check`; CI runs it when the dependencies change and every day. See [`SECURITY.md`](SECURITY.md#dependency-audit) |
 | `yarn lighthouse` | Build and measure `/` and `/config` with Lighthouse, the same as the `lighthouse` job in CI. Takes about two minutes and needs Chrome and port 4015 free, so it is not part of `yarn run check` |
 
-The E2E tests are in `tests/e2e/` and run against the production build, without a server or network access: `fixtures.js` serves `dist/` and simulates YouTube. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call.
+The E2E tests are in `tests/e2e/` and run against the production build, without a server or network access: `fixtures.js` serves `dist/` and simulates YouTube. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call. `accessibility.spec.js` checks every screen with axe and walks through the flows with the keyboard alone: a new screen or control needs its case there.
 
 The unit tests are in `tests/unit/` and run in Vitest with the configuration of `vite.config.mjs`, in Node, without a browser. Pure functions and stores are tested there; `tests/e2e/` keeps only what needs a browser.
 

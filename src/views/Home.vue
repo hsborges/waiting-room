@@ -1,8 +1,8 @@
 <template>
-  <div class="home">
+  <main class="home">
     <Menu class="menu" show-volume show-config />
     <div class="message">
-      <span class="header">
+      <h1 class="header">
         <Icon name="microphone" />
         <Icon name="headphones" />
         <EditableText
@@ -10,7 +10,7 @@
           :value="title"
           @save="save({ title: $event })"
         />
-      </span>
+      </h1>
       <EditableText
         class="subheader"
         label="Subtitle"
@@ -27,7 +27,7 @@
       @complete="closeTour(360)"
       @cancel="closeTour(30)"
     />
-  </div>
+  </main>
 </template>
 
 <script>
@@ -131,6 +131,8 @@ export default {
     .header {
       font-family: "Bungee", sans-serif;
       font-weight: bold;
+      font-size: inherit;
+      margin: 0;
       padding-bottom: 15px;
       border-bottom: 2px solid white;
 

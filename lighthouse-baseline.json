@@ -1,13 +1,13 @@
 {
   "/waiting-room/": {
     "performance": { "score": 100, "tolerance": 3 },
-    "accessibility": { "score": 94, "tolerance": 0 },
+    "accessibility": { "score": 100, "tolerance": 0 },
     "best-practices": { "score": 100, "tolerance": 0 },
     "seo": { "score": 100, "tolerance": 0 }
   },
   "/waiting-room/config/": {
     "performance": { "score": 99, "tolerance": 3 },
-    "accessibility": { "score": 86, "tolerance": 0 },
+    "accessibility": { "score": 100, "tolerance": 0 },
     "best-practices": { "score": 100, "tolerance": 0 },
     "seo": { "score": 100, "tolerance": 0 }
   }

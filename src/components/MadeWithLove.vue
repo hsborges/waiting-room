@@ -1,7 +1,8 @@
 <template>
-  <div class="love">
+  <footer class="love">
     <span>
-      made with <Icon name="heart" /> by
+      made with <Icon name="heart" />
+      <span class="visually-hidden">love</span> by
       <a target="_blank" href="http://github.com/hsborges">hsborges</a>
     </span>
     <span class="separator">|</span>
@@ -9,6 +10,7 @@
       href="http://github.com/hsborges/waiting-room"
       target="_blank"
       rel="noopener noreferrer"
+      :aria-label="`Source code on GitHub, v${version}`"
     >
       <Icon name="github" /> <span>v{{ version }}</span>
     </a>
@@ -16,7 +18,7 @@
       <span class="separator">|</span>
       <span>uses Google Analytics cookies</span>
     </template>
-  </div>
+  </footer>
 </template>
 
 <script>

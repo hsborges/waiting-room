@@ -11,7 +11,7 @@ Found a security flaw? Do not open an issue or PR: follow [`SECURITY.md`](SECURI
 3. **Make the change**, only within the scope of the issue. The [README](README.md#development) shows how to run the project, and `AGENTS.md` lists the commands and conventions.
 4. **Validate** with `yarn run check`, the same command that CI runs.
 5. **Open the PR** against `master` and fill in every section of the template.
-6. **Respond to the review** until the last commit is approved. Section 4 of `AGENTS.md` explains who can review and what an approval covers. The `agent-review` check stays red until then; that is expected.
+6. **Respond to the review** until the last commit is approved. Section 4 of `AGENTS.md` explains who can review and what an approval covers. The `agent-review` check is missing or red until then; that is expected.
 7. **Merge.** With the checks passing and the review approved, the PR is squashed into a single commit and its branch is deleted.
 
 ## The PR title
@@ -26,12 +26,26 @@ The title becomes the commit on `master`, and the version of the next release is
 
 If the check fails, edit the title: it runs again by itself, with no new commit.
 
+## Protection of `master`
+
+The [`master` ruleset](https://github.com/hsborges/waiting-room/rules/30480454) applies to everyone, including the maintainer:
+
+- changes arrive only through a PR, merged by squash; direct pushes, force pushes and deleting the branch are refused;
+- the merge requires `check`, `pr-title` and `agent-review`, reported by GitHub Actions. A missing check blocks it like a failing one.
+
+Nobody is on the bypass list, because agents work with the maintainer's account and would inherit the exception. In an emergency, only the maintainer, never an agent:
+
+1. disables the ruleset in **Settings → Rules → Rulesets**;
+2. does the minimum that solves the emergency;
+3. enables the ruleset again right away;
+4. records in an issue the reason, what was done and for how long the ruleset was disabled.
+
 ## Releases
 
-After each merge, the [`release`](.github/workflows/release.yml) workflow uses [release-please](https://github.com/googleapis/release-please) to open or update a release PR, titled `chore(master): release X.Y.Z`, with the new version and changelog. It appears only when there is a `feat`, a `fix` or a breaking change since the last release. To publish, the maintainer:
+After each merge, the [`release`](.github/workflows/release.yml) workflow uses [release-please](https://github.com/googleapis/release-please) to open or update a release PR, titled `chore(master): release X.Y.Z`, with the new version and changelog. It appears only when there is a `feat`, a `fix` or a breaking change since the last release. The [rules of `master`](#protection-of-master) apply to it like to any other PR. To publish, the maintainer:
 
 1. Selects **Approve workflows to run** in the release PR. GitHub holds the checks of a PR opened by a workflow, and holds them again each time the PR is updated.
-2. Reviews the version and the changelog, with the checks passing.
+2. Reviews the version and the changelog, with the checks passing and a [review record](docs/agent-review.md#prs-opened-by-bots) that approves the last commit. An update of the PR requires a new record.
 3. Merges the PR. The `release` workflow then creates the tag and the GitHub release and publishes the site.
 
 If the deploy fails, re-run the failed jobs of that `release` run. If the tag exists but the deploy did not start, run it on the tag: `gh workflow run gh-pages.yml --ref vX.Y.Z`.

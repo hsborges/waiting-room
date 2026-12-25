@@ -3,6 +3,14 @@ import { expect, openConfig, openHome, setTimer, test } from "./fixtures";
 const expectTime = (page, time) =>
   expect(page.getByText(time, { exact: true })).toBeVisible();
 
+const announcement = page => page.locator(".timer").getByRole("status");
+
+// Not the hidden announcement, which has the same role.
+const ended = page =>
+  page.locator('[role="status"]:not(.visually-hidden)', {
+    hasText: "Starting now"
+  });
+
 async function togglePause(page, time) {
   // The button only shows up while the pointer is over the timer.
   await page.getByText(time, { exact: true }).hover();
@@ -33,7 +41,8 @@ test("counts down, pauses, resumes and ends", async ({ page }) => {
   await expectTime(page, "01:10");
 
   await page.clock.runFor(75000);
-  await expectTime(page, "00:00");
+  await expect(ended(page)).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveCount(0);
   await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
   await expect(page.getByTestId("timer-settings")).toBeVisible();
 });
@@ -74,6 +83,12 @@ test("clears the timer when the fields are empty", async ({ page }) => {
   await setTimer(page, "", "");
   await expectTime(page, "00:00");
   await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
+  // Cleared is not ended, also after a reload.
+  await expect(announcement(page)).toHaveText("Timer cleared");
+  await page.clock.runFor(5000);
+  await page.reload();
+  await expectTime(page, "00:00");
+  await expect(ended(page)).toHaveCount(0);
 });
 
 for (const value of ["60", "-1", "1.5"]) {
@@ -163,16 +178,77 @@ test("stays paused after a reload", async ({ page }) => {
 const savedTimer = page =>
   page.evaluate(() => JSON.parse(sessionStorage.getItem("waiting-room")));
 
-test("drops a finished timer on a reload", async ({ page }) => {
+test("still shows the end after a reload and a change of screen", async ({
+  page
+}) => {
+  await setTimer(page, "00", "20");
+  await openConfig(page);
+  await expect(page.getByText("Options")).toBeVisible();
+  // Ends while the screen without the timer is open.
+  await page.clock.runFor(30000);
+  await expect(page.getByText("Starting now")).toHaveCount(0);
+  await openHome(page);
+  await expect(ended(page)).toBeVisible();
+  await page.reload();
+  await expect(ended(page)).toBeVisible();
+  await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
+
+  await setTimer(page, "01", "30");
+  await expectTime(page, "01:30");
+  await expect(ended(page)).toHaveCount(0);
+  await page.reload();
+  await expectTime(page, "01:30");
+  await expect(ended(page)).toHaveCount(0);
+});
+
+test("announces the end once", async ({ page }) => {
+  await setTimer(page, "00", "20");
+  await announcement(page).evaluate(status => {
+    window.announced = [];
+    new MutationObserver(() =>
+      window.announced.push(status.textContent.trim())
+    ).observe(status, { childList: true, characterData: true, subtree: true });
+  });
+  await page.clock.runFor(30000);
+  await expect(ended(page)).toBeVisible();
+
+  // The form takes its place, and leaves without a change.
+  await page.getByTestId("timer-settings").click();
+  await expect(ended(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(ended(page)).toBeVisible();
+  await page.clock.runFor(30000);
+  expect(await page.evaluate(() => window.announced)).toEqual(["Starting now"]);
+});
+
+test("forgets an end of long ago", async ({ page }) => {
   await setTimer(page, "00", "20");
   await page.clock.runFor(30000);
+  await expect(ended(page)).toBeVisible();
+  // With the page open, as after a night with the computer asleep.
+  await page.clock.fastForward("06:00:00");
   await expectTime(page, "00:00");
+  await expect(ended(page)).toHaveCount(0);
+  await expect(announcement(page)).toBeEmpty();
+
   await page.reload();
   await expectTime(page, "00:00");
-  await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
+  await expect(ended(page)).toHaveCount(0);
   expect(await savedTimer(page)).toEqual({
     timer: { endsAt: null, remaining: null }
   });
+});
+
+test("shows the gear over the message only on hover", async ({ page }) => {
+  const controls = page.locator(".controls");
+  await expect(controls).toHaveCSS("opacity", "1");
+  await setTimer(page, "00", "20");
+  await page.getByRole("heading").hover();
+  await page.clock.runFor(30000);
+  await expect(ended(page)).toBeVisible();
+  await expect(controls).toHaveCSS("opacity", "0");
+  await ended(page).hover();
+  await expect(controls).toHaveCSS("opacity", "1");
 });
 
 const NOW = Date.parse("2026-01-01T12:00:01Z");
@@ -182,7 +258,8 @@ for (const timer of [
   { endsAt: `${NOW + 60000}`, remaining: "60000" },
   { endsAt: [NOW + 60000], remaining: true },
   { endsAt: NOW + 26 * 60 * 60 * 1000 },
-  { endsAt: NOW - 1000 },
+  { endsAt: NOW - 24 * 60 * 60 * 1000 },
+  { endsAt: `${NOW - 1000}` },
   { remaining: 26 * 60 * 60 * 1000 },
   { remaining: -1000 }
 ]) {
@@ -194,6 +271,7 @@ for (const timer of [
     await page.reload();
     await expectTime(page, "00:00");
     await expect(page.getByTestId("timer-toggle")).toHaveCount(0);
+    await expect(ended(page)).toHaveCount(0);
   });
 }
 

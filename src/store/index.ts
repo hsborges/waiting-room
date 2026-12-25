@@ -3,7 +3,12 @@ import { isKeyOf, isRecord } from "@/guards";
 import { parseLink } from "@/link";
 import { MESSAGES } from "@/messages";
 import { THEMES, type Theme } from "@/themes";
-import { MAX_TIME_LEFT, type TimerState, timerUntil } from "@/time";
+import {
+  endedRecently,
+  MAX_TIME_LEFT,
+  type TimerState,
+  timerUntil
+} from "@/time";
 import { type ConfigState, useConfigStore } from "./modules/config";
 import { useLanguageStore } from "./modules/language";
 import { useLinkStore } from "./modules/link";
@@ -63,8 +68,8 @@ function valid(saved: unknown) {
   return config;
 }
 
-// Keeps only a timer that has not ended, paused or counting down. More time left
-// than the picker accepts is a changed value or clock.
+// Keeps only a timer that is paused, counts down or ended not long ago. More time
+// left than the picker accepts is a changed value or clock.
 function validTimer(saved: unknown): Partial<TimerState> {
   if (!isRecord(saved)) return {};
   const { endsAt, remaining } = saved;
@@ -75,7 +80,7 @@ function validTimer(saved: unknown): Partial<TimerState> {
   ) {
     return { remaining };
   }
-  return timerUntil(endsAt) ?? {};
+  return timerUntil(endsAt) ?? (endedRecently(endsAt) ? { endsAt } : {});
 }
 
 // Tells whether the browser stored it.

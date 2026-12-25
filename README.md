@@ -15,7 +15,7 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 ## Features
 
 - Editable title and subtitle.
-- Countdown by duration, of up to 24 hours, 59 minutes and 59 seconds, or to a start time, with pause.
+- Countdown by duration, of up to 24 hours, 59 minutes and 59 seconds, or to a start time, with pause. At the end, the screen says "Starting now".
 - Looping background music: the track that comes with the app, or a YouTube video or playlist.
 - Volume control and an optional on-screen YouTube player, which can be moved and resized.
 - Four themes, with different backgrounds.

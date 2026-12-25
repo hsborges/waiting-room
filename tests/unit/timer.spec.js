@@ -2,6 +2,8 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useTimerStore } from "@/store/modules/timer";
 import {
+  endedRecently,
+  MAX_TIME_ENDED,
   MAX_TIME_LEFT,
   nextInstant,
   timerUntil,
@@ -213,6 +215,24 @@ describe("start time", () => {
   );
 });
 
+test.each([
+  [0, true],
+  [MAX_TIME_ENDED - 1, true],
+  [MAX_TIME_ENDED, false],
+  [-1, false],
+  [Infinity, false],
+  [Number.NaN, false]
+])("ended recently, %d ms after the end: %s", (after, recent) => {
+  expect(endedRecently(1000, 1000 + after)).toBe(recent);
+});
+
+test.each([undefined, null, "1000", [1000]])(
+  "%j, which is not a timestamp, has not ended",
+  instant => {
+    expect(endedRecently(instant, 1000)).toBe(false);
+  }
+);
+
 describe("store", () => {
   const NOW = Date.parse("2026-01-01T12:00:00Z");
   let timer;
@@ -251,6 +271,12 @@ describe("store", () => {
     timer.start(timer.remaining);
     expect(timer.endsAt).toBe(NOW + 210000);
     expect(timer.paused).toBe(false);
+  });
+
+  test("has no countdown to end without a time", () => {
+    timer.start(90000);
+    timer.start(0);
+    expect(timer.$state).toEqual({ endsAt: null, remaining: null });
   });
 
   test("is paused even with no time left", () => {

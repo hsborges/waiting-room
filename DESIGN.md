@@ -391,12 +391,15 @@ Every control visible only on hover also appears on focus and touch.
 | **Theme** | native `select` in a `field`; applies on "Save" | no change | focused: ring | none | none |
 | **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen, or shares the room | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
-| **Timer** | digits; the gear only stays visible at `00:00` | shows gear and pause | editing: native radios for duration or start time, their `field`s and confirm; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field |
+| **Timer** | digits; the gear only stays visible at `00:00`; at the end, a message in `subtitle` instead of the digits | shows gear and pause | editing: native radios for duration or start time, their `field`s and confirm; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field |
 | **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message; without a connection, a message in `body` with an icon above the footer, even when hidden |
 | **Tour** | `tour`, `tour-button`, `tour-button-secondary` | `-hover` variations | same as hover | none | none |
 
 - **Title and subtitle** are editable in place. Focus uses the default ring. If the browser does not store
   the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
+- **End of the countdown:** "Starting now" takes the place of the digits, because `00:00` is also a timer
+  that never started, and one text reads better from a distance than two. It does not move, blink or
+  sound, and stays until a new countdown, for up to 6 hours. A link whose time has passed has only its notice.
 - **Link notice:** below the timer, when a link has just been opened: problems and the offer to save in
   `body`, and `button`s "Save" and "Close". It stays until the user answers and does not return on a reload.
 - **Share:** between the volume and the options in the menu. It opens the sharing of the system; closing it shows nothing.

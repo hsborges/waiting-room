@@ -4,6 +4,7 @@ import {
   expect,
   openConfig,
   openHome,
+  setTimer,
   simulateUpdate,
   test
 } from "./fixtures";
@@ -78,6 +79,9 @@ for (const [language, locale] of [
       await denyCopy(page);
       await button(page, texts.share).click();
       await expect(page.getByRole("alert")).toContainText(texts.notCopied);
+      await expectOnly(page, language);
+      await setTimer(page, "0", "1", texts);
+      await expect(page.getByText(texts.startingNow)).toBeVisible();
       await expectOnly(page, language);
 
       await openConfig(page);

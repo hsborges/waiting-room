@@ -10,6 +10,10 @@ export interface TimerState {
 export const MAX_HOURS = 25;
 export const MAX_TIME_LEFT = MAX_HOURS * 60 * 60 * 1000;
 
+// How long the end of a countdown shows: more than a class that starts late, less
+// than a night, so that a tab restored the next day does not show it.
+export const MAX_TIME_ENDED = 6 * 60 * 60 * 1000;
+
 // The text of each part of the display. Time that has run out shows as zero.
 export function toDisplay(milliseconds: number) {
   const left = Math.max(0, Math.round(milliseconds / 1000));
@@ -58,4 +62,16 @@ export function timerUntil(
   return left > 0 && left <= MAX_TIME_LEFT
     ? { endsAt: instant, remaining: null }
     : null;
+}
+
+// Whether a countdown to an instant (timestamp) has ended, but not long ago.
+export function endedRecently(
+  instant: unknown,
+  now = Date.now()
+): instant is number {
+  return (
+    typeof instant === "number" &&
+    instant <= now &&
+    now - instant < MAX_TIME_ENDED
+  );
 }

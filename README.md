@@ -46,7 +46,7 @@ yarn install --frozen-lockfile
 yarn serve
 ```
 
-Open <http://localhost:5173>. The page updates when the code changes.
+Open the address that the command prints, <http://localhost:5173> by default. The page updates when the code changes.
 
 The app is a static site, with no backend, built with [Vue.js](https://vuejs.org/) and [Vite](https://vite.dev/). The architecture and the other commands, such as build and tests, are in [`AGENTS.md`](AGENTS.md).
 

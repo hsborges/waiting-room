@@ -5,14 +5,20 @@
       <span class="header">
         <i class="fas fa-microphone"></i>
         <i class="fas fa-headphones"></i>
-        <span spellcheck="false" contenteditable="true">
-          {{ title }}
-        </span>
+        <EditableText
+          label="Title"
+          :value="title"
+          @save="save({ title: $event })"
+        />
       </span>
-      <span class="subheader" spellcheck="false" contenteditable="true">
-        {{ subtitle }}
-      </span>
+      <EditableText
+        class="subheader"
+        label="Subtitle"
+        :value="subtitle"
+        @save="save({ subtitle: $event })"
+      />
     </div>
+    <SaveError v-if="saveFailed" />
     <Timer class="timer" />
     <Tour
       v-if="showTour"
@@ -25,9 +31,12 @@
 
 <script>
 import { mapState } from "pinia";
+import EditableText from "@/components/EditableText.vue";
 import Menu from "@/components/Menu.vue";
+import SaveError from "@/components/SaveError.vue";
 import Timer from "@/components/Timer.vue";
 import Tour from "@/components/Tour.vue";
+import { configSaved } from "@/store";
 import { useConfigStore } from "@/store/modules/config";
 
 const TOUR_STEPS = [
@@ -47,9 +56,9 @@ const TOUR_STEPS = [
 
 export default {
   name: "Home",
-  components: { Menu, Timer, Tour },
+  components: { EditableText, Menu, SaveError, Timer, Tour },
   data() {
-    return { showTour: false, tourSteps: TOUR_STEPS };
+    return { showTour: false, tourSteps: TOUR_STEPS, saveFailed: false };
   },
   computed: { ...mapState(useConfigStore, ["title", "subtitle"]) },
   mounted() {
@@ -59,9 +68,17 @@ export default {
   },
   beforeUnmount() {
     clearTimeout(this.tourTimeout);
+    clearTimeout(this.errorTimeout);
     if (this.showTour) this.closeTour(30);
   },
   methods: {
+    save(change) {
+      useConfigStore().$patch(change);
+      this.saveFailed = !configSaved;
+      // Not for longer, because the audience also sees this screen.
+      clearTimeout(this.errorTimeout);
+      this.errorTimeout = setTimeout(() => (this.saveFailed = false), 10000);
+    },
     closeTour(days) {
       this.showTour = false;
       // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store is too recent

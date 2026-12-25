@@ -46,25 +46,32 @@ function validTimer({ endsAt, remaining }) {
   return timerUntil(endsAt) ?? {};
 }
 
+// Tells whether the browser stored it.
 function save(storage, store) {
   try {
     const value = JSON.stringify({ [store.$id]: store.$state });
     globalThis[storage].setItem(STORAGE_KEY, value);
+    return true;
   } catch (error) {
     console.warn("The changes last only until the page is closed.", error);
+    return false;
   }
 }
 
 const pinia = createPinia();
 
 const config = useConfigStore(pinia);
-const saveConfig = () => save("localStorage", config);
 const saved = read("localStorage", STORAGE_KEY, "config");
 const legacy = saved ? undefined : read("localStorage", LEGACY_KEY, "config");
 
 config.$patch(valid(saved ?? legacy));
-if (legacy) saveConfig();
-config.$subscribe(saveConfig);
+if (legacy) save("localStorage", config);
+
+// Whether the last change will still be there when the page opens again.
+export let configSaved = true;
+config.$subscribe(() => {
+  configSaved = save("localStorage", config);
+});
 
 // In sessionStorage, which survives a reload, each tab has its own timer.
 const timer = useTimerStore(pinia);

@@ -1,6 +1,5 @@
 import {
   expect,
-  expectKnownBug,
   openConfig,
   openHome,
   pressOnVolume,

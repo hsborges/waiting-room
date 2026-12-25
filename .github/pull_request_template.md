@@ -11,12 +11,11 @@ Closes #N
 
 ## Como foi validado
 
-<!-- Comandos executados e resultados reais, e cada critério de aceite da issue. Declare o que não foi verificado. -->
+<!-- Comandos exigidos no AGENTS.md, com resultados reais, e cada critério de aceite da issue. Declare o que não foi verificado. -->
 
 | Comando | Resultado |
 |---|---|
-| `yarn lint --no-fix` | |
-| `yarn build` | |
+| | |
 
 ## Impacto em SEO/Lighthouse
 

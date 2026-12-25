@@ -239,7 +239,14 @@ test("forgets an end of long ago", async ({ page }) => {
   });
 });
 
-test("shows the gear over the message only on hover", async ({ page }) => {
+test("has an icon that is not the one of the options", async ({ page }) => {
+  const path = control => control.locator("path").getAttribute("d");
+  const settings = page.getByRole("button", { name: "Set timer" });
+  const options = page.getByRole("link", { name: "Options" });
+  expect(await path(settings)).not.toBe(await path(options));
+});
+
+test("shows the stopwatch over the message only on hover", async ({ page }) => {
   const controls = page.locator(".controls");
   await expect(controls).toHaveCSS("opacity", "1");
   await setTimer(page, "00", "20");

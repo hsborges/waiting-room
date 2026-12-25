@@ -398,7 +398,7 @@ Every control visible only on hover also appears on focus and touch.
 | **Theme** | native `select` in a `field`; applies on "Save" | no change | focused: ring | none | none |
 | **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen, or shares the room | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
-| **Timer** | digits; the gear only stays visible at `00:00`; at the end, a message in `subtitle` instead of the digits | shows gear and pause | editing: native radios for duration or start time, their `field`s and confirm, and `button`s as wide as a field for 5, 10 and 15 minutes; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field; above the limit, also a message in `body` with an icon, below the fields |
+| **Timer** | digits; the stopwatch only stays visible at `00:00`; at the end, a message in `subtitle` instead of the digits | shows stopwatch and pause | editing: native radios for duration or start time, their `field`s and confirm, and `button`s as wide as a field for 5, 10 and 15 minutes; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field; above the limit, also a message in `body` with an icon, below the fields |
 | **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message; without a connection, a message in `body` with an icon above the footer, even when hidden |
 | **Tour** | `tour`, `tour-button`, `tour-button-secondary` | `-hover` variations | same as hover | none | none |
 
@@ -431,7 +431,8 @@ Every control visible only on hover also appears on focus and touch.
 ### Iconography
 
 Font Awesome Free 5, solid style; brands only for GitHub and YouTube. Control icons use `icon`; the ones in
-the title follow the text size. Do not mix icon families.
+the title follow the text size. Do not mix icon families. The gear is only for
+the options, and the stopwatch only for the countdown.
 
 ## Do's and Don'ts
 

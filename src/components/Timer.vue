@@ -105,7 +105,7 @@
           data-testid="timer-settings"
           @click="openPicker"
         >
-          <Icon name="cog" />
+          <Icon name="stopwatch" />
         </button>
         <button
           v-if="hasTimeLeft"

@@ -79,9 +79,7 @@ test("starts the audio at the volume of the slider", async ({ page }) => {
   await page.goto("./");
   await toggleSound(page);
   await expectAudible(page, true);
-
-  test.fail(true, "#32: the audio starts at 100%");
-  await expectKnownBug(page.locator("audio")).toHaveJSProperty("volume", 0.75);
+  await expect(page.locator("audio")).toHaveJSProperty("volume", 0.75);
 });
 
 test("silences with one click after changing screens", async ({ page }) => {
@@ -209,6 +207,24 @@ test.describe("YouTube", () => {
     await expect(player).toHaveAttribute("src", /\/embed\/aaaaaaaaaaa\b/);
     await expectPlayers(page, 1);
     await expect(apiScripts(page)).toHaveCount(1);
+  });
+
+  test("returns to the audio muted and at the volume of the slider", async ({
+    page
+  }) => {
+    const player = page.locator("iframe");
+    const audio = page.locator("audio");
+
+    await page.goto("./");
+    await saveSong(page, VIDEO);
+    await toggleSound(page);
+    await expect(player).toHaveAttribute("data-state", "playing");
+    await pressOnVolume(page, "ArrowLeft", 5);
+    await expect(player).toHaveAttribute("data-volume", "70");
+
+    await restoreDefaults(page);
+    await expect(audio).toHaveJSProperty("volume", 0.7);
+    await expect(audio).toHaveJSProperty("muted", true);
   });
 
   test("creates only the last player when the API is slow", async ({

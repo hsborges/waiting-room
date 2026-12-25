@@ -11,6 +11,7 @@ import { usePlayerStore } from "@/store/modules/player";
 export default {
   mounted() {
     this.player.muted = this.muted;
+    this.player.volume = this.volume;
   },
   methods: {
     play() {

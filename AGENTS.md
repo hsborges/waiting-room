@@ -85,7 +85,7 @@ O protocolo completo é da #9, e a exigência no CI, da #10.
 - Workflow novo ou alterado declara `permissions` mínimas e fixa actions de terceiros por SHA.
 - Não descreva vulnerabilidade não corrigida em issue ou PR público; avise o mantenedor em particular.
 
-O canal privado de reporte e a lista de verificação são da #4.
+O canal privado de reporte, o modelo de ameaças, as orientações para agentes e a lista de verificação para PRs estão em [`SECURITY.md`](SECURITY.md).
 
 ## Ciclo do worker
 

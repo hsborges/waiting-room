@@ -1,24 +1,59 @@
 <template>
   <div class="timer">
     <form v-if="showPicker" class="time-picker" @submit.prevent="confirm">
-      <label>
-        Minutes
-        <input ref="minutes" v-model="minutes" type="number" min="0" max="59" />
-      </label>
-      <label>
-        Seconds
-        <input v-model="seconds" type="number" min="0" max="59" />
-      </label>
-      <button
-        type="submit"
-        aria-label="Confirm timer"
-        data-testid="timer-confirm"
-      >
-        <i class="fas fa-check"></i>
-      </button>
+      <div class="modes" role="radiogroup" aria-label="Count down by">
+        <label>
+          <input v-model="mode" type="radio" name="mode" value="duration" />
+          Duration
+        </label>
+        <label>
+          <input v-model="mode" type="radio" name="mode" value="start" /> Start
+          time
+        </label>
+      </div>
+      <div class="fields">
+        <template v-if="mode === 'duration'">
+          <label>
+            Hours
+            <input v-model="hours" type="number" min="0" :max="maxHours" />
+          </label>
+          <label>
+            Minutes
+            <input
+              ref="minutes"
+              v-model="minutes"
+              type="number"
+              min="0"
+              max="59"
+            />
+          </label>
+          <label>
+            Seconds
+            <input v-model="seconds" type="number" min="0" max="59" />
+          </label>
+        </template>
+        <label v-else>
+          Starts at
+          <input v-model="time" type="time" required />
+        </label>
+        <button
+          type="submit"
+          aria-label="Confirm timer"
+          data-testid="timer-confirm"
+        >
+          <i class="fas fa-check"></i>
+        </button>
+      </div>
+      <p v-if="mode === 'start'" class="notice" role="status">
+        {{
+          isTomorrow
+            ? "This time has already passed today. The timer will count down to tomorrow."
+            : ""
+        }}
+      </p>
     </form>
     <div v-else class="display">
-      <span>{{ minutes }}:{{ seconds }}</span>
+      <span>{{ hours > 0 ? `${hours}:` : "" }}{{ minutes }}:{{ seconds }}</span>
       <div class="controls" :class="{ visible: !hasTimeLeft }">
         <i
           class="fas fa-cog"
@@ -40,14 +75,25 @@
 <script>
 import { mapActions, mapState } from "pinia";
 import { useTimerStore } from "@/store/modules/timer";
-import { toDisplay, toMilliseconds } from "@/time";
+import {
+  MAX_HOURS,
+  nextInstant,
+  timerUntil,
+  toDisplay,
+  toMilliseconds
+} from "@/time";
 
 export default {
   data() {
     return {
       showPicker: false,
+      mode: "duration",
+      maxHours: MAX_HOURS - 1,
+      hours: "00",
       minutes: "00",
-      seconds: "00"
+      seconds: "00",
+      time: "",
+      startsAt: null
     };
   },
   created() {
@@ -60,7 +106,18 @@ export default {
   computed: {
     ...mapState(useTimerStore, ["endsAt", "remaining", "paused"]),
     hasTimeLeft() {
-      return this.minutes > 0 || this.seconds > 0;
+      return this.hours > 0 || this.minutes > 0 || this.seconds > 0;
+    },
+    isTomorrow() {
+      return (
+        this.startsAt !== null &&
+        new Date(this.startsAt).getDate() !== new Date().getDate()
+      );
+    }
+  },
+  watch: {
+    time(time) {
+      this.startsAt = time ? nextInstant(time) : null;
     }
   },
   methods: {
@@ -93,14 +150,26 @@ export default {
     },
     async openPicker() {
       this.stop();
+      this.mode = "duration";
+      this.time = "";
       this.showPicker = true;
       await this.$nextTick();
       this.$refs.minutes.focus();
       this.$refs.minutes.select();
     },
     confirm() {
+      if (this.mode === "start") {
+        const startsAt = nextInstant(this.time);
+        // The time passed with the form open: shows the notice before starting.
+        if (startsAt !== this.startsAt) {
+          this.startsAt = startsAt;
+          return;
+        }
+        useTimerStore().$patch(timerUntil(startsAt));
+      } else {
+        this.start(toMilliseconds(this));
+      }
       this.showPicker = false;
-      this.start(toMilliseconds(this));
       this.count();
     }
   }
@@ -109,7 +178,7 @@ export default {
 
 <style lang="scss" scoped>
 .timer {
-  height: 75px;
+  min-height: 75px;
   display: flex;
 
   * {
@@ -118,16 +187,40 @@ export default {
   }
 
   .time-picker {
-    align-items: flex-end;
+    flex-direction: column;
 
-    label {
+    .modes label {
+      height: 44px;
+      margin: 0 10px;
+      font: 16px/1.3 Avenir, Helvetica, Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .modes input {
+      margin: 0 5px 0 0;
+    }
+
+    .fields {
+      align-items: flex-end;
+    }
+
+    .notice {
+      box-sizing: border-box;
+      max-width: 400px;
+      min-height: 42px;
+      margin: 10px 0 0;
+      padding: 0 10px;
+      font: 16px/1.3 Avenir, Helvetica, Arial, sans-serif;
+    }
+
+    .fields label {
       flex-direction: column;
       align-items: stretch;
       margin-right: 10px;
       font: 24px/1 "Iceland", cursive;
     }
 
-    input {
+    .fields input {
       box-sizing: border-box;
       width: 75px;
       height: 44px;
@@ -139,7 +232,12 @@ export default {
       color: #000000;
       font: 16px/1.3 Avenir, Helvetica, Arial, sans-serif;
 
-      &:invalid {
+      &[type="time"] {
+        width: 150px;
+      }
+
+      // Not `:invalid`, which would mark the empty start time from the start.
+      &:user-invalid {
         border-color: #cc0033;
       }
     }
@@ -164,12 +262,13 @@ export default {
   }
 
   .display {
+    position: relative;
     font-size: 0.95em;
     margin: 0 50px;
 
     .controls {
       position: absolute;
-      margin-left: 2.5em;
+      left: 100%;
       visibility: hidden;
       opacity: 0;
       transition: visibility 0.1s linear, opacity 0.1s linear;
@@ -199,7 +298,7 @@ export default {
   .timer {
     font-size: 0.9em;
 
-    .time-picker label {
+    .time-picker .fields label {
       font-size: 20px;
     }
 

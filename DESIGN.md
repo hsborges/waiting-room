@@ -342,7 +342,7 @@ volume. `lg` rounds the current 7.5px to a whole number. Dividers use `stroke`.
 - **Terms:** "meeting", "timer", "song", "options". One term per concept.
 - **Buttons:** verb or result: "Save", "Next". The confirmation changes the label: "Saved".
 - **Errors:** say what happened and what to do: "Invalid link. Paste a YouTube video URL."
-- **Time:** `mm:ss`, always with two digits.
+- **Time:** `mm:ss`, or `hh:mm:ss` from one hour on, always with two digits.
 - **Language:** English today; Portuguese arrives with #43, under the same rules.
 
 ## Components
@@ -357,12 +357,12 @@ Every control visible only on hover also appears on focus and touch.
 | **Field** | `field`, label in `label` above | no change | focused: ring | `primary-disabled` background | `field-error-border` and a message in `body` with an icon, below the field |
 | **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
-| **Timer** | digits; the gear only stays visible at `00:00` | shows gear and pause | editing: two `field` and confirm | no time: pause hidden | `field-error-border` on the field |
+| **Timer** | digits; the gear only stays visible at `00:00` | shows gear and pause | editing: native radios for duration or start time, their `field`s and confirm; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field |
 | **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message |
 | **Tour** | `tour`, `tour-button`, `tour-button-secondary` | `-hover` variations | same as hover | none | none |
 
 - **Title and subtitle** are editable in place. Focus uses the default ring.
-- **Checkbox:** native, with its label in `body`. **Footer:** `body`, links in `body-strong`.
+- **Checkbox and radio:** native, with the label in `body`. **Footer:** `body`, links in `body-strong`.
 
 ### Iconography
 

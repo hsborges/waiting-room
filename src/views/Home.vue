@@ -37,7 +37,7 @@ const TOUR_STEPS = [
   },
   {
     target: ".timer",
-    text: "...\nyou can configure a countdown timer with minutes and seconds\n..."
+    text: "...\nyou can configure a countdown timer with a duration or a start time\n..."
   },
   {
     target: ".menu",

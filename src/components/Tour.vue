@@ -13,7 +13,7 @@
       tabindex="-1"
       @keydown.tab="keepFocus"
     >
-      <p id="tour-text">{{ steps[index].text }}</p>
+      <p id="tour-text" ref="text" tabindex="-1">{{ steps[index].text }}</p>
       <div class="buttons">
         <button
           v-if="!isLast"
@@ -167,13 +167,17 @@ export default {
     },
     keepFocus(event: KeyboardEvent) {
       const balloon = this.$refs.balloon as HTMLElement;
-      const buttons = [...balloon.querySelectorAll("button")];
-      const [from, to]: [unknown[], HTMLElement | undefined] = event.shiftKey
-        ? [[balloon, buttons[0]], buttons.at(-1)]
-        : [[buttons.at(-1)], buttons[0]];
-      if (!from.includes(document.activeElement)) return;
+      const text = this.$refs.text as HTMLElement;
+      const stops: HTMLElement[] = [...balloon.querySelectorAll("button")];
+      // Firefox rounds the height of a text that fits, which overflows by 1px.
+      if (text.scrollHeight - text.clientHeight > 1) stops.unshift(text);
+      // -1 on the balloon itself, from which Tab goes to the first stop.
+      const current = stops.indexOf(document.activeElement as HTMLElement);
+      const next = event.shiftKey
+        ? Math.max(current, 0) - 1
+        : (current + 1) % stops.length;
       event.preventDefault();
-      to?.focus();
+      stops.at(next)?.focus();
     }
   }
 };
@@ -227,6 +231,11 @@ export default {
     bottom: calc(var(--spacing-md) / -2);
   }
 
+  :focus-visible {
+    outline: var(--spacing-stroke) solid var(--color-focus-on-surface);
+    outline-offset: var(--spacing-stroke);
+  }
+
   p {
     position: relative;
     margin: 0 0 var(--spacing-md);
@@ -254,11 +263,6 @@ export default {
 
     &:hover {
       background: var(--color-secondary-hover);
-    }
-
-    &:focus-visible {
-      outline: var(--spacing-stroke) solid var(--color-focus-on-surface);
-      outline-offset: var(--spacing-stroke);
     }
 
     &.secondary {

@@ -366,6 +366,8 @@ Every control visible only on hover also appears on focus and touch.
 
 - **Title and subtitle** are editable in place. Focus uses the default ring. If the browser does not store
   the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
+- **Link notice:** below the timer, when a link has just been opened: problems and the offer to save in
+  `body`, and `button`s "Save" and "Close". It stays until the user answers and does not return on a reload.
 - **Checkbox and radio:** native, with the label in `body`. **Footer:** `body`, links in `body-strong`.
 
 ### Iconography

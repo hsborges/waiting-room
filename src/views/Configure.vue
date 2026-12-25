@@ -51,6 +51,12 @@
       </div>
     </div>
     <SaveError v-if="saveFailed" />
+    <p v-if="active" class="message">
+      This room came from a link. Save replaces your saved settings with it.
+    </p>
+    <p v-if="uncopied" class="message" role="alert">
+      Could not copy. Select and copy this link: {{ uncopied }}
+    </p>
     <div class="buttons">
       <div
         class="button"
@@ -68,6 +74,10 @@
         {{ saved ? "Saved" : "Save" }}
         <Icon :name="saved ? 'check' : 'save'" />
       </div>
+      <button type="button" class="button" @click="copyLink">
+        {{ copied ? "Copied" : "Copy link" }}
+        <Icon :name="copied ? 'check' : 'link'" />
+      </button>
     </div>
   </div>
 </template>
@@ -77,9 +87,12 @@ import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
 import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
+import { buildLink } from "@/link";
 import { configSaved } from "@/store";
 import { useConfigStore } from "@/store/modules/config";
+import { useLinkStore } from "@/store/modules/link";
 import { usePlayerStore } from "@/store/modules/player";
+import { useTimerStore } from "@/store/modules/timer";
 import { MAX_TEXT_LENGTH } from "@/text";
 import { parseYoutubeLink } from "@/youtube";
 
@@ -96,11 +109,15 @@ export default {
       saveFailed: !configSaved,
       saved: false,
       restored: false,
+      copied: false,
+      // The link that the browser did not let the page copy.
+      uncopied: "",
       MAX_TEXT_LENGTH
     };
   },
   computed: {
-    ...mapState(useConfigStore, ["title", "subtitle", "song", "showPlayer"])
+    ...mapState(useConfigStore, ["title", "subtitle", "song", "showPlayer"]),
+    ...mapState(useLinkStore, ["active"])
   },
   methods: {
     ...mapActions(usePlayerStore, ["turnOff"]),
@@ -108,6 +125,7 @@ export default {
       this.songError = isInvalid(this.config.song);
       if (this.songError) return;
       if (this.config.song !== this.song) this.turnOff();
+      useLinkStore().accept();
       useConfigStore().$patch(this.config);
       this.confirm("saved");
     },
@@ -118,6 +136,20 @@ export default {
       this.config = { ...config.$state };
       this.songError = false;
       this.confirm("restored");
+    },
+    async copyLink() {
+      this.songError = isInvalid(this.config.song);
+      if (this.songError) return;
+      const home = new URL(import.meta.env.BASE_URL, location.origin);
+      const link = buildLink(home, this.config, useTimerStore().endsAt);
+      this.uncopied = "";
+      try {
+        await navigator.clipboard.writeText(link);
+        this.copied = true;
+        setTimeout(() => (this.copied = false), 2000);
+      } catch {
+        this.uncopied = link;
+      }
     },
     confirm(result) {
       this.saveFailed = !configSaved;
@@ -217,9 +249,23 @@ export default {
     padding-top: 25px;
   }
 
+  .message {
+    clear: both;
+    margin: 0;
+    padding-top: 25px;
+    overflow-wrap: anywhere;
+    font:
+      16px / 1.3 Avenir,
+      Helvetica,
+      Arial,
+      sans-serif;
+  }
+
   .buttons {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    gap: 25px;
     margin-top: 75px;
 
     .button {
@@ -246,8 +292,15 @@ export default {
       }
     }
 
-    .button:not(:last-child) {
-      margin-right: 25px;
+    button {
+      padding: 0;
+      border: none;
+      font-family: inherit;
+
+      &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+      }
     }
   }
 }
@@ -259,6 +312,15 @@ export default {
 
     .options .option .input svg {
       font-size: 1.5em;
+    }
+
+    .buttons {
+      gap: 10px;
+      margin-top: 25px;
+
+      .button {
+        width: 120px;
+      }
     }
   }
 }

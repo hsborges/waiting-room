@@ -46,3 +46,11 @@ export function parseYoutubeLink(link) {
   const listId = LIST_ID.test(list) ? list : "";
   return videoId || listId ? { videoId, listId } : null;
 }
+
+// The standard address of what parseYoutubeLink returned.
+export function youtubeLink({ videoId, listId }) {
+  const params = new URLSearchParams();
+  if (videoId) params.set("v", videoId);
+  if (listId) params.set("list", listId);
+  return `https://www.youtube.com/${videoId ? "watch" : "playlist"}?${params}`;
+}

@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
+// First: it takes the link out of the address, which the router would keep.
+import "../store";
 import { PAGES } from "../metadata.mjs";
 import Home from "../views/Home.vue";
 

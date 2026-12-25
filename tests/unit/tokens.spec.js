@@ -50,6 +50,8 @@ test("has the motion of DESIGN.md", () => {
 });
 
 test("has the typography of DESIGN.md", () => {
+  // DESIGN.md has the smallest size of the texts that grow with the window.
+  const [, smallest] = root.match(/--content-size: clamp\((\d+px),/);
   const [base, sm] = group(design, "typography").split(/^ {2}sm:\n/m);
   for (const [block, text] of [
     [root, base],
@@ -62,7 +64,8 @@ test("has the typography of DESIGN.md", () => {
       const { fontWeight, fontSize, lineHeight, fontFamily } = font;
       // The license of Iceland reserves its name.
       const family = fontFamily.replace("Iceland", "Waiting Room Text");
-      expect(value.replaceAll('"', "")).toBe(
+      const actual = value.replace("var(--content-size)", smallest);
+      expect(actual.replaceAll('"', "")).toBe(
         `${fontWeight} ${fontSize} / ${lineHeight} ${family}`
       );
     }

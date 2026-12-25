@@ -9,6 +9,9 @@ import {
 } from "./fixtures";
 
 const VIDEO = "aaaaaaaaaaa";
+// 100 characters, the most that the app accepts, with a long word.
+const LONG_TITLE =
+  "Telecommunications and Advanced Algorithms for the Students of the Engineering Program, Class B 2026";
 const SAVED = {
   title: "My room",
   subtitle: "My subtitle",
@@ -101,6 +104,8 @@ test("ignores what is not valid, says why and keeps the rest", async ({
 
 // The most that the screen shows: a long title, the longest time and the notice.
 for (const [width, height] of [
+  [1920, 1080],
+  [1280, 720],
   [1000, 500],
   [360, 720],
   [320, 500]
@@ -109,7 +114,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto(
       link({
-        title: "Telecommunications and Advanced Algorithms",
+        title: LONG_TITLE,
         startsAt: "2026-03-11T16:30Z"
       })
     );
@@ -140,6 +145,41 @@ for (const [width, height] of [
     }
   });
 }
+
+test("the title, subtitle and timer grow with the window", async ({ page }) => {
+  await page.goto(link({ title: LONG_TITLE, startsAt: "2026-03-11T16:30Z" }));
+  await button(page, "Close").click();
+  const room = [
+    page.getByRole("heading"),
+    page.getByRole("textbox", { name: "Subtitle" }),
+    page.getByRole("timer")
+  ];
+  for (const [width, height, size] of [
+    [360, 720, 45],
+    [480, 270, 45],
+    [1000, 500, 72],
+    [1280, 720, 72],
+    // The width and the height both limit it.
+    [1920, 500, 72],
+    [1000, 1400, 72],
+    // The zoom of 200% divides the window by 2, and still enlarges the text:
+    // 72px twice is more than 96px and 120px.
+    [1920, 1080, 96],
+    [2560, 1440, 120],
+    [3840, 2160, 120]
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const text of room)
+      await expect(text).toHaveCSS("font-size", `${size}px`);
+    const icon = await page.locator("h1 svg").first().boundingBox();
+    expect(icon.height).toBeCloseTo(size, 0);
+  }
+
+  // The larger text does not push the timer out of the screen.
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(room[2]).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.body.scrollHeight)).toBe(1080);
+});
 
 test("offers nothing to save when only the time comes in the link", async ({
   page

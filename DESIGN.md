@@ -324,6 +324,11 @@ Rules:
   bold made by the browser, which closes the gaps in the letters.
 - **Timer with the size of the title.** It is the information the audience checks most and
   the one with the thinnest strokes. `tnum` keeps the digits from moving every second.
+- **`display`, `subtitle` and `timer` grow with the window**, always with the same size,
+  `--content-size` in `src/tokens.css`. The tokens above have the smallest one: 72px up to
+  1280×720, 96px in 1920×1080 and 120px from 2560×1440 on. The width and the height both limit it, so a
+  wide and short window does not overflow. They grow less than the window, so that a title of 100 characters
+  still fits in 1920×1080 and the zoom of the browser still enlarges them (WCAG 1.4.4).
 - **Minimum text of 16px**, including on phones.
 - **The tour sets `body` itself**, because it is created outside `#app`.
 
@@ -336,7 +341,8 @@ Single centered column. The spacing scale is 5, 10, 15, 25, 50 and 75px.
 
 - **Breakpoint:** only one, 600px (`max-width: 600px` is a phone).
 - **Home screen:** content centered on both axes; `2xl` between the message and the timer, down
-  to `lg` in a short window. A long title makes the page taller, and never covers the menu or the footer.
+  to `lg` in a short window. Above 72px, this gap and the ones of the title grow with the text.
+  A long title makes the page taller, and never covers the menu or the footer.
 - **Configuration:** column with 40% of the width (80% on phones), 10vh from the top; `md` between the
   fields, `lg` before and between the buttons (`sm` between them on phones). Language and theme share a
   row, except on phones. The buttons are visible without scrolling in 1280×720, also with the notice of a
@@ -437,6 +443,7 @@ Values that are still outside the tokens, and why.
 |---|---|---|
 | `#2A2E34` | `site.webmanifest`: `theme_color` and `background_color`; `theme-color` in `index.html` | stays: they do not read CSS. A unit test compares them with `background` |
 | `600px` | breakpoint in the `@media` rules | stays: CSS variables do not work there |
+| `clamp(72px, 24px + min(3.75vw, 6.67vh), 120px)` | `--content-size`: size of the title, subtitle and timer | stays: the format of the front matter only accepts a fixed size. A unit test compares its minimum with the tokens |
 | `100vh`, `20vh`, `10vh`, `40%`, `80%` | page height, space above the timer, configuration column | stay: they are the Layout rules |
 | `1em`, `2lh` and similar | icons that follow the text, editable text, two lines of a notice | stay: they are relative to a token |
 | `400`, `25`, `5` | `Tour.vue`: width, distance and corner of the balloon and highlight | stay: the script calculates the position with `tour-max-width`, `lg` and `rounded.md` |

@@ -13,7 +13,7 @@ Both scripts set `--openssl-legacy-provider` as a stopgap for webpack 4; it goes
 
 Google Analytics is optional and disabled by default. To enable it on the published site, create a repository variable named `ANALYTICS_ID` (_Settings > Secrets and variables > Actions > Variables_) with a GA4 measurement ID (`G-XXXXXXXXXX`); it takes effect on the next deploy. For local builds, set `VUE_APP_ANALYTICS` instead.
 
-When the ID is empty, nothing is loaded from or sent to Google Analytics. When it is set, each page load sends a page view to Google (page address and title, language, screen size, browser and operating system) and stores the `_ga` and `_ga_<ID>` cookies to tell visitors and sessions apart. Settings of the Google Analytics property may enable further events.
+When the ID is empty, nothing is loaded from or sent to Google Analytics. When it is set, each page load sends a page view to Google (page address and title, language, screen size, browser and operating system) and stores the `_ga` and `_ga_<ID>` cookies to tell visitors and sessions apart; a short note in the footer tells visitors about them. Settings of the Google Analytics property may enable further events.
 
 ## Contributing
 

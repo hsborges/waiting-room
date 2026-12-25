@@ -16,6 +16,10 @@ import {
 const SONG = "https://youtu.be/aaaaaaaaaaa";
 const NOTICE = MESSAGES.en.youtubeUnavailable;
 const MUSIC = "/waiting-room/audio/jazz_blues.mp3";
+// The worker of these tests is then not installed: no server listens. The tests
+// with a server, below, run in every engine.
+const NOT_ANSWERED =
+  "Playwright answers the requests of a service worker only in Chromium";
 
 test.use({ serviceWorkers: "allow" });
 test.skip(
@@ -125,8 +129,10 @@ const version = page => page.locator("html").getAttribute("data-version");
 
 test("opens every screen without a connection after the first visit", async ({
   page,
-  context
+  context,
+  browserName
 }) => {
+  test.skip(browserName !== "chromium", NOT_ANSWERED);
   const failures = [];
   page.on("requestfailed", request => {
     // Not Google Analytics, which the deploy has.
@@ -151,8 +157,10 @@ test("opens every screen without a connection after the first visit", async ({
 
 test("opens a link without a connection and never stores its address", async ({
   page,
-  context
+  context,
+  browserName
 }) => {
+  test.skip(browserName !== "chromium", NOT_ANSWERED);
   await visit(page, "./?title=Private");
   await disconnect(context);
   await page.goto("./?title=Algorithms&subtitle=Room%202");
@@ -166,8 +174,10 @@ test("opens a link without a connection and never stores its address", async ({
 
 test("stores the music only after its first use and answers its parts", async ({
   page,
-  context
+  context,
+  browserName
 }) => {
+  test.skip(browserName !== "chromium", NOT_ANSWERED);
   const size = fs.statSync("dist/audio/jazz_blues.mp3").size;
   const hasMusic = async () =>
     (await stored(page)).some(url => url.endsWith(MUSIC));
@@ -211,7 +221,8 @@ test("stores the music only after its first use and answers its parts", async ({
   expect(await ask(`bytes=${size}-`)).toEqual([416, `bytes */${size}`, 0]);
 });
 
-test("does not store YouTube", async ({ page }) => {
+test("does not store YouTube", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", NOT_ANSWERED);
   await visit(page);
   await saveSong(page, SONG);
   await expect(page.locator("iframe")).toHaveCount(1);
@@ -435,8 +446,10 @@ test.describe("with a YouTube song", () => {
 
   test("says that YouTube needs a connection and recovers", async ({
     page,
-    context
+    context,
+    browserName
   }) => {
+    test.skip(browserName !== "chromium", NOT_ANSWERED);
     const notice = page.getByText(NOTICE);
     const player = page.locator("iframe");
 

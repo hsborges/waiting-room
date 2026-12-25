@@ -1,5 +1,12 @@
 import { MESSAGES } from "../../src/messages.ts";
-import { axeViolations, expect, savedConfig, setTimer, test } from "./fixtures";
+import {
+  axeViolations,
+  expect,
+  pressTab,
+  savedConfig,
+  setTimer,
+  test
+} from "./fixtures";
 
 const SONG = "https://youtu.be/aaaaaaaaaaa";
 const DELAY = 500;
@@ -16,7 +23,7 @@ async function hover(page, locator) {
 
 async function tabTo(page, locator) {
   for (let i = 0; i < 20; i++) {
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     if (await locator.evaluate(element => element === document.activeElement))
       return;
   }

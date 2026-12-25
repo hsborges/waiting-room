@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import {
+  clipboard,
   denyCopy,
   expect,
   openConfig,
@@ -328,7 +329,7 @@ test.describe("in a tab with a countdown", () => {
 });
 
 test.describe("copy link", () => {
-  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+  test.use(clipboard);
 
   test("copies the form and the countdown", async ({ page }) => {
     await page.goto("./");
@@ -378,7 +379,7 @@ test.describe("copy link", () => {
 });
 
 test.describe("share", () => {
-  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+  test.use(clipboard);
 
   const share = page => button(page, "Share").click();
   // Where the system has a sharing sheet, which ends with an error or not.

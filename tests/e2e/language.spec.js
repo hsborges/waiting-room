@@ -1,5 +1,6 @@
 import { MESSAGES } from "../../src/messages.ts";
 import {
+  clipboard,
   denyCopy,
   expect,
   openConfig,
@@ -286,7 +287,7 @@ test("warns when the choice is not stored", async ({ page }) => {
 });
 
 test.describe("copy link", () => {
-  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+  test.use(clipboard);
 
   test("copies the default texts as they are on the screen", async ({
     page

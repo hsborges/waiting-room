@@ -56,6 +56,15 @@ Use Yarn 1; the lockfile is `yarn.lock`.
 
 The E2E tests are in `tests/e2e/` and run against the production build, without network access: `fixtures.js` serves `dist/` and simulates YouTube. Only the update tests of `offline.spec.js` start a local server, on a free port; the service worker is blocked in the other files. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call. `accessibility.spec.js` checks every screen with axe and walks through the flows with the keyboard alone: a new screen or control needs its case there.
 
+The `engines` job of [`gh-pages.yml`](.github/workflows/gh-pages.yml) runs the E2E tests in Firefox and WebKit, the engine of Safari, only when a tag is published, and the deploy waits for it. `yarn run check` and the PRs use only Chromium. To run the others on your machine, on the current `dist/`:
+
+```sh
+yarn playwright install firefox # or webkit, which also needs system libraries: see --with-deps
+yarn playwright test --browser=firefox
+```
+
+A test that needs what an engine does not have calls `test.skip` with the `browserName` and the reason, as late in the test as possible. It never skips in Chromium, nor because of a bug of the app, which is a known bug as above, with `test.fail` only in the engines that have it.
+
 The unit tests are in `tests/unit/` and run in Vitest with the configuration of `vite.config.mjs`, in Node, without a browser. Pure functions and stores are tested there; `tests/e2e/` keeps only what needs a browser.
 
 ## Conventions

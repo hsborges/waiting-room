@@ -44,8 +44,32 @@ jobs:
         with:
           path: dist
 
+  # The engines of Firefox and Safari. check.yml, and build here, only run Chromium.
+  engines:
+    # A manual run on a branch only builds
+    if: github.ref_type == 'tag' || inputs.tag
+    strategy:
+      # A failure in one does not hide the result of the other.
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - run: yarn install --frozen-lockfile
+      - run: yarn playwright install --with-deps ${{ matrix.browser }}
+      - run: yarn test:e2e --browser=${{ matrix.browser }}
+
   deploy:
-    needs: build
+    needs: [build, engines]
     # A manual run on a branch only builds
     if: github.ref_type == 'tag' || inputs.tag
     runs-on: ubuntu-latest

@@ -49,6 +49,8 @@ After each merge, the [`release`](.github/workflows/release.yml) workflow uses [
 3. [Checks the real YouTube player](#checking-the-youtube-player), which no automatic test covers.
 4. Merges the PR. The `release` workflow then creates the tag and the GitHub release and publishes the site.
 
+Before the deploy, the `engines` job runs the E2E tests in Firefox and WebKit, the engine of Safari, which no PR does. If one fails, the site is not published and the previous version stays. If the failure does not repeat, re-running the failed jobs is enough. If it is real, fix it in a PR and release a new version, because the tag already exists.
+
 If the deploy fails, re-run the failed jobs of that `release` run. If the tag exists but the deploy did not start, run it on the tag: `gh workflow run gh-pages.yml --ref vX.Y.Z`.
 
 ### Checking the YouTube player

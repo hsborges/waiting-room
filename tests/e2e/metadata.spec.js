@@ -94,7 +94,11 @@ test("lists in the sitemap only pages that answer 200", async ({ page }) => {
   }
 });
 
-test("has a manifest with a name and icons that load", async ({ page }) => {
+test("has a manifest with a name and icons that load", async ({
+  page,
+  browserName
+}) => {
+  test.skip(browserName !== "chromium", "Reads the manifest with CDP");
   await page.goto("./");
   const cdp = await page.context().newCDPSession(page);
   const { url, errors, data } = await cdp.send("Page.getAppManifest");

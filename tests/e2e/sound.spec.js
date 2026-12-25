@@ -1,5 +1,6 @@
 import {
   expect,
+  expectVolume,
   openConfig,
   openHome,
   pressOnVolume,
@@ -31,8 +32,13 @@ test("turns the sound on and off", async ({ page }) => {
 });
 
 test("downloads the audio only when the sound is turned on", async ({
-  page
+  page,
+  browserName
 }) => {
+  test.skip(
+    browserName === "webkit",
+    'This WebKit requests any audio, even with preload="none"'
+  );
   const requests = [];
   page.on("request", request => {
     if (request.url().endsWith(".mp3")) requests.push(request.url());
@@ -50,20 +56,18 @@ test("downloads the audio only when the sound is turned on", async ({
 });
 
 test("changes the volume and keeps it between screens", async ({ page }) => {
-  const audio = page.locator("audio");
-
   await page.goto("./");
   await toggleSound(page);
   await pressOnVolume(page, "ArrowLeft", 5);
-  await expect(audio).toHaveJSProperty("volume", 0.7);
+  await expectVolume(page, 0.7);
   await pressOnVolume(page, "ArrowRight", 2);
-  await expect(audio).toHaveJSProperty("volume", 0.72);
+  await expectVolume(page, 0.72);
 
   await openConfig(page);
   await expect(page.getByText("Options")).toBeVisible();
   await expectAudible(page, true);
   await pressOnVolume(page, "ArrowLeft");
-  await expect(audio).toHaveJSProperty("volume", 0.71);
+  await expectVolume(page, 0.71);
 });
 
 test("silences the sound when the volume reaches zero", async ({ page }) => {
@@ -272,7 +276,7 @@ test.describe("YouTube", () => {
     await expect(player).toHaveAttribute("data-volume", "70");
 
     await restoreDefaults(page);
-    await expect(audio).toHaveJSProperty("volume", 0.7);
+    await expectVolume(page, 0.7);
     await expect(audio).toHaveJSProperty("muted", true);
   });
 
@@ -316,7 +320,10 @@ test.describe("YouTube", () => {
       storageState: savedConfig({ song: VIDEO, showPlayer: true })
     });
 
-    test("moves with the mouse and with touch", async ({ page }) => {
+    test("moves with the mouse and with touch", async ({
+      page,
+      browserName
+    }) => {
       const player = page.locator("iframe");
       await page.goto("./");
       const start = await player.boundingBox();
@@ -338,6 +345,8 @@ test.describe("YouTube", () => {
       await page.mouse.move(x, y);
       await expectMoved(60, -40);
 
+      // After the part of the mouse, which runs in every engine.
+      test.skip(browserName !== "chromium", "Simulates the touch with CDP");
       const touch = await page.context().newCDPSession(page);
       const send = (type, ...touchPoints) =>
         touch.send("Input.dispatchTouchEvent", { type, touchPoints });

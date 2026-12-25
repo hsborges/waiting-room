@@ -12,6 +12,10 @@ module.exports = {
     // No server listens here: tests/e2e/fixtures.js answers from dist/.
     baseURL: "http://localhost/waiting-room/",
     // It would answer before the fixtures. Only offline.spec.js allows it.
-    serviceWorkers: "block"
+    serviceWorkers: "block",
+    launchOptions: {
+      // Only Firefox reads it: it has no permission to read the clipboard.
+      firefoxUserPrefs: { "dom.events.testing.asyncClipboard": true }
+    }
   }
 };

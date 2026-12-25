@@ -258,7 +258,8 @@ test.describe("in the first visit", () => {
     await expect(page.getByRole("dialog", { name: "Tour" })).toBeVisible();
     await page.clock.runFor(10000);
     await expectControls(page, true);
-    await page.keyboard.press("Escape");
+    // Not Esc, which in Firefox leaves the full screen and does not reach the page.
+    await page.getByRole("button", { name: "Skip" }).click();
     await page.mouse.click(300, 300);
     await page.clock.runFor(3000);
     await expectControls(page, false);
@@ -272,7 +273,14 @@ test.describe("on a touch screen of 360px", () => {
     viewport: { width: 360, height: 640 }
   });
 
-  test("the tap that shows the controls presses nothing", async ({ page }) => {
+  test("the tap that shows the controls presses nothing", async ({
+    page,
+    browserName
+  }) => {
+    test.skip(
+      browserName === "webkit",
+      "A phone with WebKit has no full screen"
+    );
     await page.goto("./");
     const sound = page.getByTestId("sound-toggle");
     await button(page).tap();

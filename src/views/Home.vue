@@ -4,6 +4,7 @@
       class="menu"
       show-volume
       show-share
+      show-fullscreen
       show-config
       @uncopied="uncopied = $event"
     />

@@ -126,6 +126,27 @@ html {
   position: relative;
 }
 
+// Set by MenuFullscreen.vue, in fullscreen without use. The rules of each control
+// that show it on hover are more specific.
+[data-idle] {
+  * {
+    cursor: none !important;
+  }
+
+  .menu,
+  .footer,
+  .controls,
+  .handle {
+    opacity: 0 !important;
+    pointer-events: none;
+    transition: opacity var(--motion-state-change);
+  }
+
+  .editable {
+    outline: none !important;
+  }
+}
+
 // Only for screen readers.
 .visually-hidden {
   position: absolute;

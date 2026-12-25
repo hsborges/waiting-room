@@ -418,7 +418,7 @@ Every control visible only on hover also appears on focus and touch.
 | **Secondary button** | `button-secondary`: no fill, with `button-secondary-border` | `button-secondary-hover`, with the border | same as hover | none | not applicable |
 | **Field** | `field`, label in `label` above | no change | focused: ring | `primary-disabled` background | `field-error-border` and a message in `body` with an icon, below the field |
 | **Theme** | native `select` in a `field`; previews the choice on the whole screen at once, and keeps it only on "Save" | no change | focused: ring | none | none |
-| **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen, or shares the room | none | none |
+| **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen, shares the room, or enters and leaves full screen | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
 | **Timer** | digits; the stopwatch only stays visible at `00:00`; at the end, a message in `subtitle` instead of the digits | shows stopwatch and pause | editing: native radios for duration or start time, their `field`s and confirm, and `button`s as wide as a field for 5, 10 and 15 minutes; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field; above the limit, also a message in `body` with an icon, below the fields |
 | **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message; without a connection, a message in `body` with an icon above the footer, even when hidden |
@@ -434,8 +434,9 @@ Every control visible only on hover also appears on focus and touch.
   sound, and stays until a new countdown, for up to 6 hours. A link whose time has passed has only its notice.
 - **Tooltip:** every control that only has an icon shows its accessible name in `tooltip`, with `src/components/Tooltip.vue`
   inside it: 500ms after the pointer starts to move over it, or when Tab reaches it. It never appears after a touch, or for a
-  click or a focus that the app moves, because the audience would see it. It stays until the pointer or the focus leaves, and
-  the first Esc closes only it. It goes above the control or, without room, below, inside the window and without animation.
+  click or a focus that the app moves, because the audience would see it. It stays until the pointer or the focus leaves or the
+  controls hide in full screen, and the first Esc closes only it. It goes above the control or, without room, below, inside
+  the window and without animation.
 - **Duration:** a preset starts the countdown at once, without confirming. The minutes and seconds accept
   more than 59, and the display converts them: 90 minutes become `01:30:00`.
 - **Link notice:** below the timer, when a link has just been opened: problems and the offer to save in
@@ -443,6 +444,11 @@ Every control visible only on hover also appears on focus and touch.
 - **Share:** between the volume and the options in the menu. It opens the sharing of the system; closing it shows nothing.
   Without it, "Link copied." appears in `body` to the left of the menu for 2s. If the copy fails, the link appears
   where the link notice does, with a `button` "Close", which gives the focus back to the menu.
+- **Full screen:** between the share and the options in the menu, only where the browser allows it, with the state in
+  its icon. After 3s without mouse, touch or keyboard, the menu, the footer, the controls of the timer and of the player
+  and the cursor leave the screen; the texts, the timer, the messages and the video stay. Any interaction brings
+  them back at once, and the tap that does it presses nothing. A control with the focus ring, the form of the timer, the tour,
+  the link notice and the error of a change not stored keep them. Outside full screen nothing hides.
 - **Player with the keyboard:** the arrow keys move it or change its width, from its two handles. Only
   "Show player", in the settings, hides it.
 - **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.

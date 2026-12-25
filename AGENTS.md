@@ -23,10 +23,12 @@ Vue 3 with Vite, Vue Router and Pinia, in TypeScript (strict) and SCSS. The test
 - `src/text.ts`: `MAX_TEXT_LENGTH`, the limit of the title and subtitle on every screen, `cleanText`, which turns typed or pasted text into a single line within it, and `filledTitle`, the only one that decides that an empty title is the default one.
 - `src/tokens.css`: the tokens of `DESIGN.md` as CSS variables, and the colors and background of each theme. `src/themes.ts` has the identifiers of the themes, whose names are in `src/messages.ts`. `App.vue` applies the one of the `theme` store, and the inline script of `index.html` applies the saved one before the first paint.
 - `src/time.ts`: converts between milliseconds and the hours, minutes and seconds of the timer, and gives the timer state for a start time (`timerUntil`). It has the longest time the timer accepts.
+- `src/wake-lock.ts`: `keepScreenOn`, which keeps the screen on while the `timer` store counts down and the tab is visible. `src/main.ts` starts it.
 - `src/guards.ts`: the type guards for what comes from outside the app.
 - `src/service-worker.ts`, published as `sw.js` without the types, and `src/updates.ts`: offline use and updates that do not interrupt a countdown. [`docs/service-worker.md`](docs/service-worker.md) has the rules and how to turn the worker off in an emergency. Never delete `sw.js` from the site.
 - `src/components/EditableText.vue`: the title and subtitle edited in place on the start screen, as plain text only.
 - `src/components/UnsavedDialog.vue`: asks what to do with the unsaved options. `Configure.vue` opens it before it leaves the screen or applies an update.
+- `src/components/MenuFullscreen.vue`: the fullscreen button, and `data-idle` in `<html>`, which hides the controls in fullscreen without use. The rules that hide them are in `src/App.vue`: a new control of the start screen goes there, and a new form or notice in its `IN_USE`.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `src/components/Icon.vue`: the only icons of the app, as SVG. A new one needs its path there.
 - `src/components/Tooltip.vue`: the visible name of a control that only has an icon. A new one needs it inside, with the text of its `aria-label`.

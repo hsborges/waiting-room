@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { PAGES } from "../metadata.mjs";
 import Home from "../views/Home.vue";
 
 const routes = [
@@ -19,7 +20,13 @@ const routes = [
   }
 ];
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
 });
+
+router.afterEach(({ name }) => {
+  document.title = PAGES[name].title;
+});
+
+export default router;

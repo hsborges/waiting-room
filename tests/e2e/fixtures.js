@@ -1,6 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
 import { test as base, expect } from "@playwright/test";
-import fs from "fs";
-import path from "path";
 
 const DIST = path.resolve("dist");
 const BASE_PATH = "/waiting-room/";

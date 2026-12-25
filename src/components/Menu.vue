@@ -27,14 +27,14 @@ export default {
   right: 0;
   top: 0;
 
-  * {
+  > * {
     display: flex;
     align-items: center;
     margin: 15px 5px 0 0;
     font-size: 1.15em;
   }
 
-  *:last-child {
+  > *:last-child {
     margin-right: 5px;
   }
 

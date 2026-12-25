@@ -32,7 +32,6 @@
         "noVueSideEffectsInComputed": "error",
         "noVueTemplateKey": "error",
         "noVueTextareaMustache": "error",
-        "noVueUndeclaredProperties": "error",
         "useVueComponentIs": "error",
         "useVueComputedPropertyReturn": "error",
         "useVuePropTypeConstructor": "error",

@@ -4,6 +4,7 @@ import {
   openConfig,
   openHome,
   pressOnVolume,
+  savedConfig,
   saveSong,
   test
 } from "./fixtures";
@@ -98,9 +99,7 @@ test.describe("YouTube", () => {
   const restoreDefaults = page =>
     page.getByText("Defaults", { exact: true }).click();
   const expectPlayers = (page, count) =>
-    expect
-      .poll(() => page.evaluate(() => window.YT && window.YT.players.size))
-      .toBe(count);
+    expect.poll(() => page.evaluate(() => window.YT?.players.size)).toBe(count);
 
   // Holds the API script until the returned function is called.
   async function holdApi(page) {
@@ -225,6 +224,61 @@ test.describe("YouTube", () => {
 
     await expectPlayers(page, 0);
     await expect(page.locator("iframe")).toHaveCount(0);
+  });
+
+  test.describe("player window", () => {
+    test.use({
+      hasTouch: true,
+      storageState: savedConfig({ song: VIDEO, showPlayer: true })
+    });
+
+    test("moves with the mouse and with touch", async ({ page }) => {
+      const player = page.locator("iframe");
+      await page.goto("./");
+      const start = await player.boundingBox();
+      // The strip above the video, where the move icon is.
+      const x = start.x + 100;
+      const y = start.y - 10;
+      const expectMoved = (dx, dy) =>
+        expect
+          .poll(() => player.boundingBox())
+          .toMatchObject({ x: start.x + dx, y: start.y + dy });
+
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      // Ends over the video, which would keep the events to itself.
+      await page.mouse.move(x + 60, y - 50, { steps: 5 });
+      await expectMoved(60, -50);
+      await page.mouse.move(x + 60, y - 40);
+      await page.mouse.up();
+      await page.mouse.move(x, y);
+      await expectMoved(60, -40);
+
+      const touch = await page.context().newCDPSession(page);
+      const send = (type, ...touchPoints) =>
+        touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+      await send("touchStart", { x: x + 60, y: y - 40 });
+      await send("touchMove", { x: x + 80, y: y - 60 });
+      await send("touchMove", { x: x + 100, y: y - 90 });
+      await send("touchEnd");
+      await expectMoved(100, -90);
+    });
+
+    test("changes the width without moving", async ({ page }) => {
+      const player = page.locator("iframe");
+      await page.goto("./");
+      const { x, y, width } = await player.boundingBox();
+      await player.hover();
+      await page.locator(".fa-arrows-alt-h").hover();
+      const right = x + width - 5;
+      await page.mouse.move(right, y + 165);
+      await page.mouse.down();
+      await page.mouse.move(right + 120, y + 100, { steps: 5 });
+      await page.mouse.up();
+      await expect
+        .poll(() => player.boundingBox())
+        .toMatchObject({ x, y, width: width + 120 });
+    });
   });
 
   for (const song of [

@@ -1,0 +1,230 @@
+<template>
+  <Teleport to="body">
+    <div class="overlay" :style="{ clipPath }"></div>
+    <div
+      ref="balloon"
+      :key="index"
+      class="tour"
+      :class="placement.side"
+      :style="placement.style"
+      role="dialog"
+      aria-describedby="tour-text"
+      tabindex="-1"
+      @keydown.esc="$emit('cancel')"
+      @keydown.left="back"
+      @keydown.right="next"
+      @keydown.tab="keepFocus"
+    >
+      <p id="tour-text">{{ steps[index].text }}</p>
+      <div class="buttons">
+        <button v-if="index > 0" type="button" class="secondary" @click="back">
+          Previous
+        </button>
+        <button type="button" @click="next">
+          {{ isLast ? "Close" : "Next" }}
+        </button>
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<script>
+const MAX_WIDTH = 400;
+const DISTANCE = 20;
+const RADIUS = 5;
+
+export default {
+  props: { steps: { type: Array, required: true } },
+  emits: ["complete", "cancel"],
+  data() {
+    return { index: 0, target: new DOMRect() };
+  },
+  computed: {
+    isLast() {
+      return this.index === this.steps.length - 1;
+    },
+    // The whole screen minus the target, which stays visible and clickable.
+    clipPath() {
+      const { x, y, width, height } = this.target;
+      const w = Math.max(0, width - 2 * RADIUS);
+      const h = Math.max(0, height - 2 * RADIUS);
+      const corner = (dx, dy) =>
+        `a${RADIUS} ${RADIUS} 0 0 1 ${dx * RADIUS} ${dy * RADIUS}`;
+      const hole = `M${x + RADIUS} ${y}h${w}${corner(1, 1)}v${h}${corner(-1, 1)}h${-w}${corner(-1, -1)}v${-h}${corner(1, -1)}z`;
+      return `path(evenodd, "M0 0H99999V99999H0z${hole}")`;
+    },
+    // Above or below the target, on the side with more room.
+    placement() {
+      const { clientWidth, clientHeight } = document.documentElement;
+      const { x, top, bottom, width } = this.target;
+      const balloonWidth = Math.min(MAX_WIDTH, clientWidth);
+      const center = x + width / 2;
+      const left = Math.min(
+        Math.max(0, center - balloonWidth / 2),
+        clientWidth - balloonWidth
+      );
+      const style = {
+        left: `${left}px`,
+        width: `${balloonWidth}px`,
+        "--arrow": `${center - left}px`
+      };
+
+      return clientHeight - bottom >= top
+        ? { side: "below", style: { ...style, top: `${bottom + DISTANCE}px` } }
+        : {
+            side: "above",
+            style: { ...style, bottom: `${clientHeight - top + DISTANCE}px` }
+          };
+    }
+  },
+  watch: {
+    index: { handler: "show", flush: "post" }
+  },
+  mounted() {
+    // The target also changes size, for example when its text is edited.
+    this.observer = new ResizeObserver(this.measure);
+    window.addEventListener("resize", this.measure);
+    window.addEventListener("scroll", this.measure, true);
+    this.show();
+  },
+  beforeUnmount() {
+    this.observer.disconnect();
+    window.removeEventListener("resize", this.measure);
+    window.removeEventListener("scroll", this.measure, true);
+  },
+  methods: {
+    element() {
+      return document.querySelector(this.steps[this.index].target);
+    },
+    measure() {
+      this.target = this.element().getBoundingClientRect();
+    },
+    show() {
+      this.observer.disconnect();
+      this.observer.observe(this.element());
+      this.element().scrollIntoView({ behavior: "smooth", block: "center" });
+      this.measure();
+      this.$refs.balloon.focus({ preventScroll: true });
+    },
+    back() {
+      if (this.index > 0) this.index--;
+    },
+    next() {
+      if (this.isLast) this.$emit("complete");
+      else this.index++;
+    },
+    keepFocus(event) {
+      const { balloon } = this.$refs;
+      const buttons = [...balloon.querySelectorAll("button")];
+      const [from, to] = event.shiftKey
+        ? [[balloon, buttons[0]], buttons.at(-1)]
+        : [[buttons.at(-1)], buttons[0]];
+      if (!from.includes(document.activeElement)) return;
+      event.preventDefault();
+      to.focus();
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  background: rgba(0, 0, 0, 0.5);
+  animation: enter 0.2s linear;
+}
+
+.tour {
+  position: fixed;
+  z-index: 9999;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border-radius: 5px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  color: #404040;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-align: center;
+  animation: enter 0.2s linear;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--arrow) - 8px);
+    width: 16px;
+    height: 16px;
+    background: inherit;
+    transform: rotate(45deg);
+  }
+
+  &.below::before {
+    top: -8px;
+  }
+
+  &.above::before {
+    bottom: -8px;
+  }
+
+  p {
+    position: relative;
+    margin: 0 0 0.75rem;
+    white-space: pre-line;
+  }
+
+  .buttons {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  button {
+    padding: 0.5rem 1.5rem;
+    border: none;
+    border-radius: 3px;
+    background: #3f434c;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:hover {
+      background: #2a2e34;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #3f434c;
+      outline-offset: 2px;
+    }
+
+    &.secondary {
+      background: #f1f2f3;
+      color: #404040;
+      font-weight: normal;
+
+      &:hover {
+        background: #d6d9db;
+      }
+    }
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .tour {
+    animation: none;
+  }
+}
+</style>

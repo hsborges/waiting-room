@@ -24,7 +24,7 @@ import { version } from "../../package.json";
 
 export default {
   data() {
-    return { version, analytics: Boolean(process.env.VUE_APP_ANALYTICS) };
+    return { version, analytics: Boolean(import.meta.env.VITE_ANALYTICS) };
   }
 };
 </script>

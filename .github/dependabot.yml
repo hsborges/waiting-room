@@ -1,6 +1,5 @@
 version: 2
 updates:
-  # npm fica de fora até a migração para Vite (#25), que remove a maior parte dos pacotes.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -12,3 +11,20 @@ updates:
       github-actions:
         patterns:
           - "*"
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      npm:
+        patterns:
+          - "*"
+        # Vem em um PR próprio: exige conferir as regras do biome.json (AGENTS.md).
+        exclude-patterns:
+          - "@biomejs/biome"
+        # As versões maiores também vêm em PRs próprios.
+        update-types:
+          - minor
+          - patch

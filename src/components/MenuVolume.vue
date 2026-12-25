@@ -9,6 +9,7 @@
       @click.prevent="toggle"
     >
       <Icon :name="muted || volume === 0 ? 'volume-mute' : 'volume-up'" />
+      <Tooltip :text="texts.sound" />
     </button>
     <input
       v-model.number="sliderValue"
@@ -24,11 +25,12 @@
 <script lang="ts">
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
+import Tooltip from "@/components/Tooltip.vue";
 import { useLanguageStore } from "@/store/modules/language";
 import { usePlayerStore } from "@/store/modules/player";
 
 export default {
-  components: { Icon },
+  components: { Icon, Tooltip },
   computed: {
     ...mapState(useLanguageStore, ["texts"]),
     ...mapState(usePlayerStore, ["muted", "volume"]),

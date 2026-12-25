@@ -30,7 +30,7 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 
 1. Open the [demo](https://hsborges.github.io/waiting-room/), which runs the latest published version.
 2. Click the gear in the top right corner, fill in _Title_, _Subtitle_ and, if you want, _Song_, choose a _Theme_, and click _Save_. The house icon takes you back to the room.
-3. Click the gear next to the countdown, enter a duration or choose _Start time_, and confirm. The start time uses the time zone of your device; a time that has already passed today counts down to tomorrow.
+3. Click the stopwatch next to the countdown, enter a duration or choose _Start time_, and confirm. The start time uses the time zone of your device; a time that has already passed today counts down to tomorrow.
 4. Click the speaker to turn on the sound, which starts off.
 5. Share your screen in the meeting, with audio if you are using music.
 

@@ -168,6 +168,12 @@ components:
   menu-item:
     textColor: "{colors.on-background}"
     size: "{spacing.control-height}"
+  tooltip:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.on-secondary}"
+    typography: "{typography.body}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.xs} {spacing.sm}"
   volume-rail:
     backgroundColor: "{colors.outline}"
     rounded: "{rounded.full}"
@@ -249,7 +255,7 @@ original. New backgrounds must be dark, low in detail and pass the same contrast
 - **`on-background`**: all text, icons and dividers over the background.
 - **`primary`** and variations: configuration buttons. `#CACBCC` is opaque, so its
   contrast does not depend on the background.
-- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour and of the dialog.
+- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour and of the dialog. `secondary` is also the background of the tooltip.
 - **`surface`**, **`on-surface`**, **`on-surface-variant`**: fields, tour balloon and dialog.
 - **`outline`**: volume rail and hover of the editable texts. **`error`**: border of an invalid field, only over `surface`.
 - **`overlay`**: darkens the screen during the tour and behind the dialog.
@@ -398,7 +404,7 @@ Every control visible only on hover also appears on focus and touch.
 | **Theme** | native `select` in a `field`; applies on "Save" | no change | focused: ring | none | none |
 | **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen, or shares the room | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
-| **Timer** | digits; the gear only stays visible at `00:00`; at the end, a message in `subtitle` instead of the digits | shows gear and pause | editing: native radios for duration or start time, their `field`s and confirm, and `button`s as wide as a field for 5, 10 and 15 minutes; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field; above the limit, also a message in `body` with an icon, below the fields |
+| **Timer** | digits; the stopwatch only stays visible at `00:00`; at the end, a message in `subtitle` instead of the digits | shows stopwatch and pause | editing: native radios for duration or start time, their `field`s and confirm, and `button`s as wide as a field for 5, 10 and 15 minutes; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field; above the limit, also a message in `body` with an icon, below the fields |
 | **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message; without a connection, a message in `body` with an icon above the footer, even when hidden |
 | **Tour** | `tour`, `tour-button`, `tour-button-secondary` | `-hover` variations | same as hover | none | none |
 
@@ -409,6 +415,10 @@ Every control visible only on hover also appears on focus and touch.
 - **End of the countdown:** "Starting now" takes the place of the digits, because `00:00` is also a timer
   that never started, and one text reads better from a distance than two. It does not move, blink or
   sound, and stays until a new countdown, for up to 6 hours. A link whose time has passed has only its notice.
+- **Tooltip:** every control that only has an icon shows its accessible name in `tooltip`, with `src/components/Tooltip.vue`
+  inside it: 500ms after the pointer starts to move over it, or when Tab reaches it. It never appears after a touch, or for a
+  click or a focus that the app moves, because the audience would see it. It stays until the pointer or the focus leaves, and
+  the first Esc closes only it. It goes above the control or, without room, below, inside the window and without animation.
 - **Duration:** a preset starts the countdown at once, without confirming. The minutes and seconds accept
   more than 59, and the display converts them: 90 minutes become `01:30:00`.
 - **Link notice:** below the timer, when a link has just been opened: problems and the offer to save in
@@ -433,7 +443,8 @@ Every control visible only on hover also appears on focus and touch.
 ### Iconography
 
 Font Awesome Free 5, solid style; brands only for GitHub and YouTube. Control icons use `icon`; the ones in
-the title follow the text size. Do not mix icon families.
+the title follow the text size. Do not mix icon families. The gear is only for
+the options, and the stopwatch only for the countdown.
 
 ## Do's and Don'ts
 

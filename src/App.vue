@@ -119,6 +119,11 @@ html {
   outline-offset: var(--spacing-stroke);
 }
 
+// Where its tooltip is placed.
+:is(a, button)[aria-label] {
+  position: relative;
+}
+
 // Only for screen readers.
 .visually-hidden {
   position: absolute;

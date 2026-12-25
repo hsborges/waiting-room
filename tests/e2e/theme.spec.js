@@ -1,6 +1,7 @@
 import { THEMES } from "../../src/themes";
 import {
   axeViolations,
+  denyCopy,
   expect,
   openConfig,
   openHome,
@@ -157,6 +158,9 @@ for (const theme of THEMES) {
       await page.goto("./?song=youtu.be/aaaaaaaaaaa&startsAt=invalid");
       await expect(button(page, "Close")).toBeVisible();
       await expect(page.getByText("YouTube is not available")).toBeVisible();
+      await denyCopy(page);
+      await button(page, "Share").click();
+      await expect(page.getByText("Could not copy")).toBeVisible();
       await check();
       await page.clock.runFor(3000);
       await expect(button(page, "Next")).toBeVisible();

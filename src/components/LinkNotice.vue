@@ -12,6 +12,14 @@
     </button>
     <button type="button" @click="close">{{ texts.close }}</button>
   </div>
+  <div v-if="uncopied" class="link-notice">
+    <p role="alert">
+      {{ texts.notCopied }} <span class="link">{{ uncopied }}</span>
+    </p>
+    <button type="button" @click="$emit('closeUncopied')">
+      {{ texts.close }}
+    </button>
+  </div>
 </template>
 
 <script lang="ts">
@@ -22,7 +30,9 @@ import { useLinkStore } from "@/store/modules/link";
 
 export default {
   components: { Icon },
-  emits: ["save"],
+  // The link that the browser did not let the page copy, or empty.
+  props: { uncopied: { type: String, default: "" } },
+  emits: ["save", "closeUncopied"],
   computed: {
     ...mapState(useLanguageStore, ["texts"]),
     ...mapState(useLinkStore, ["active", "open", "problems"])
@@ -39,9 +49,17 @@ export default {
 
 <style lang="scss" scoped>
 .link-notice {
+  padding: var(--spacing-lg) var(--spacing-md) 0;
+
   p {
     margin: 0 0 var(--spacing-sm);
     font: var(--font-body);
+  }
+
+  // The screen does not let its texts be selected. One click selects it all.
+  .link {
+    overflow-wrap: anywhere;
+    user-select: all;
   }
 
   button {

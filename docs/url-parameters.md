@@ -77,7 +77,9 @@ https://hsborges.github.io/waiting-room/?title=Algorithms%20class&startsAt=2026-
 - **The saved settings do not change.** The room of the link lasts until its tab is closed, also after a reload, and the start screen offers to save it. _Save_, there or in the settings, replaces the saved settings.
 - **An invalid parameter is ignored** with a message on the start screen, and the others still work.
 - **`startsAt` replaces the countdown of the tab.** With a time that is invalid, has passed or is more than 25 hours away, the timer stays at `00:00` and a message says why. A link opened too early must be opened again later.
-- **The parameters leave the address bar.** Google Analytics and YouTube receive the address of the page, so the app removes the parameters before loading them. To get the link again, use _Copy link_ in the settings. A reload keeps the room and what was changed after opening it, such as a paused countdown.
+- **The parameters leave the address bar.** Google Analytics and YouTube receive the address of the page, so the app removes the parameters before loading them. To get the link again, use _Share_ on the start screen or _Copy link_ in the settings. A reload keeps the room and what was changed after opening it, such as a paused countdown.
 - **The music does not start by itself.** The person turns on the sound.
 
-_Copy link_ copies what the form shows, saved or not, including a default text in the current language, with `startsAt` only while a countdown is running.
+_Share_, in the menu of the start screen, shares the room on the screen: it opens the sharing of the system or, where the browser has none, copies the link.
+
+_Copy link_, in the settings, copies what the form shows, saved or not, including a default text in the current language, with `startsAt` only while a countdown is running. The rules for the default texts and `startsAt` are the same for _Share_.

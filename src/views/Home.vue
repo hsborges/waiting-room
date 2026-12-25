@@ -1,6 +1,12 @@
 <template>
   <main class="home">
-    <Menu class="menu" show-volume show-config />
+    <Menu
+      class="menu"
+      show-volume
+      show-share
+      show-config
+      @uncopied="uncopied = $event"
+    />
     <div class="message">
       <h1 class="header">
         <Icon name="microphone" />
@@ -20,7 +26,11 @@
     </div>
     <SaveError v-if="saveFailed" />
     <Timer class="timer" />
-    <LinkNotice @save="saveLink" />
+    <LinkNotice
+      :uncopied="uncopied"
+      @save="saveLink"
+      @close-uncopied="closeUncopied"
+    />
     <Tour
       v-if="showTour"
       :steps="tourSteps"
@@ -59,6 +69,7 @@ export default {
     return {
       showTour: false,
       saveFailed: false,
+      uncopied: "",
       tourTimeout: undefined as number | undefined,
       errorTimeout: undefined as number | undefined
     };
@@ -95,6 +106,10 @@ export default {
     saveLink() {
       useLinkStore().accept();
       this.save({});
+    },
+    closeUncopied() {
+      this.uncopied = "";
+      document.querySelector<HTMLElement>("[data-testid=share]")?.focus();
     },
     closeTour(days: number) {
       this.showTour = false;
@@ -158,10 +173,6 @@ export default {
 
   .save-error {
     padding: 0 var(--spacing-md);
-  }
-
-  .link-notice {
-    padding: var(--spacing-lg) var(--spacing-md) 0;
   }
 
   .timer {

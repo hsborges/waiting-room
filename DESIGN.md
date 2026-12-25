@@ -389,7 +389,7 @@ Every control visible only on hover also appears on focus and touch.
 | **Button** | `button` | `button-hover` | `button-active` | `button-disabled`, `not-allowed` cursor; applies during "Saved" | not applicable; the error stays on the field |
 | **Field** | `field`, label in `label` above | no change | focused: ring | `primary-disabled` background | `field-error-border` and a message in `body` with an icon, below the field |
 | **Theme** | native `select` in a `field`; applies on "Save" | no change | focused: ring | none | none |
-| **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen | none | none |
+| **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen, or shares the room | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
 | **Timer** | digits; the gear only stays visible at `00:00` | shows gear and pause | editing: native radios for duration or start time, their `field`s and confirm; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field |
 | **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message; without a connection, a message in `body` with an icon above the footer, even when hidden |
@@ -399,6 +399,9 @@ Every control visible only on hover also appears on focus and touch.
   the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
 - **Link notice:** below the timer, when a link has just been opened: problems and the offer to save in
   `body`, and `button`s "Save" and "Close". It stays until the user answers and does not return on a reload.
+- **Share:** between the volume and the options in the menu. It opens the sharing of the system; closing it shows nothing.
+  Without it, "Link copied." appears in `body` to the left of the menu for 2s. If the copy fails, the link appears
+  where the link notice does, with a `button` "Close", which gives the focus back to the menu.
 - **Player with the keyboard:** the arrow keys move it or change its width, from its two handles. Only
   "Show player", in the settings, hides it.
 - **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.

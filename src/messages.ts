@@ -94,11 +94,10 @@ const LANGUAGES = {
 
     tour: "Tour",
     tourMessage:
-      "Welcome! Meeting waiting room is a simple app to you share your screen while the meeting not starts ...\n\nHey, you can change this text by clicking on it \\o/",
-    tourTimer:
-      "...\nyou can configure a countdown timer with a duration or a start time\n...",
+      "Welcome! Meeting Waiting Room is a simple app for you to share your screen until the meeting starts.\n\nYou can change this text by clicking on it \\o/",
+    tourTimer: "Here you set the timer, by duration or by start time.",
     tourMenu:
-      "... turn sound on/off and change the default configuration (including sound). Enjoy it!",
+      "Finally, turn the sound on or off and change the room options, including the song. Enjoy!",
     previous: "Previous",
     next: "Next",
     close: "Close",

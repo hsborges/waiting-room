@@ -16,6 +16,8 @@ test.each(Object.keys(MESSAGES))("%s has every text", language => {
   expect(keys(MESSAGES[language]).sort()).toEqual(keys(MESSAGES.en).sort());
   for (const [key, text] of flatten(MESSAGES[language])) {
     expect(text, key).toEqual(expect.stringMatching(/\S/));
+    // No loose ellipsis, as in "not started ..." or "... turn it on".
+    expect(text, key).not.toMatch(/(^|\s)(\.{3}|…)/);
   }
 });
 

@@ -7,6 +7,7 @@ import {
   savedConfig,
   saveSong
 } from "./fixtures";
+import { version } from "../../package.json";
 
 const DEFAULTS = { title: "Meeting", subtitle: "Starting soon" };
 const CUSTOM = { title: "Algorithms", subtitle: "Back in 5 minutes" };
@@ -30,6 +31,11 @@ test("navigates between home and config", async ({ page }) => {
 
   await page.goBack();
   await expect(page.getByText("Options")).toBeVisible();
+});
+
+test("shows the version of package.json in the footer", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByText(`v${version}`, { exact: true })).toBeVisible();
 });
 
 test("saves the config and keeps it after a reload", async ({ page }) => {

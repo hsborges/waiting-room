@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": ["*.js", "*.mjs", "*.json", "index.html", "src/**", "tests/**"]
+  },
+  "formatter": { "indentStyle": "space" },
+  "javascript": {
+    "formatter": { "arrowParentheses": "asNeeded", "trailingCommas": "none" }
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": { "enabled": true, "selfCloseVoidElements": "always" }
+  },
+  "linter": {
+    "domains": { "vue": "recommended" },
+    "rules": {
+      "a11y": {
+        "noStaticElementInteractions": "off",
+        "useKeyWithClickEvents": "off",
+        "useMediaCaption": "off"
+      },
+      "complexity": {
+        "noExtraBooleanCast": "error",
+        "noUselessCatch": "error"
+      },
+      "correctness": { "noUndeclaredVariables": "error" },
+      "style": { "useVueMultiWordComponentNames": "off" },
+      "suspicious": { "noEmptyBlockStatements": "error" },
+      "nursery": {
+        "noVueAsyncComputed": "error",
+        "noVueSideEffectsInComputed": "error",
+        "noVueTemplateKey": "error",
+        "noVueTextareaMustache": "error",
+        "noVueUndeclaredProperties": "error",
+        "useVueComponentIs": "error",
+        "useVueComputedPropertyReturn": "error",
+        "useVuePropTypeConstructor": "error",
+        "useVueRenderReturn": "error",
+        "useVueVOnExact": "error",
+        "useVueValidDefaultProp": "error",
+        "useVueValidVModel": "error",
+        "useVueValidVShow": "error",
+        "useVueValidVSlot": "error"
+      }
+    }
+  }
+}

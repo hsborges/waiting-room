@@ -30,6 +30,12 @@ test.describe("parseYoutubeLink", () => {
     [`https://www.youtube.com/playlist?list=${LIST}`, "", LIST],
     [`https://www.youtube.com/watch?list=${LIST}`, "", LIST],
     [`https://www.youtube.com/embed/videoseries?list=${LIST}`, "", LIST],
+    // Without a scheme.
+    [`youtube.com/watch?v=${VIDEO}`, VIDEO, ""],
+    [` www.youtube.com/watch?v=${VIDEO}&u=https://example.com `, VIDEO, ""],
+    [`youtu.be/${VIDEO}`, VIDEO, ""],
+    [`m.youtube.com/shorts/${VIDEO}`, VIDEO, ""],
+    [`www.youtube.com/playlist?list=${LIST}`, "", LIST],
     // The private and the malformed lists are left out.
     [`https://www.youtube.com/watch?v=${VIDEO}&list=WL`, VIDEO, ""],
     [`https://www.youtube.com/watch?v=${VIDEO}&list=${LIST}%22%3E`, VIDEO, ""]
@@ -54,7 +60,17 @@ test.describe("parseYoutubeLink", () => {
     `javascript:alert(1)//www.youtube.com/watch?v=${VIDEO}`,
     `data:text/html,https://www.youtube.com/watch?v=${VIDEO}`,
     `ftp://www.youtube.com/watch?v=${VIDEO}`,
-    `www.youtube.com/watch?v=${VIDEO}`,
+    `javascript:www.youtube.com/watch?v=${VIDEO}`,
+    // Without a scheme.
+    `youtube.com.example.com/watch?v=${VIDEO}`,
+    `notyoutube.com/watch?v=${VIDEO}`,
+    `youtu.be.example.com/${VIDEO}`,
+    `www.youtube.com@example.com/watch?v=${VIDEO}`,
+    `user@www.youtube.com/watch?v=${VIDEO}`,
+    `user:password@www.youtube.com/watch?v=${VIDEO}`,
+    `www.youtube.com:8443/watch?v=${VIDEO}`,
+    `youtu.be:8443/${VIDEO}`,
+    "youtube.com/watch?v=short",
     // Other pages and identifiers.
     "https://www.youtube.com/",
     "https://youtu.be/",
@@ -75,7 +91,9 @@ test.describe("parseYoutubeLink", () => {
     "",
     null,
     undefined,
-    {}
+    {},
+    // Stored text can be any JSON, even one that String() rejects.
+    { toString: null, valueOf: null }
   ]) {
     test(`refuses ${JSON.stringify(link)}`, () => {
       expect(parseYoutubeLink(link)).toBeNull();
@@ -117,6 +135,23 @@ test("removes the song when the field is empty", async ({ page }) => {
   await saveSong(page, "");
   await expect(page.locator("audio")).toHaveCount(1);
   await expect(page.locator("iframe")).toHaveCount(0);
+});
+
+test.describe("with a song without a scheme already saved", () => {
+  test.use({
+    storageState: savedConfig({ song: `www.youtube.com/watch?v=${VIDEO}` })
+  });
+
+  test("keeps playing it", async ({ page }) => {
+    await page.goto("./");
+    await expect(page.locator("iframe")).toHaveAttribute(
+      "src",
+      new RegExp(`/embed/${VIDEO}\\b`)
+    );
+    await openConfig(page);
+    await expect(page.getByTestId("song")).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
 });
 
 for (const song of ["not a link", `https://example.com/?v=${VIDEO}`, 5]) {

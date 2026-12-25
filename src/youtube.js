@@ -7,6 +7,7 @@ const HOSTS = [
   "youtube-nocookie.com",
   "www.youtube-nocookie.com"
 ];
+const SCHEME = /^[a-z][a-z\d+.-]*:/i;
 const VIDEO_ID = /^[\w-]{11}$/;
 // Two capitals for the type (PL, UU, OL, RD...). Leaves out WL and LL, the
 // private lists, which the player cannot open.
@@ -27,7 +28,9 @@ function videoOf({ host, pathname, searchParams }) {
 export function parseYoutubeLink(link) {
   let url;
   try {
-    url = new URL(link);
+    const text = String(link).trim();
+    // Many people paste the address without the scheme.
+    url = new URL(SCHEME.test(text) ? text : `https://${text}`);
   } catch {
     return null;
   }

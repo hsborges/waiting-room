@@ -31,7 +31,7 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 
 Good to know:
 
-- In _Song_, use a YouTube link that contains `v=` (video) or `list=` (playlist). Short links, such as `youtu.be`, do not work yet ([#33](https://github.com/hsborges/waiting-room/issues/33)).
+- In _Song_, paste the link of a YouTube video or playlist. The `watch`, `youtu.be`, `shorts`, `embed`, `live` and `playlist` formats work, with or without `https://`.
 - You can also click the title or subtitle and edit it in place, but that change is lost when you switch screens or reload the page.
 - Reloading the page resets the countdown.
 

@@ -27,7 +27,7 @@ jobs:
       - run: yarn install
       - run: yarn build
         env:
-          VUE_APP_ANALYTICS: "UA-175118189-1"
+          VUE_APP_ANALYTICS: ${{ vars.ANALYTICS_ID }}
 
       - name: deploy
         uses: peaceiris/actions-gh-pages@v3

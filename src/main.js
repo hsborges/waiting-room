@@ -10,9 +10,12 @@ import VueYoutube from "vue-youtube";
 
 Vue.config.productionTip = false;
 
-Vue.use(VueGtag, {
-  config: { id: process.env.VUE_APP_ANALYTICS }
-});
+if (process.env.VUE_APP_ANALYTICS) {
+  Vue.use(VueGtag, {
+    // gtag.js throws when params is undefined
+    config: { id: process.env.VUE_APP_ANALYTICS, params: {} }
+  });
+}
 Vue.use(VueShepherd);
 Vue.use(VueCookies);
 Vue.use(VueYoutube);

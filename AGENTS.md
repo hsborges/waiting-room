@@ -21,6 +21,7 @@ Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 - `src/link.js`: `parseLink`, the only reader of URL parameters, and `buildLink`, which creates the link. The format is in [`docs/url-parameters.md`](docs/url-parameters.md), whose examples the tests run. `src/store/index.js` takes the parameters out of the address before the router, Analytics and YouTube read it. The settings of a link stay in the `waiting-room-link` key of `sessionStorage` while the `link` store is `active`, and reach `localStorage` only after its `accept`.
 - `src/text.js`: `MAX_TEXT_LENGTH`, the limit of the title and subtitle on every screen, and `cleanText`, which turns typed or pasted text into a single line within it.
 - `src/time.js`: converts between milliseconds and the hours, minutes and seconds of the timer, and gives the timer state for a start time (`timerUntil`). It has the longest time the timer accepts.
+- `src/service-worker.js`, published as `sw.js`, and `src/updates.js`: offline use and updates that do not interrupt a countdown. [`docs/service-worker.md`](docs/service-worker.md) has the rules and how to turn the worker off in an emergency. Never delete `sw.js` from the site.
 - `src/components/EditableText.vue`: the title and subtitle edited in place on the start screen, as plain text only.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `src/components/Icon.vue`: the only icons of the app, as SVG. A new one needs its path there.
@@ -44,7 +45,7 @@ Use Yarn 1; the lockfile is `yarn.lock`.
 | `yarn audit:check` | Fail on a high or critical advisory without a valid exception. Needs network access, so it is not part of `yarn run check`; CI runs it when the dependencies change and every day. See [`SECURITY.md`](SECURITY.md#dependency-audit) |
 | `yarn lighthouse` | Build and measure `/` and `/config` with Lighthouse, the same as the `lighthouse` job in CI. Takes about two minutes and needs Chrome and port 4015 free, so it is not part of `yarn run check` |
 
-The E2E tests are in `tests/e2e/` and run against the production build, without a server or network access: `fixtures.js` serves `dist/` and simulates YouTube. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call. `accessibility.spec.js` checks every screen with axe and walks through the flows with the keyboard alone: a new screen or control needs its case there.
+The E2E tests are in `tests/e2e/` and run against the production build, without network access: `fixtures.js` serves `dist/` and simulates YouTube. Only the update tests of `offline.spec.js` start a local server, on a free port; the service worker is blocked in the other files. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call. `accessibility.spec.js` checks every screen with axe and walks through the flows with the keyboard alone: a new screen or control needs its case there.
 
 The unit tests are in `tests/unit/` and run in Vitest with the configuration of `vite.config.mjs`, in Node, without a browser. Pure functions and stores are tested there; `tests/e2e/` keeps only what needs a browser.
 

@@ -21,6 +21,7 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 - Texts, music and language saved in your own browser.
 - Interface in English and Portuguese: it follows the browser, and _Language_, in the settings, changes it.
 - Guided tour on the first visit.
+- Installable, and opens without a connection after the first visit.
 
 ## How to use
 
@@ -36,6 +37,7 @@ Good to know:
 - You can also click the title or subtitle and edit it in place. Enter or clicking elsewhere saves the change, and Esc cancels it. To leave a text empty, use the settings.
 - _Copy link_, in the settings, copies a link that opens the room with the same texts, song and countdown. Opening it does not change the settings saved in the browser. Do not put personal data in it: links stay in histories and logs. The format, for people and agents that create links, is in [`docs/url-parameters.md`](docs/url-parameters.md).
 - An AI agent opened in a copy of this repository can create that link from your calendar, or from the title and time you give it: ask it to prepare the waiting room. It shows you the content first and does not send the link to anyone.
+- Without a connection, everything works except YouTube; the track that comes with the app needs to have played once before. A new version never interrupts a countdown: when one is ready, _Update_ appears in the settings.
 - Reloading the page keeps the countdown, running or paused. Each tab has its own countdown, and closing the tab discards it.
 
 ## Development

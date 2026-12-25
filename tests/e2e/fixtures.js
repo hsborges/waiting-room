@@ -104,3 +104,14 @@ export async function pressOnVolume(page, key, times = 1) {
   const slider = page.getByRole("slider", { name: "Volume" });
   for (let i = 0; i < times; i++) await slider.press(key);
 }
+
+// As the browser describes a new version that waits, without a service worker.
+export const simulateUpdate = page =>
+  page.addInitScript(() => {
+    const waiting = Object.assign(new EventTarget(), {
+      postMessage: () => undefined
+    });
+    const registration = { active: {}, waiting };
+    navigator.serviceWorker.register = async () =>
+      Object.assign(new EventTarget(), registration);
+  });

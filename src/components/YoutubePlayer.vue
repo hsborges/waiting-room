@@ -1,7 +1,11 @@
 <template>
+  <p v-if="unavailable" class="unavailable" role="status">
+    <Icon name="exclamation-circle" />
+    {{ texts.youtubeUnavailable }}
+  </p>
   <div
     class="content"
-    :class="{ hidden: !showPlayer }"
+    :class="{ hidden: !showPlayer || unavailable }"
     :style="{ translate: `${left}px ${top}px`, width: `${width}px` }"
     @pointerdown.left="startDrag"
     @pointermove="drag"
@@ -42,10 +46,16 @@ let api;
 
 function loadApi() {
   if (!api) {
-    api = new Promise(resolve => {
+    api = new Promise((resolve, reject) => {
       window.onYouTubeIframeAPIReady = () => resolve(window.YT);
       const script = document.createElement("script");
       script.src = "https://www.youtube.com/iframe_api";
+      script.onerror = () => {
+        // The next call tries again.
+        api = null;
+        script.remove();
+        reject(new Error("The YouTube API did not load."));
+      };
       document.head.appendChild(script);
     });
   }
@@ -57,18 +67,32 @@ export default {
   components: { Icon },
   props: { video: { type: Object, required: true } },
   data() {
-    return { left: 0, top: 0, width: 200, STEP };
+    return {
+      left: 0,
+      top: 0,
+      width: 200,
+      STEP,
+      offline: false,
+      failed: false
+    };
   },
   mounted() {
-    this.createPlayer();
+    window.addEventListener("online", this.updateConnection);
+    window.addEventListener("offline", this.updateConnection);
+    this.updateConnection();
   },
   beforeUnmount() {
+    window.removeEventListener("online", this.updateConnection);
+    window.removeEventListener("offline", this.updateConnection);
     this.destroyPlayer();
   },
   computed: {
     ...mapState(usePlayerStore, ["playing", "muted", "volume"]),
     ...mapState(useConfigStore, ["showPlayer"]),
     ...mapState(useLanguageStore, ["texts"]),
+    unavailable() {
+      return this.offline || this.failed;
+    },
     playerVars() {
       const list = this.video.listId;
       const vars = { loop: 1, controls: 1 };
@@ -109,8 +133,22 @@ export default {
       this.left += step[0];
       this.top += step[1];
     },
+    updateConnection() {
+      this.offline = !navigator.onLine;
+      // A player that was already working continues by itself.
+      if (this.offline || this.ready) return;
+      this.destroyPlayer();
+      this.createPlayer();
+    },
     async createPlayer() {
-      const YT = await loadApi();
+      let YT;
+      try {
+        YT = await loadApi();
+        this.failed = false;
+      } catch {
+        this.failed = true;
+        return;
+      }
       // While the API loaded, the component may have been destroyed or a newer
       // call may have created the player.
       if (!this.$refs.container || this.player) return;
@@ -173,6 +211,8 @@ export default {
       this.send(value ? "playVideo" : "mute");
     },
     muted(value) {
+      // A connection may fail and return without the browser noticing.
+      if (this.failed && !value) this.createPlayer();
       this.send(value ? "mute" : "unMute");
     },
     volume(value) {
@@ -226,6 +266,17 @@ export default {
       opacity: 1;
     }
   }
+}
+
+.unavailable {
+  margin: 0;
+  padding: 10px 25px 0;
+  text-align: center;
+  font:
+    16px / 1.3 Avenir,
+    Helvetica,
+    Arial,
+    sans-serif;
 }
 
 .hidden {

@@ -1,5 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, savedConfig, saveSong, setTimer, test } from "./fixtures";
+import {
+  expect,
+  savedConfig,
+  saveSong,
+  setTimer,
+  simulateUpdate,
+  test
+} from "./fixtures";
 
 const VIDEO = "https://youtu.be/aaaaaaaaaaa";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -104,6 +111,24 @@ for (const width of [1280, 360]) {
       await button(page, "Save").click();
       await page.locator("iframe").hover();
       expect(await violations(page)).toEqual([]);
+    });
+
+    test("on the notice that YouTube is not available", async ({ page }) => {
+      await page.route("https://www.youtube.com/iframe_api", route =>
+        route.abort()
+      );
+      await page.goto("./");
+      await saveSong(page, VIDEO);
+      await expect(page.getByText("YouTube is not available")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test("on the settings with a new version", async ({ page }) => {
+      await simulateUpdate(page);
+      await page.goto("./config");
+      await expect(button(page, "Update")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+      await tabTo(page, button(page, "Update"));
     });
 
     test.describe("in the first visit", () => {

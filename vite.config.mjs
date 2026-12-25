@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
@@ -100,6 +100,38 @@ export function renderSitemap(pages) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("")}</urlset>\n`;
 }
 
+// In an emergency, src/service-worker-off.js: see docs/service-worker.md.
+const SERVICE_WORKER = "src/service-worker.js";
+
+// A cache of the service worker: its files, each with its integrity, and a name
+// that changes with them.
+function describeCache(dir, name, patterns) {
+  const hash = data => createHash("sha256").update(data).digest("base64");
+  const files = Object.fromEntries(
+    globSync(patterns, { cwd: dir })
+      .sort()
+      .map(file => [file, `sha256-${hash(readFileSync(`${dir}/${file}`))}`])
+  );
+  return { name: `waiting-room:${name}:${hash(JSON.stringify(files))}`, files };
+}
+
+function renderServiceWorker(dir) {
+  const build = {
+    // Everything that a screen needs, which the first visit stores.
+    app: describeCache(dir, "app", [
+      "**/*.html",
+      "assets/*",
+      "fonts/*.woff2",
+      "favicon-*.png",
+      "site.webmanifest"
+    ]),
+    // Stored after the first use.
+    music: describeCache(dir, "music", ["audio/*"])
+  };
+  const code = readFileSync(SERVICE_WORKER, "utf8");
+  return `self.BUILD = ${JSON.stringify(build)};\n${code}`;
+}
+
 let analytics;
 
 // GitHub Pages only knows files: without its own file, /config answers 404 and
@@ -124,6 +156,8 @@ const pages = {
     write("404.html", PAGES.NotFound);
 
     writeFileSync(`${dir}/sitemap.xml`, renderSitemap(Object.values(PAGES)));
+    // Last, because it has the hash of the other files.
+    writeFileSync(`${dir}/sw.js`, renderServiceWorker(dir));
   }
 };
 

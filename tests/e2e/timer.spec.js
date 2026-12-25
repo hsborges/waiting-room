@@ -91,6 +91,15 @@ test("clears the timer when the fields are empty", async ({ page }) => {
   await expect(ended(page)).toHaveCount(0);
 });
 
+test("clears the message of the end", async ({ page }) => {
+  await setTimer(page, "00", "20");
+  await page.clock.runFor(30000);
+  await expect(ended(page)).toBeVisible();
+  await setTimer(page, "", "");
+  await expectTime(page, "00:00");
+  await expect(ended(page)).toHaveCount(0);
+});
+
 for (const value of ["-1", "1.5"]) {
   test(`does not start with the invalid value ${value}`, async ({ page }) => {
     await setTimer(page, value, "30");

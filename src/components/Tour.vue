@@ -11,13 +11,18 @@
       :aria-label="texts.tour"
       aria-describedby="tour-text"
       tabindex="-1"
-      @keydown.esc="$emit('cancel')"
-      @keydown.left="back"
-      @keydown.right="next"
       @keydown.tab="keepFocus"
     >
       <p id="tour-text">{{ steps[index].text }}</p>
       <div class="buttons">
+        <button
+          v-if="!isLast"
+          type="button"
+          class="secondary skip"
+          @click="$emit('cancel')"
+        >
+          {{ texts.skip }}
+        </button>
         <button v-if="index > 0" type="button" class="secondary" @click="back">
           {{ texts.previous }}
         </button>
@@ -87,7 +92,15 @@ export default {
       };
 
       return clientHeight - bottom >= top
-        ? { side: "below", style: { ...style, top: `${bottom + DISTANCE}px` } }
+        ? {
+            side: "below",
+            style: {
+              ...style,
+              top: `${bottom + DISTANCE}px`,
+              // Up when it does not fit, or a short window would cut the buttons.
+              translate: `0 min(0px, ${clientHeight - bottom - DISTANCE}px - 100%)`
+            }
+          }
         : {
             side: "above",
             style: { ...style, bottom: `${clientHeight - top + DISTANCE}px` }
@@ -102,14 +115,20 @@ export default {
     this.observer = new ResizeObserver(this.measure);
     window.addEventListener("resize", this.measure);
     window.addEventListener("scroll", this.measure, true);
+    // Not on the balloon, which loses the focus after a click outside it.
+    window.addEventListener("keydown", this.press);
     this.previousFocus = document.activeElement;
     this.show();
   },
   beforeUnmount() {
-    if (this.previousFocus instanceof HTMLElement) this.previousFocus.focus();
+    const { previousFocus } = this;
+    if (previousFocus instanceof HTMLElement && previousFocus !== document.body)
+      previousFocus.focus();
+    else document.querySelector("main")?.focus();
     this.observer?.disconnect();
     window.removeEventListener("resize", this.measure);
     window.removeEventListener("scroll", this.measure, true);
+    window.removeEventListener("keydown", this.press);
   },
   methods: {
     element() {
@@ -138,6 +157,20 @@ export default {
     next() {
       if (this.isLast) this.$emit("complete");
       else this.index++;
+    },
+    press(event: KeyboardEvent) {
+      const { target, key } = event;
+      // The texts, the form of the timer and the player use these keys too.
+      if (
+        event.defaultPrevented ||
+        (target instanceof Element && target.closest("[contenteditable], form"))
+      )
+        return;
+      if (key === "Escape") this.$emit("cancel");
+      // The arrows change the volume in its slider.
+      else if (target instanceof HTMLInputElement) return;
+      else if (key === "ArrowLeft") this.back();
+      else if (key === "ArrowRight") this.next();
     },
     keepFocus(event: KeyboardEvent) {
       const balloon = this.$refs.balloon as HTMLElement;
@@ -211,6 +244,7 @@ export default {
   }
 
   button {
+    min-height: var(--spacing-control-height);
     padding: var(--spacing-sm) var(--spacing-lg);
     border: none;
     border-radius: var(--rounded-sm);
@@ -236,6 +270,15 @@ export default {
       &:hover {
         background: var(--color-secondary-container-hover);
       }
+    }
+
+    &.skip {
+      margin-right: auto;
+    }
+
+    // The three buttons fit in one row.
+    @media (max-width: 600px) {
+      padding: var(--spacing-sm) var(--spacing-md);
     }
   }
 }

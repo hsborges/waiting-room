@@ -1,3 +1,4 @@
+import { MESSAGES } from "../../src/messages.ts";
 import { expect, test } from "./fixtures";
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -49,13 +50,150 @@ test("moves through the tour with the keyboard and leaves with Escape", async ({
 
   // The focus does not leave the balloon.
   const next = page.getByRole("button", { name: "Next" });
-  await page.keyboard.press("Tab");
-  await expect(next).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(next).toBeFocused();
+  const skip = page.getByRole("button", { name: "Skip" });
+  for (const button of [skip, next, skip]) {
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+  }
 
   await page.keyboard.press("Escape");
   await expect(page.getByText("Welcome!")).toBeHidden();
   const [cookie] = await page.context().cookies();
   expect(cookie).toMatchObject({ name: "tour", value: "1", path: "/" });
 });
+
+test("skips the tour in any step but the last", async ({ page }) => {
+  await page.clock.install();
+  const skip = page.getByRole("button", { name: "Skip" });
+  for (const step of [0, 1]) {
+    await page.context().clearCookies();
+    await page.goto("./");
+    await page.clock.runFor(3000);
+    await expect(page.getByText("Welcome!")).toBeVisible();
+    for (let i = 0; i < step; i++) await page.keyboard.press("ArrowRight");
+    await skip.click();
+    await expectNoTour(page);
+    await expect(page.getByRole("main")).toBeFocused();
+    const [cookie] = await page.context().cookies();
+    expect(cookie).toMatchObject({ name: "tour", value: "1", path: "/" });
+  }
+
+  await page.context().clearCookies();
+  await page.goto("./");
+  await page.clock.runFor(3000);
+  await expect(skip).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: "Close" })).toBeVisible();
+  await expect(skip).toHaveCount(0);
+});
+
+test("keeps the keys working after a click outside the balloon", async ({
+  page
+}) => {
+  await page.clock.install();
+  await page.goto("./");
+  await page.clock.runFor(3000);
+  const welcome = page.getByText("Welcome!");
+  const dialog = page.getByRole("dialog");
+  const clickOutside = async () => {
+    await page.mouse.click(5, 300);
+    await expect(dialog).not.toBeFocused();
+  };
+  await expect(welcome).toBeVisible();
+  await clickOutside();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("Here you set the timer")).toBeVisible();
+  await expect(dialog).toBeFocused();
+  await clickOutside();
+  await page.keyboard.press("ArrowLeft");
+  await expect(welcome).toBeVisible();
+  await clickOutside();
+  await page.keyboard.press("Escape");
+  await expectNoTour(page);
+});
+
+test("leaves the keys to the controls in use during the tour", async ({
+  page
+}) => {
+  await page.clock.install();
+  await page.goto("./");
+  await page.clock.runFor(3000);
+  const welcome = page.getByText("Welcome!");
+  const title = page.getByRole("textbox", { name: "Title", exact: true });
+  await expect(welcome).toBeVisible();
+
+  await title.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("AB");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("-");
+  await page.keyboard.press("ArrowRight");
+  await expect(title).toHaveText("MeetingA-B");
+  await page.keyboard.press("Escape");
+  await expect(title).toHaveText("Meeting");
+  await expect(welcome).toBeVisible();
+
+  await page.keyboard.press("ArrowRight");
+  const timerStep = page.getByText("Here you set the timer");
+  await expect(timerStep).toBeVisible();
+  await page.getByRole("button", { name: "Set timer" }).press("Enter");
+  await expect(page.getByLabel("Minutes")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Minutes")).toHaveCount(0);
+  await expect(timerStep).toBeVisible();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("turn the sound on or off")).toBeVisible();
+  await page.getByRole("button", { name: "Sound" }).click();
+  const slider = page.getByRole("slider", { name: "Volume" });
+  const volume = await slider.inputValue();
+  await slider.press("ArrowLeft");
+  expect(await slider.inputValue()).not.toBe(volume);
+  await expect(page.getByText("turn the sound on or off")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expectNoTour(page);
+});
+
+test.describe("in a short window", () => {
+  test.use({ locale: "pt-BR", viewport: { width: 1000, height: 500 } });
+
+  test("keeps the buttons inside it", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("./");
+    await page.clock.runFor(3000);
+    await expect(
+      page.getByRole("button", { name: MESSAGES.pt.skip })
+    ).toBeInViewport({ ratio: 1 });
+  });
+});
+
+for (const [language, locale] of [
+  ["en", "en-US"],
+  ["pt", "pt-BR"]
+]) {
+  test.describe(`on a phone, in ${language}`, () => {
+    test.use({ locale, viewport: { width: 360, height: 640 }, hasTouch: true });
+
+    test("fits the three buttons in one row", async ({ page }) => {
+      const texts = MESSAGES[language];
+      await page.clock.install();
+      await page.goto("./");
+      await page.clock.runFor(3000);
+      await page.getByRole("button", { name: texts.next }).tap();
+      const boxes = [];
+      for (const name of [texts.skip, texts.previous, texts.next]) {
+        boxes.push(await page.getByRole("button", { name }).boundingBox());
+      }
+      const [skip, , next] = boxes;
+      const text = await page.locator("#tour-text").boundingBox();
+      expect(new Set(boxes.map(({ y }) => y)).size).toBe(1);
+      expect(skip.x).toBeGreaterThanOrEqual(text.x);
+      expect(next.x + next.width).toBeLessThanOrEqual(text.x + text.width);
+      for (const { height } of boxes) expect(height).toBeGreaterThanOrEqual(44);
+      await page.getByRole("button", { name: texts.skip }).tap();
+      await expectNoTour(page);
+    });
+  });
+}

@@ -18,8 +18,8 @@
       ref="resizer"
       type="button"
       :aria-label="texts.resizePlayer"
-      @keydown.left="resize(width - STEP)"
-      @keydown.right="resize(width + STEP)"
+      @keydown.left.prevent="resize(width - STEP)"
+      @keydown.right.prevent="resize(width + STEP)"
     >
       <Icon name="arrows-alt-h" />
     </button>

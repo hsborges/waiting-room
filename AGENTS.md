@@ -91,7 +91,7 @@ The [`pr-title`](.github/workflows/pr-title.yml) workflow checks the PR title in
 - `dist/index.html` keeps `lang`, `viewport`, `title`, `description` and the `og:` tags.
 - If `/` or `/config` changes, the PR includes the Lighthouse scores before and after, with the mobile profile, or states "não medido" (not measured). No category may drop without a justification.
 
-The `lighthouse` job measures `/` and `/config` in every PR, with the mobile profile and the median of 5 runs. The scores are in the job summary and the reports in its `lighthouse` artifact.
+The `lighthouse` job measures `/` and `/config` in every PR, except one that changes only Markdown, `.agents/` or `tests/`, with the mobile profile and the median of 5 runs. The scores are in the job summary and the reports in its `lighthouse` artifact.
 
 | Category | Target |
 |---|---|

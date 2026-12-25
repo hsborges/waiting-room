@@ -62,8 +62,8 @@ The commands, targets and rules are in [`AGENTS.md`](../../../AGENTS.md) ("Comma
 
 6. **Measure again** with step 1, into `<dir>/after`, on the same machine and in the same conditions, and repeat the comparison of step 2. The fix holds only if:
 
-   - the audit passes, or its metric improved in most runs;
-   - no other category dropped on any route;
+   - the audit passes, or its metric improved in most runs. Compare the metric, such as `.audits["largest-contentful-paint"].numericValue`, and not only the score, which can change group by chance (see [Local and CI](#local-and-ci));
+   - no other category dropped on any route, beyond the variation of Performance;
    - the page still looks and works the same, including keyboard use and accessible names, and `yarn run check` passes.
 
    Otherwise, undo it and report what happened. If a score improved, update the baseline as `AGENTS.md` says, with the values from CI and not the local ones.
@@ -84,7 +84,7 @@ Then run the command of step 2 on `<dir>/ci`.
 | Difference | Cause | What to trust |
 |---|---|---|
 | Accessibility, Best Practices or SEO | Not noise: these do not depend on speed. The code, the Chrome version or a local variable differs, such as `VUE_APP_ANALYTICS` in an `.env` file, which CI does not set | Find the cause before continuing |
-| Performance of `/`, with some runs far below the others | Network: when Google Fonts answers late, the text painted with the font becomes the LCP | The median, never one run |
+| Performance of `/`, with runs in two groups far apart | Network: when Google Fonts answers late, the text painted with the font becomes the LCP. If it happens in most runs, the median falls to the lower group | Neither median alone: see which group each run is in by its LCP. Within the tolerance, it is the same result |
 | Performance, a few points in all runs | Machine: another CPU, or load during the measurement, seen as a low or uneven CPU benchmark. It mostly changes TBT | Differences within the tolerance mean the same result |
 | Performance beyond the tolerance | Load, a slow network or different code | Measure again on an idle machine; if it remains, CI |
 

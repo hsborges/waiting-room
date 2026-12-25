@@ -1,5 +1,6 @@
 import { createPinia } from "pinia";
 import { useConfigStore } from "./modules/config";
+import { useTimerStore } from "./modules/timer";
 
 const STORAGE_KEY = "waiting-room";
 // Used before Pinia, with the same format. It is only read, never changed or
@@ -13,9 +14,13 @@ const CONFIG_TYPES = {
   showPlayer: "boolean"
 };
 
-function read(key) {
+// The picker stops at 59:59. A longer time left is a changed value or clock.
+const MAX_TIME_LEFT = 60 * 60 * 1000;
+
+// `storage` is a name because reading a blocked storage from `window` throws.
+function read(storage, key, module) {
   try {
-    return JSON.parse(localStorage.getItem(key))?.config;
+    return JSON.parse(window[storage].getItem(key))?.[module];
   } catch {
     // Blocked storage or invalid JSON: the same as nothing saved.
   }
@@ -30,23 +35,47 @@ function valid(saved) {
   );
 }
 
-const pinia = createPinia();
-const config = useConfigStore(pinia);
+// Keeps only a timer that has not ended, paused or counting down.
+function validTimer({ endsAt, remaining }) {
+  const inRange = left => left > 0 && left <= MAX_TIME_LEFT;
 
-function save() {
+  if (Number.isFinite(remaining) && inRange(remaining)) return { remaining };
+  if (Number.isFinite(endsAt) && inRange(endsAt - Date.now())) {
+    return { endsAt };
+  }
+  return {};
+}
+
+function save(storage, store) {
   try {
-    const value = JSON.stringify({ config: config.$state });
-    localStorage.setItem(STORAGE_KEY, value);
+    const value = JSON.stringify({ [store.$id]: store.$state });
+    window[storage].setItem(STORAGE_KEY, value);
   } catch (error) {
-    console.warn("The settings last only until the page is closed.", error);
+    console.warn("The changes last only until the page is closed.", error);
   }
 }
 
-const saved = read(STORAGE_KEY);
-const legacy = saved ? undefined : read(LEGACY_KEY);
+const pinia = createPinia();
+
+const config = useConfigStore(pinia);
+const saveConfig = () => save("localStorage", config);
+const saved = read("localStorage", STORAGE_KEY, "config");
+const legacy = saved ? undefined : read("localStorage", LEGACY_KEY, "config");
 
 config.$patch(valid(saved ?? legacy));
-if (legacy) save();
-config.$subscribe(save);
+if (legacy) saveConfig();
+config.$subscribe(saveConfig);
+
+// In sessionStorage, which survives a reload, each tab has its own timer.
+const timer = useTimerStore(pinia);
+const saveTimer = () => save("sessionStorage", timer);
+const savedTimer = read("sessionStorage", STORAGE_KEY, "timer");
+
+if (savedTimer) {
+  timer.$patch(validTimer(savedTimer));
+  // Also drops what was not valid, so a clock change does not bring it back.
+  saveTimer();
+}
+timer.$subscribe(saveTimer);
 
 export default pinia;

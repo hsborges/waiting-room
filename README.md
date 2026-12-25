@@ -33,7 +33,7 @@ Good to know:
 
 - In _Song_, paste the link of a YouTube video or playlist. The `watch`, `youtu.be`, `shorts`, `embed`, `live` and `playlist` formats work, with or without `https://`.
 - You can also click the title or subtitle and edit it in place, but that change is lost when you switch screens or reload the page.
-- Reloading the page resets the countdown.
+- Reloading the page keeps the countdown, running or paused. Each tab has its own countdown, and closing the tab discards it.
 
 ## Development
 

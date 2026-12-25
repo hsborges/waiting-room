@@ -1,14 +1,7 @@
-import {
-  expect,
-  expectKnownBug,
-  openConfig,
-  openHome,
-  setTimer,
-  test
-} from "./fixtures";
+import { expect, openConfig, openHome, setTimer, test } from "./fixtures";
 
-const expectTime = (page, time, expectation = expect) =>
-  expectation(page.getByText(time, { exact: true })).toBeVisible();
+const expectTime = (page, time) =>
+  expect(page.getByText(time, { exact: true })).toBeVisible();
 
 async function togglePause(page, time) {
   // The button only shows up while the pointer is over the timer.
@@ -116,8 +109,29 @@ test("stays paused after changing screens", async ({ page }) => {
   await openHome(page);
   await expect(page.getByText("Starting soon")).toBeVisible();
 
-  test.fail(true, "#30: the pause is lost and the countdown goes on");
-  await expectTime(page, "01:20", expectKnownBug);
+  await expectTime(page, "01:20");
   await page.clock.runFor(5000);
-  await expectTime(page, "01:20", expectKnownBug);
+  await expectTime(page, "01:20");
+});
+
+test("resumes after a long pause on another screen", async ({ page }) => {
+  await setTimer(page, "01", "30");
+  await page.clock.runFor(10500);
+  await togglePause(page, "01:20");
+  await openConfig(page);
+  await expect(page.getByText("Options")).toBeVisible();
+  // Longer than the time left.
+  await page.clock.runFor(120000);
+  await openHome(page);
+
+  await togglePause(page, "01:20");
+  await page.clock.runFor(10500);
+  await expectTime(page, "01:10");
+
+  // The new end time also survives a change of screen.
+  await openConfig(page);
+  await expect(page.getByText("Options")).toBeVisible();
+  await page.clock.runFor(10000);
+  await openHome(page);
+  await expectTime(page, "01:00");
 });

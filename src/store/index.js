@@ -17,10 +17,10 @@ const CONFIG_TYPES = {
 // The picker stops at 59:59. A longer time left is a changed value or clock.
 const MAX_TIME_LEFT = 60 * 60 * 1000;
 
-// `storage` is a name because reading a blocked storage from `window` throws.
+// `storage` is a name because reading a blocked storage from `globalThis` throws.
 function read(storage, key, module) {
   try {
-    return JSON.parse(window[storage].getItem(key))?.[module];
+    return JSON.parse(globalThis[storage].getItem(key))?.[module];
   } catch {
     // Blocked storage or invalid JSON: the same as nothing saved.
   }
@@ -49,7 +49,7 @@ function validTimer({ endsAt, remaining }) {
 function save(storage, store) {
   try {
     const value = JSON.stringify({ [store.$id]: store.$state });
-    window[storage].setItem(STORAGE_KEY, value);
+    globalThis[storage].setItem(STORAGE_KEY, value);
   } catch (error) {
     console.warn("The changes last only until the page is closed.", error);
   }

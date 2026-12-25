@@ -1,13 +1,22 @@
 <template>
   <div class="timer">
-    <div v-if="showPicker" class="time-picker">
-      <VueTimepicker v-model="timePicker" format="mm:ss" lazy />
-      <i
-        class="fas fa-check"
-        data-testid="timer-confirm"
-        @click="showPicker = !showPicker"
-      ></i>
-    </div>
+    <form
+      v-if="showPicker"
+      class="time-picker"
+      @submit.prevent="showPicker = !showPicker"
+    >
+      <label>
+        Minutes
+        <input ref="minutes" v-model="minutes" type="number" min="0" max="59" />
+      </label>
+      <label>
+        Seconds
+        <input v-model="seconds" type="number" min="0" max="59" />
+      </label>
+      <button aria-label="Confirm timer" data-testid="timer-confirm">
+        <i class="fas fa-check"></i>
+      </button>
+    </form>
     <div v-else class="display">
       <VueCountdown
         ref="countdown"
@@ -41,16 +50,17 @@
 
 <script>
 import VueCountdown from "@chenfengyuan/vue-countdown";
-import VueTimepicker from "vue2-timepicker";
-import "vue2-timepicker/dist/VueTimepicker.css";
+
+const pad = value => `${value}`.padStart(2, "0");
 
 export default {
-  components: { VueCountdown, VueTimepicker },
+  components: { VueCountdown },
   data() {
     return {
       showPicker: false,
       paused: false,
-      timePicker: "00:00",
+      minutes: "00",
+      seconds: "00",
       timeLeft: null
     };
   },
@@ -61,7 +71,7 @@ export default {
   },
   computed: {
     hasTimeLeft() {
-      return this.timePicker !== "00:00";
+      return this.minutes > 0 || this.seconds > 0;
     }
   },
   methods: {
@@ -73,11 +83,12 @@ export default {
       return props;
     },
     countdownProgress(value) {
-      const format = v => `${v}`.padStart(2, "0");
-      this.timePicker = `${format(value.minutes)}:${format(value.seconds)}`;
+      this.minutes = pad(value.minutes);
+      this.seconds = pad(value.seconds);
     },
     clear() {
-      this.timePicker = "00:00";
+      this.minutes = "00";
+      this.seconds = "00";
     }
   },
   watch: {
@@ -87,11 +98,16 @@ export default {
     },
     showPicker(value) {
       if (!value) {
-        const [minutes, seconds] = this.timePicker
-          .split(":")
-          .map(v => parseInt(v, 10));
-        this.timeLeft = ((minutes || 0) * 60 + (seconds || 0)) * 1000;
+        // An empty field counts as zero.
+        this.minutes = pad(Number(this.minutes));
+        this.seconds = pad(Number(this.seconds));
+        this.timeLeft = (this.minutes * 60 + Number(this.seconds)) * 1000;
         this.$store.commit("timer/update", Date.now() + this.timeLeft);
+      } else {
+        this.$nextTick(() => {
+          this.$refs.minutes.focus();
+          this.$refs.minutes.select();
+        });
       }
     }
   }
@@ -109,13 +125,48 @@ export default {
   }
 
   .time-picker {
-    font-size: 0.6em;
+    align-items: flex-end;
 
-    i.fas {
-      position: absolute;
-      margin-left: 8.75em;
-      font-size: 0.75em;
+    label {
+      flex-direction: column;
+      align-items: stretch;
+      margin-right: 10px;
+      font: 24px/1 "Iceland", cursive;
+    }
+
+    input {
+      box-sizing: border-box;
+      width: 75px;
+      height: 44px;
+      margin-top: 5px;
+      padding: 0 10px;
+      border: 2px solid #ffffff;
+      border-radius: 3px;
+      background-color: #ffffff;
+      color: #000000;
+      font: 16px/1.3 Avenir, Helvetica, Arial, sans-serif;
+
+      &:invalid {
+        border-color: #cc0033;
+      }
+    }
+
+    button {
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font-size: 24px;
       cursor: pointer;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
     }
   }
 
@@ -154,6 +205,10 @@ export default {
 @media screen and (max-width: 600px) {
   .timer {
     font-size: 0.9em;
+
+    .time-picker label {
+      font-size: 20px;
+    }
 
     .display {
       i.fas {

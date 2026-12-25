@@ -73,25 +73,14 @@ export async function saveSong(page, song) {
   await page.getByText("Save", { exact: true }).click();
 }
 
-// --- Fields whose component will be replaced: only these helpers change. ---
-
-// vue2-timepicker (#22)
 export async function setTimer(page, minutes, seconds) {
   await page.getByTestId("timer-settings").click();
-  await page.getByRole("textbox").click();
-  const lists = page.getByRole("list");
-  await lists
-    .nth(0)
-    .getByText(minutes, { exact: true })
-    .click();
-  await lists
-    .nth(1)
-    .getByText(seconds, { exact: true })
-    .click();
-  // The open list covers the page: a click outside closes it.
-  await page.mouse.click(5, 5);
+  await page.getByLabel("Minutes").fill(minutes);
+  await page.getByLabel("Seconds").fill(seconds);
   await page.getByTestId("timer-confirm").click();
 }
+
+// --- Fields whose component will be replaced: only these helpers change. ---
 
 // vue-slider-component (#24)
 export async function pressOnVolume(page, key, times = 1) {

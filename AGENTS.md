@@ -10,7 +10,7 @@ Meeting Waiting Room is a waiting room for virtual meetings and classes: title, 
 
 Vue 2 with Vue CLI 4 (webpack 4), Vue Router and Vuex, in JavaScript and SCSS.
 
-- `src/main.js`: registers the plugins (Google Analytics, tour, cookies and YouTube) and mounts the app.
+- `src/main.js`: registers the plugins (Google Analytics, tour and cookies) and mounts the app.
 - `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode.
 - `src/store/modules/`: `config` (texts and music), `player` (sound) and `timer` (meeting start time). Only `config` is persisted, in `localStorage`.
 - `src/App.vue`: keeps the player outside the routes. Uses `YoutubePlayer` when `config.song` is set; otherwise, `MusicPlayer`.

@@ -101,3 +101,4 @@ Found a vulnerability? Do not open an issue: follow [`SECURITY.md`](SECURITY.md)
 ## License
 
 [MIT](LICENSE.md).
+

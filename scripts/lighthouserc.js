@@ -5,7 +5,7 @@ const origin = "http://localhost:4015";
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: "node lighthouse-server.js",
+      startServerCommand: "node scripts/lighthouse-server.js",
       startServerReadyPattern: "Serving dist",
       url: Object.keys(baseline).map(route => origin + route),
       numberOfRuns: 5

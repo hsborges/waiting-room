@@ -62,7 +62,7 @@ To fix a finding, in this order:
 
 1. Update or remove the dependency. Yarn 1 keeps old transitive versions: delete the entry of the package from `yarn.lock` and run `yarn install`.
 2. If the parent package does not accept a fixed version, use `resolutions` in `package.json`, and say in the PR when to remove it.
-3. If there is no fix, or it does not apply here, add an exception to `audit-exceptions.json`, in a PR that the review approves:
+3. If there is no fix, or it does not apply here, add an exception to `scripts/audit-exceptions.json`, in a PR that the review approves:
 
    ```json
    [{ "id": "GHSA-xxxx-xxxx-xxxx", "reason": "Why it is acceptable here", "expires": "YYYY-MM-DD" }]

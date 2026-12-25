@@ -1,4 +1,4 @@
-import { MESSAGES } from "../../src/messages.js";
+import { MESSAGES } from "../../src/messages.ts";
 import { expect, openConfig, openHome, simulateUpdate, test } from "./fixtures";
 
 const { en, pt } = MESSAGES;

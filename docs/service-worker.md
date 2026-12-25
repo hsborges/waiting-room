@@ -1,6 +1,6 @@
 # Service worker
 
-It lets the app open without a connection after the first visit and be installed. `src/service-worker.js` is the worker, which the build publishes as `sw.js` with the list of files; `src/updates.js` registers it and applies the updates. The development server does not use it.
+It lets the app open without a connection after the first visit and be installed. `src/service-worker.ts` is the worker, which the build publishes as `sw.js` with the list of files; `src/updates.ts` registers it and applies the updates. The development server does not use it.
 
 ## What it stores
 
@@ -21,13 +21,13 @@ The browser looks for one each time the page opens, stores it, and keeps the ope
 
 - when all the tabs of the app are closed;
 - right away, with a reload, if nobody has touched the page, there is no countdown running, no notice of a link is open and no other tab has the app;
-- when the user clicks the button of the options that has the text `update` of `src/messages.js`. The countdown continues after the reload. Other tabs in use are not reloaded and keep the code of their version.
+- when the user clicks the button of the options that has the text `update` of `src/messages.ts`. The countdown continues after the reload. Other tabs in use are not reloaded and keep the code of their version.
 
 ## Emergency: turn it off
 
 A worker with a flaw keeps answering from the cache of whoever has already visited the site. **Deleting `sw.js`, or publishing a version from before it, does not remove the worker**: the browser keeps the old one when the file is missing.
 
-1. In `vite.config.mjs`, change `SERVICE_WORKER` to `"src/service-worker-off.js"`. That worker deletes our caches and removes itself.
+1. In `vite.config.mjs`, change `SERVICE_WORKER` to `"src/service-worker-off.ts"`. That worker deletes our caches and removes itself.
 2. Open a `fix` PR and publish it with a [release](../CONTRIBUTING.md#releases). The tests of `tests/e2e/offline.spec.js` skip themselves in that build.
 3. Check that `https://hsborges.github.io/waiting-room/sw.js` has the new content. The server may take 10 minutes to deliver it.
 

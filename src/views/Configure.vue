@@ -14,7 +14,7 @@
               id="language"
               data-testid="language"
               :value="language"
-              @change="setLanguage($event.target.value)"
+              @change="setLanguage(($event.target as HTMLSelectElement).value)"
             >
               <option
                 v-for="({ languageName }, code) in MESSAGES"
@@ -47,7 +47,7 @@
             data-testid="title"
             :value="config.title ?? texts.defaultTitle"
             :maxlength="MAX_TEXT_LENGTH"
-            @input="config.title = $event.target.value"
+            @input="config.title = ($event.target as HTMLInputElement).value"
           />
         </div>
       </div>
@@ -60,7 +60,7 @@
             data-testid="subtitle"
             :value="config.subtitle ?? texts.defaultSubtitle"
             :maxlength="MAX_TEXT_LENGTH"
-            @input="config.subtitle = $event.target.value"
+            @input="config.subtitle = ($event.target as HTMLInputElement).value"
           />
         </div>
       </div>
@@ -73,7 +73,7 @@
             data-testid="song"
             v-model="config.song"
             :aria-invalid="songError"
-            :aria-describedby="songError ? 'song-error' : null"
+            :aria-describedby="songError ? 'song-error' : undefined"
             @input="songError = false"
           />
           <Icon name="youtube" />
@@ -144,11 +144,12 @@
   </main>
 </template>
 
-<script>
+<script lang="ts">
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
 import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
+import { isKeyOf } from "@/guards";
 import { buildLink } from "@/link";
 import { MESSAGES } from "@/messages";
 import { configSaved } from "@/store";
@@ -163,7 +164,8 @@ import { THEMES } from "@/themes";
 import { applyUpdate } from "@/updates";
 import { parseYoutubeLink } from "@/youtube";
 
-const isInvalid = song => Boolean(song) && !parseYoutubeLink(song);
+const isInvalid = (song: string | null) =>
+  Boolean(song) && !parseYoutubeLink(song);
 
 export default {
   components: { Icon, Menu, SaveError },
@@ -193,7 +195,8 @@ export default {
   methods: {
     ...mapActions(usePlayerStore, ["turnOff"]),
     applyUpdate,
-    setLanguage(language) {
+    setLanguage(language: string) {
+      if (!isKeyOf(MESSAGES, language)) return;
       useLanguageStore().$patch({ language });
       this.saveFailed = !configSaved;
     },
@@ -232,7 +235,7 @@ export default {
         this.uncopied = link;
       }
     },
-    confirm(result) {
+    confirm(result: "saved" | "restored") {
       this.saveFailed = !configSaved;
       this.saved = false;
       this.restored = false;

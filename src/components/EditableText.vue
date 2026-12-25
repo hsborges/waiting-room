@@ -14,7 +14,7 @@
   ></span>
 </template>
 
-<script>
+<script lang="ts">
 import { cleanText } from "@/text";
 
 export default {
@@ -24,18 +24,20 @@ export default {
   },
   emits: ["save"],
   methods: {
-    finish(event) {
+    finish(event: KeyboardEvent) {
       // This Enter only confirms the word of an input method.
       if (event.isComposing) return;
       event.preventDefault();
-      event.target.blur();
+      (event.target as HTMLElement).blur();
     },
-    cancel(event) {
+    cancel(event: KeyboardEvent) {
       if (event.isComposing) return;
-      event.target.textContent = this.value;
-      event.target.blur();
+      const target = event.target as HTMLElement;
+      target.textContent = this.value;
+      target.blur();
     },
-    save({ target }) {
+    save(event: FocusEvent) {
+      const target = event.target as HTMLElement;
       if (target.textContent === this.value) return;
       // biome-ignore lint/performance/useDomNodeTextContent: it joins the words of pasted lines
       const text = cleanText(target.innerText);

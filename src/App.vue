@@ -6,11 +6,12 @@
   <MusicPlayer v-else />
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from "pinia";
 import { defineAsyncComponent } from "vue";
 import Love from "@/components/MadeWithLove.vue";
 import MusicPlayer from "@/components/MusicPlayer.vue";
+import { isKeyOf } from "@/guards";
 import { useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
 import { parseYoutubeLink } from "@/youtube";
@@ -32,7 +33,9 @@ export default {
     },
     // Undefined until the router reads the address.
     title() {
-      return this.texts.pageTitles[this.$route.name];
+      const { pageTitles } = this.texts;
+      const { name } = this.$route;
+      return isKeyOf(pageTitles, name) ? pageTitles[name] : undefined;
     }
   },
   watch: {
@@ -43,7 +46,7 @@ export default {
       }
     },
     title(title) {
-      document.title = title;
+      if (title) document.title = title;
     },
     // The script of index.html sets it before the first paint.
     theme: {
@@ -51,8 +54,12 @@ export default {
       handler(theme) {
         document.documentElement.dataset.theme = theme;
         // The bar of the installed app and of some browsers.
-        document.querySelector('meta[name="theme-color"]').content =
-          getComputedStyle(document.body).backgroundColor;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute(
+            "content",
+            getComputedStyle(document.body).backgroundColor
+          );
       }
     }
   }

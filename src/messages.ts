@@ -1,12 +1,13 @@
-// Every text of the interface. The keys are the same in all languages, which
-// tests/unit/messages.spec.js checks. The metadata of the HTML stays in English.
+// Every text of the interface. The keys are the same in all languages, or the
+// type check fails. The metadata of the HTML stays in English.
 // The imports are relative because the E2E tests do not know "@/".
 
-import { PAGES, SITE_NAME } from "./metadata.mjs";
-import { MAX_TEXT_LENGTH } from "./text.js";
-import { MAX_HOURS } from "./time.js";
+import { isKeyOf } from "./guards.ts";
+import { PAGES, SITE_NAME } from "./metadata.mts";
+import { MAX_TEXT_LENGTH } from "./text.ts";
+import { MAX_HOURS } from "./time.ts";
 
-export const MESSAGES = {
+const LANGUAGES = {
   en: {
     languageName: "English",
     // Of the tab. The keys are the names of the routes.
@@ -28,7 +29,7 @@ export const MESSAGES = {
     title: "Title",
     subtitle: "Subtitle",
     theme: "Theme",
-    // The keys are the themes of src/themes.js.
+    // The keys are the themes of src/themes.ts.
     themeNames: {
       weave: "Weave",
       ocean: "Ocean",
@@ -217,11 +218,19 @@ export const MESSAGES = {
   }
 };
 
+export type Language = keyof typeof LANGUAGES;
+export type Texts = typeof LANGUAGES.en;
+export type LinkProblem = keyof Texts["linkProblems"];
+
+export const MESSAGES: Record<Language, Texts> = LANGUAGES;
+
 // The first language of the browser that the interface has, in any region.
-export function detectLanguage(languages = navigator.languages) {
+export function detectLanguage(
+  languages: readonly string[] = navigator.languages
+): Language {
   return (
     languages
       .map(tag => tag.split("-")[0].toLowerCase())
-      .find(language => Object.hasOwn(MESSAGES, language)) ?? "en"
+      .find(language => isKeyOf(MESSAGES, language)) ?? "en"
   );
 }

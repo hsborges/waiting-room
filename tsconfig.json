@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "paths": { "@/*": ["./src/*"] },
+    "skipLibCheck": true,
+    // Vite and Node remove the types of each file without reading the others.
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true
+  },
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    // Accepted in any element or component.
+    "dataAttributes": ["data-*"],
+    "htmlAttributes": ["aria-*", "tabindex"]
+  },
+  "include": ["src"],
+  "exclude": ["src/service-worker*.ts"]
+}

@@ -24,4 +24,4 @@ WebMCP lets a page offer actions to the AI agent of the browser. The app could o
 
 When `window.toolManager` is enabled by default, without a token or a flag, in a stable Chrome or Edge. Check from 2027-02-02, the planned date of Chrome 162.
 
-The three actions would reuse `parseLink` (`src/link.js`), which validates the texts, the start time and the song, and the `config` and `timer` stores (`src/store/modules/`).
+The three actions would reuse `parseLink` (`src/link.ts`), which validates the texts, the start time and the song, and the `config` and `timer` stores (`src/store/modules/`).

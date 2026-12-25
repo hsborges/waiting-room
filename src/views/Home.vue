@@ -30,7 +30,7 @@
   </main>
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from "pinia";
 import { defineAsyncComponent } from "vue";
 import EditableText from "@/components/EditableText.vue";
@@ -40,7 +40,7 @@ import Menu from "@/components/Menu.vue";
 import SaveError from "@/components/SaveError.vue";
 import Timer from "@/components/Timer.vue";
 import { configSaved } from "@/store";
-import { useConfigStore } from "@/store/modules/config";
+import { type ConfigState, useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
 
@@ -56,7 +56,12 @@ export default {
     Tour: defineAsyncComponent(() => import("@/components/Tour.vue"))
   },
   data() {
-    return { showTour: false, saveFailed: false };
+    return {
+      showTour: false,
+      saveFailed: false,
+      tourTimeout: undefined as number | undefined,
+      errorTimeout: undefined as number | undefined
+    };
   },
   computed: {
     ...mapState(useConfigStore, ["title", "subtitle"]),
@@ -80,7 +85,7 @@ export default {
     if (this.showTour) this.closeTour(30);
   },
   methods: {
-    save(change) {
+    save(change: Partial<ConfigState>) {
       useConfigStore().$patch(change);
       this.saveFailed = !configSaved;
       // Not for longer, because the audience also sees this screen.
@@ -91,7 +96,7 @@ export default {
       useLinkStore().accept();
       this.save({});
     },
-    closeTour(days) {
+    closeTour(days: number) {
       this.showTour = false;
       // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store is too recent
       document.cookie = `tour=1; max-age=${days * 86400}; path=/; samesite=lax`;

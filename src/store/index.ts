@@ -1,9 +1,10 @@
-import { createPinia } from "pinia";
+import { createPinia, type StateTree } from "pinia";
+import { isKeyOf, isRecord } from "@/guards";
 import { parseLink } from "@/link";
 import { MESSAGES } from "@/messages";
-import { THEMES } from "@/themes";
-import { MAX_TIME_LEFT, timerUntil } from "@/time";
-import { useConfigStore } from "./modules/config";
+import { THEMES, type Theme } from "@/themes";
+import { MAX_TIME_LEFT, type TimerState, timerUntil } from "@/time";
+import { type ConfigState, useConfigStore } from "./modules/config";
 import { useLanguageStore } from "./modules/language";
 import { useLinkStore } from "./modules/link";
 import { useTimerStore } from "./modules/timer";
@@ -17,40 +18,58 @@ const LINK_KEY = "waiting-room-link";
 // In localStorage, apart from `config`, so that it is saved also in the room of a link.
 const LANGUAGE_KEY = "waiting-room-language";
 
-const CONFIG_TYPES = {
-  title: "string",
-  subtitle: "string",
-  song: "string",
-  showPlayer: "boolean",
-  theme: "string"
+type StorageName = "localStorage" | "sessionStorage";
+
+const isText = (value: unknown) => typeof value === "string";
+
+// What is accepted from the storage in each field of `config`.
+const CONFIG_TYPES: {
+  [Field in keyof ConfigState]: (
+    value: unknown
+  ) => value is NonNullable<ConfigState[Field]>;
+} = {
+  title: isText,
+  subtitle: isText,
+  song: isText,
+  showPlayer: value => typeof value === "boolean",
+  theme: (value): value is Theme => THEMES.some(theme => theme === value)
 };
 
 // `storage` is a name because reading a blocked storage from `globalThis` throws.
-function read(storage, key, module) {
+function read(storage: StorageName, key: string, module: string): unknown {
   try {
-    return JSON.parse(globalThis[storage].getItem(key))?.[module];
+    const saved: unknown = JSON.parse(
+      globalThis[storage].getItem(key) ?? "null"
+    );
+    return isRecord(saved) ? saved[module] : undefined;
   } catch {
     // Blocked storage or invalid JSON: the same as nothing saved.
+    return undefined;
   }
 }
 
 // Anyone can change the storage: keeps only known fields of the right type, and a
 // theme that exists.
-function valid(saved) {
-  const config = Object.fromEntries(
-    Object.entries(CONFIG_TYPES)
-      .filter(([field, type]) => typeof saved?.[field] === type)
-      .map(([field]) => [field, saved[field]])
-  );
-  if (!THEMES.includes(config.theme)) delete config.theme;
+function valid(saved: unknown) {
+  const config: Partial<ConfigState> = {};
+  if (!isRecord(saved)) return config;
+  const keep = <Field extends keyof ConfigState>(field: Field) => {
+    const value = saved[field];
+    if (CONFIG_TYPES[field](value)) config[field] = value;
+  };
+  for (const field in CONFIG_TYPES) {
+    if (isKeyOf(CONFIG_TYPES, field)) keep(field);
+  }
   return config;
 }
 
 // Keeps only a timer that has not ended, paused or counting down. More time left
 // than the picker accepts is a changed value or clock.
-function validTimer({ endsAt, remaining }) {
+function validTimer(saved: unknown): Partial<TimerState> {
+  if (!isRecord(saved)) return {};
+  const { endsAt, remaining } = saved;
   if (
-    Number.isFinite(remaining) &&
+    typeof remaining === "number" &&
     remaining > 0 &&
     remaining <= MAX_TIME_LEFT
   ) {
@@ -60,7 +79,11 @@ function validTimer({ endsAt, remaining }) {
 }
 
 // Tells whether the browser stored it.
-function save(storage, store, key = STORAGE_KEY) {
+function save(
+  storage: StorageName,
+  store: { $id: string; $state: StateTree },
+  key = STORAGE_KEY
+) {
   try {
     const value = JSON.stringify({ [store.$id]: store.$state });
     globalThis[storage].setItem(key, value);
@@ -97,7 +120,7 @@ const config = useConfigStore(pinia);
 const saved = read("localStorage", STORAGE_KEY, "config");
 const legacy = saved ? undefined : read("localStorage", LEGACY_KEY, "config");
 
-if (legacy) {
+if (isRecord(legacy)) {
   // Those versions, only in English, saved also the texts that nobody changed.
   const { defaultTitle, defaultSubtitle } = MESSAGES.en;
   if (legacy.title === defaultTitle) legacy.title = null;
@@ -132,9 +155,9 @@ if (opened) {
 }
 
 const language = useLanguageStore(pinia);
-const chosen = read("localStorage", LANGUAGE_KEY, "language")?.language;
-if (Object.keys(MESSAGES).includes(chosen))
-  language.$patch({ language: chosen });
+const chosen = read("localStorage", LANGUAGE_KEY, "language");
+if (isRecord(chosen) && isKeyOf(MESSAGES, chosen.language))
+  language.$patch({ language: chosen.language });
 language.$subscribe(() => {
   if (!save("localStorage", language, LANGUAGE_KEY)) configSaved = false;
 });

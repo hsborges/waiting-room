@@ -1,4 +1,4 @@
-import { PAGES, SITE_URL } from "../../src/metadata.mjs";
+import { PAGES, SITE_URL } from "../../src/metadata.mts";
 import { expect, openConfig, openHome, test } from "./fixtures";
 
 // Parses the HTML as published, without running the app, like a social crawler.

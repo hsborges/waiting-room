@@ -12,6 +12,10 @@
     >
       <i class="fab fa-github"></i> <span>v{{ version }}</span>
     </a>
+    <template v-if="analytics">
+      <span class="separator">|</span>
+      <span>uses Google Analytics cookies</span>
+    </template>
   </div>
 </template>
 
@@ -20,7 +24,7 @@ import { version } from "../../package.json";
 
 export default {
   data() {
-    return { version };
+    return { version, analytics: Boolean(process.env.VUE_APP_ANALYTICS) };
   }
 };
 </script>
@@ -31,6 +35,7 @@ export default {
   text-align: center;
   padding: 5px 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
 

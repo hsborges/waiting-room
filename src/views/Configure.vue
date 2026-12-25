@@ -265,6 +265,12 @@ export default {
         float: right;
         font-size: 1.1em;
         margin-top: 5px;
+
+        input {
+          width: 24px;
+          height: 24px;
+          margin: 0 5px 0 0;
+        }
       }
 
       &:not(:last-child) {

@@ -21,7 +21,11 @@ async function violations(page) {
     app.style.background = scrim ? "rgb(84 87 93)" : "rgb(120 124 133)";
   });
   // The content of the video belongs to YouTube.
-  const result = await new AxeBuilder({ page }).exclude("iframe").analyze();
+  const result = await new AxeBuilder({ page })
+    .exclude("iframe")
+    // Off by default in axe, but Lighthouse measures it.
+    .options({ rules: { "target-size": { enabled: true } } })
+    .analyze();
   return result.violations.flatMap(({ id, nodes }) =>
     nodes.map(({ target }) => `${id}: ${target}`)
   );

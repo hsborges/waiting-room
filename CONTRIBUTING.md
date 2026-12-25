@@ -46,9 +46,30 @@ After each merge, the [`release`](.github/workflows/release.yml) workflow uses [
 
 1. Selects **Approve workflows to run** in the release PR. GitHub holds the checks of a PR opened by a workflow, and holds them again each time the PR is updated.
 2. Reviews the version and the changelog, with the checks passing and a [review record](docs/agent-review.md#prs-opened-by-bots) that approves the last commit. An update of the PR requires a new record.
-3. Merges the PR. The `release` workflow then creates the tag and the GitHub release and publishes the site.
+3. [Checks the real YouTube player](#checking-the-youtube-player), which no automatic test covers.
+4. Merges the PR. The `release` workflow then creates the tag and the GitHub release and publishes the site.
 
 If the deploy fails, re-run the failed jobs of that `release` run. If the tag exists but the deploy did not start, run it on the tag: `gh workflow run gh-pages.yml --ref vX.Y.Z`.
+
+### Checking the YouTube player
+
+The automatic tests use a simulation of YouTube, so they still pass if the real player changes. Only this check by the maintainer, before merging the release PR, notices it. Build the release, which is `master` with that PR, and serve it:
+
+```sh
+git fetch origin && git switch --detach origin/master
+git merge --no-edit origin/release-please--branches--master--components--waiting-room
+yarn install --frozen-lockfile && yarn build && node scripts/lighthouse-server.js
+```
+
+Open <http://localhost:4015/waiting-room/> in a private window, so that the service worker of an earlier build does not answer. The footer shows the new version. In **Options**, paste the link of a short video in **Song**, select **Show player** and save. Then, on the start screen:
+
+1. Turn on **Sound**: the video plays and is heard.
+2. Move **Volume**: the sound follows it.
+3. Turn off **Sound**: the video goes on in silence. Turn it on again: the sound returns.
+4. Let the video end: it starts again by itself.
+5. Change **Song** to the link of a playlist and save: with **Sound** on, its first video plays and, when it ends, the next one starts.
+
+If a result is different, do not merge: open an issue.
 
 ## Google Analytics
 

@@ -107,6 +107,8 @@ The private reporting channel, the threat model, the guidance for agents and the
 
 ## Worker cycle
 
+To carry it out from the issue to the open PR, use the [`resolve-issue`](.agents/skills/resolve-issue/SKILL.md) skill.
+
 1. Choose an open issue whose dependencies ("Bloqueada por") are all closed and read it in full.
 2. Create the branch from an up-to-date `origin/master`.
 3. Implement only the scope of the issue, with the smallest diff that meets it. Propose the rest in another issue. If the decision belongs to the maintainer, ask.

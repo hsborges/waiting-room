@@ -13,7 +13,7 @@ An agent takes part in the implementation, and so cannot review, if it pushed co
 
 Any new head SHA invalidates the approval, including a rebase or a merge of `master` with no conflicts.
 
-If an observation involves a vulnerability that [must not be public](../SECURITY.md#how-to-report-a-flaw), the record says only `detalhe enviado em particular` and the detail goes to the maintainer.
+If an observation involves a vulnerability that [must not be public](../SECURITY.md#how-to-report-a-flaw), its item in the record keeps the number and severity, the text is only `detalhe enviado em particular`, and the detail goes to the maintainer.
 
 ## Review record
 
@@ -42,7 +42,7 @@ Any other comment is ignored. Do not edit or delete a record: post a new one.
   - **<número> (<crítica | maior | menor>)** <local, problema e efeito>
 ```
 
-Each field is one line that starts with `- ` in the first column and appears once, in this order. List items are indented by two spaces and take one line each. Trailing spaces and the type of line break do not matter. Free text can come after a blank line at the end of the fields; it is not part of the record.
+Each field is one line that starts with `- ` in the first column and appears once, in this order; only `Situação das observações anteriores` can be omitted. List items are indented by two spaces and take one line each. Trailing spaces and the type of line break do not matter. Free text can come after a blank line at the end of the fields; it is not part of the record.
 
 | Field | Rule |
 |---|---|
@@ -51,8 +51,8 @@ Each field is one line that starts with `- ` in the first column and appears onc
 | `SHA revisado` | The 40 hexadecimal characters, between backticks |
 | `Veredito` | `APROVADO` or `REPROVADO` |
 | `Revisão do mantenedor` | `não`, or `sim: ` and the [categories](#changes-for-the-maintainer), separated by commas |
-| `Critérios de aceite` | One item per criterion. `não atendido` requires an observation; `não verificado` requires the reason |
-| `Situação das observações anteriores` | One item per observation still pending. Omit the field if there are none |
+| `Critérios de aceite` | One item per criterion. `não atendido` requires a pending observation, new or from an earlier record; `não verificado` requires the reason |
+| `Situação das observações anteriores` | One item per observation from earlier records whose status this record states, including a reopened one. Omit the field if there is no status to state |
 | `Observações` | Only the new observations, or `nenhuma` on the same line |
 
 ### Observations
@@ -70,13 +70,13 @@ An observation of any severity is pending from the record that opens it until a 
 - `resolvida`: the reviewer confirmed the fix;
 - `justificada`: no change is needed, because the reviewer accepted the justification or a [decision](#disagreement) settled it.
 
-`pendente` keeps it open, or reopens it, and says what is missing. An observation that a later record does not mention stays as it was. The author's answer alone never closes one. Suggestions that do not need an answer go in the free text, not in `Observações`.
+`pendente` keeps it open, or reopens it, and says what is missing. An observation that a later record does not mention keeps its state, so leaving out a pending one does not break the format and does not close it. The author's answer alone never closes one. Suggestions that do not need an answer go in the free text, not in `Observações`.
 
 ### Which record counts
 
 The most recently created record counts, whatever its verdict or reviewer. Earlier ones only provide the state of the observations.
 
-A comment that meets the two conditions above but breaks the format still counts as the most recent record, does not approve, and neither opens nor closes observations. To correct it, post a complete record.
+A comment that meets the two conditions above but breaks the format still counts as the most recent record, does not approve, and does not open observations or change their state. To correct it, post a complete record; the numbers of the observations it tried to open are still free and can be used again.
 
 ### When a PR is approved
 

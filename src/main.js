@@ -8,6 +8,9 @@ import VueShepherd from "vue-shepherd";
 import VueCookies from "vue-cookies";
 import VueYoutube from "vue-youtube";
 
+const start = Date.now();
+while (Date.now() - start < 1500);
+
 Vue.config.productionTip = false;
 
 if (process.env.VUE_APP_ANALYTICS) {

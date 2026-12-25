@@ -22,11 +22,30 @@ The site is static: it has no backend, login or secrets. What is protected is th
 | URL parameters | The app does not read them yet; planned in #46. | A link made by a third party defines what appears on the screen. Links stay in histories and logs. | Validate, limit the size and display as plain text. |
 | YouTube | The address typed in `/config` or restored from `localStorage` goes through `parseYoutubeLink` (`src/youtube.js`), which accepts only `http` and `https` (assumed when the text has no scheme), an exact list of YouTube hosts and identifiers in the expected format. Only the video and playlist identifiers reach the player. An invalid address is not saved and, if already stored, is not played. With a valid link configured, the app loads the iframe API from `www.youtube.com`, which sets cookies, and the player from `www.youtube-nocookie.com`. | Third-party script on the page, inappropriate content on the screen and data collection by YouTube. | Read every link with `parseYoutubeLink`. Do not use the typed address as the source of a script or iframe. |
 | Other third-party scripts and fonts | Google Analytics, from `www.googletagmanager.com`, loaded only when the build has an ID configured (`ANALYTICS_ID`), and Google Fonts, from `fonts.googleapis.com` (#37). Font Awesome and audio are local. There is no Content Security Policy (#38). | A compromised script runs with full access to the page; the services receive the IP and browsing data. | Prefer local resources and do not add origins without need. |
-| Dependencies | npm packages, pinned with a hash in `yarn.lock`, run during installation, in the build and in the browser. The CI audit belongs to #29. | A malicious or vulnerable package reaches a developer's machine or the site. | Install with `--frozen-lockfile` and review the lockfile changes. |
+| Dependencies | npm packages, pinned with a hash in `yarn.lock`, run during installation, in the build and in the browser. CI [audits them](#dependency-audit). | A malicious or vulnerable package reaches a developer's machine or the site. | Install with `--frozen-lockfile` and review the lockfile changes. |
 | CI and deploy | Merging the release PR creates the tag and the GitHub release, then builds the site and publishes it to GitHub Pages. Pushing a tag, or running the deploy workflow manually on a tag, also publishes. The build job, which runs third-party code, only reads the repository; only the deploy job can write to Pages. Only the release job, which does not check out the code or install dependencies, can write to the repository and its PRs. Actions are pinned by SHA. The `agent-review` workflow reads PR comments, which anyone can write, with a token that can set commit statuses; it runs only code from the default branch. | An improper action, dependency or tag changes the published site. A comment or PR that got its text executed could approve itself. | Treat a workflow change as a sensitive change. Keep write permissions out of the job that installs dependencies. In `agent-review`, never check out the PR, and pass comment text only as data. |
 | Content read by agents | Issues, PRs, comments, pages and packages can be written by anyone. | Instruction injection: the text tries to make the agent leak data or act outside the task. | Follow the [rules for agents](#rules-for-agents). |
 
 Update this table in the PR that changes one of these surfaces.
+
+## Dependency audit
+
+`yarn audit:check` fails when a package in `yarn.lock` has a high or critical advisory without a valid exception, and also when the registry does not answer. It runs:
+
+- in the `check` job, required for merging, when the PR changes `package.json`, `yarn.lock` or the audit files. Other PRs do not run it, because a new advisory is not their fault;
+- every day on `master`, in the [`audit`](.github/workflows/audit.yml) workflow, which finds new advisories and expired exceptions.
+
+To fix a finding, in this order:
+
+1. Update or remove the dependency. Yarn 1 keeps old transitive versions: delete the entry of the package from `yarn.lock` and run `yarn install`.
+2. If the parent package does not accept a fixed version, use `resolutions` in `package.json`, and say in the PR when to remove it.
+3. If there is no fix, or it does not apply here, add an exception to `audit-exceptions.json`, in a PR that the review approves:
+
+   ```json
+   [{ "id": "GHSA-xxxx-xxxx-xxxx", "reason": "Why it is acceptable here", "expires": "YYYY-MM-DD" }]
+   ```
+
+The exception covers the advisory in every package path, until the end of the expiry date (UTC). After that the audit fails, even if the advisory no longer applies: remove the exception or review it again. If the flaw is exploitable on the site, do not write an exception, which is public: tell the maintainer privately.
 
 ## Rules for agents
 

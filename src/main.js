@@ -1,11 +1,10 @@
 import Vue from "vue";
+import VueCookies from "vue-cookies";
+import VueGtag from "vue-gtag";
+import VueShepherd from "vue-shepherd";
 import App from "./App.vue";
 import router from "./router";
 import store from "./store";
-
-import VueGtag from "vue-gtag";
-import VueShepherd from "vue-shepherd";
-import VueCookies from "vue-cookies";
 
 Vue.config.productionTip = false;
 

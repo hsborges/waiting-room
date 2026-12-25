@@ -1,11 +1,11 @@
 import {
-  test,
   expect,
   expectKnownBug,
   openConfig,
   openHome,
   pressOnVolume,
-  saveSong
+  saveSong,
+  test
 } from "./fixtures";
 
 const toggleSound = page => page.getByTestId("sound-toggle").click();

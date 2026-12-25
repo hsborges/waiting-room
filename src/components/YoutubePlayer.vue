@@ -7,8 +7,8 @@
 
 <script>
 import url from "url";
-import { mapState } from "vuex";
 import VueDraggableResizable from "vue-draggable-resizable";
+import { mapState } from "vuex";
 
 import "vue-draggable-resizable/dist/VueDraggableResizable.css";
 

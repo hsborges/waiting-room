@@ -59,10 +59,7 @@ import MenuBuilder from "@/builders/MenuBuilder.js";
 
 export default {
   components: {
-    Menu: new MenuBuilder()
-      .showVolume()
-      .showHome()
-      .build()
+    Menu: new MenuBuilder().showVolume().showHome().build()
   },
   data() {
     return {

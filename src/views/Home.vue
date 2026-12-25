@@ -24,10 +24,7 @@ import Timer from "@/components/Timer.vue";
 export default {
   name: "Home",
   components: {
-    Menu: new MenuBuilder()
-      .showVolume()
-      .showConfig()
-      .build(),
+    Menu: new MenuBuilder().showVolume().showConfig().build(),
     Timer
   },
   mounted() {
@@ -70,8 +67,7 @@ export default {
 
         tour.addStep({
           attachTo: { element: ".timer", on: "auto" },
-          text:
-            "... <br> you can configure a countdown timer with minutes and seconds <br> ...",
+          text: "... <br> you can configure a countdown timer with minutes and seconds <br> ...",
           buttons: [
             {
               action() {
@@ -92,8 +88,7 @@ export default {
 
         tour.addStep({
           attachTo: { element: ".menu", on: "bottom-start" },
-          text:
-            "... turn sound on/off and change the default configuration (including sound). Enjoy it!",
+          text: "... turn sound on/off and change the default configuration (including sound). Enjoy it!",
           buttons: [
             {
               action() {

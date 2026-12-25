@@ -7,9 +7,9 @@
 </template>
 
 <script>
-import Volume from "@/components/MenuVolume.vue";
 import Config from "@/components/MenuConfig.vue";
 import Home from "@/components/MenuHome.vue";
+import Volume from "@/components/MenuVolume.vue";
 
 export default {
   props: { showVolume: Boolean, showConfig: Boolean, showHome: Boolean },

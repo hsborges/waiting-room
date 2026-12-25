@@ -1,10 +1,10 @@
 import {
-  test,
   expect,
   expectKnownBug,
   openConfig,
   openHome,
-  setTimer
+  setTimer,
+  test
 } from "./fixtures";
 
 const expectTime = (page, time, expectation = expect) =>

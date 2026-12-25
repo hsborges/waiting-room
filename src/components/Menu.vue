@@ -24,13 +24,13 @@ export default {
 
   position: absolute;
   // Room for the focus ring, which the window would cut.
-  right: 4px;
-  top: 4px;
+  right: var(--spacing-xs);
+  top: var(--spacing-xs);
 
   > * {
     display: flex;
     align-items: center;
-    font-size: 1.15em;
+    font-size: var(--spacing-icon);
   }
 
   a {
@@ -39,14 +39,6 @@ export default {
     height: var(--spacing-control-height);
     text-decoration: none;
     color: inherit;
-  }
-}
-</style>
-
-<style lang="scss" scoped>
-@media screen and (max-width: 600px) {
-  .menu {
-    font-size: 1.5em;
   }
 }
 </style>

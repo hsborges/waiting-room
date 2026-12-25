@@ -245,7 +245,7 @@ export default {
     .notice {
       box-sizing: border-box;
       max-width: var(--spacing-tour-max-width);
-      min-height: 42px;
+      min-height: 2lh;
       margin: var(--spacing-sm) 0 0;
       padding: 0 var(--spacing-sm);
       font: var(--font-body);
@@ -288,7 +288,7 @@ export default {
       border: none;
       background: none;
       color: inherit;
-      font-size: 24px;
+      font-size: var(--spacing-icon);
       cursor: pointer;
     }
 
@@ -301,12 +301,14 @@ export default {
 
   .display {
     position: relative;
-    font-size: 0.95em;
-    margin: 0 var(--spacing-xl);
+    font: var(--font-timer);
+    // The digits do not move every second.
+    font-feature-settings: "tnum";
 
     .controls {
       position: absolute;
       left: 100%;
+      margin-left: var(--spacing-sm);
       // Transparent but not hidden, so that the keyboard can reach them.
       opacity: 0;
       transition: opacity var(--motion-state-change);
@@ -320,7 +322,7 @@ export default {
       border: none;
       background: none;
       color: inherit;
-      font-size: 24px;
+      font-size: var(--spacing-icon);
       cursor: pointer;
     }
 
@@ -342,8 +344,9 @@ export default {
 
 <style lang="scss" scoped>
 @media screen and (max-width: 600px) {
-  .timer {
-    font-size: 0.9em;
+  // Centered with the time: beside it, they would leave a narrow window.
+  .timer .display .controls {
+    position: static;
   }
 }
 </style>

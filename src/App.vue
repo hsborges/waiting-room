@@ -66,18 +66,16 @@ export default {
 
 body,
 html {
-  margin: 0px;
-  // Below the image, when the content is taller than the window.
+  margin: 0;
+  // What shows when the page is pulled beyond its end.
   background-color: var(--color-background);
 }
 
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  height: 100vh;
-  width: 100vw;
-  min-height: var(--spacing-page-min-height);
+  min-height: max(100vh, var(--spacing-page-min-height));
   background-color: var(--color-background);
   // The gradient is the scrim, which gives the text its contrast.
   background-image:
@@ -122,13 +120,6 @@ html {
     background-image:
       linear-gradient(var(--color-scrim), var(--color-scrim)),
       url("assets/background-dark-portrait.avif");
-  }
-}
-
-@media screen and (max-width: 600px) {
-  html,
-  body {
-    font-size: 10px;
   }
 }
 

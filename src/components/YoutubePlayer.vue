@@ -227,7 +227,6 @@ export default {
   position: absolute;
   bottom: var(--spacing-lg);
   left: var(--spacing-lg);
-  height: 245px;
   touch-action: none;
   user-select: none;
 
@@ -246,7 +245,7 @@ export default {
     border: none;
     background: none;
     color: inherit;
-    font-size: 24px;
+    font-size: var(--spacing-icon);
     cursor: move;
     // Transparent but not hidden, so that the keyboard can reach them.
     opacity: 0;
@@ -276,8 +275,6 @@ export default {
 }
 
 .hidden {
-  width: 0px !important;
-  height: 0px !important;
   display: none;
 }
 </style>

@@ -47,7 +47,7 @@ export default {
   button {
     width: var(--spacing-button-width);
     height: var(--spacing-control-height);
-    margin: 0 var(--spacing-xs);
+    margin: 0 var(--spacing-xs) var(--spacing-sm);
     border: none;
     border-radius: var(--rounded-lg);
     background-color: var(--color-primary);
@@ -63,12 +63,6 @@ export default {
       outline: var(--spacing-stroke) solid var(--color-focus);
       outline-offset: var(--spacing-stroke);
     }
-  }
-}
-
-@media screen and (max-width: 600px) {
-  .link-notice button {
-    width: 120px;
   }
 }
 </style>

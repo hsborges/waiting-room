@@ -33,8 +33,9 @@
 import { mapState } from "pinia";
 import { useLanguageStore } from "@/store/modules/language";
 
+// The tokens tour-max-width, lg and rounded.md of DESIGN.md.
 const MAX_WIDTH = 400;
-const DISTANCE = 20;
+const DISTANCE = 25;
 const RADIUS = 5;
 
 export default {
@@ -151,13 +152,12 @@ export default {
   position: fixed;
   z-index: 9999;
   box-sizing: border-box;
-  padding: 0.75rem;
+  padding: var(--spacing-md);
   border-radius: var(--rounded-md);
   background: var(--color-surface);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-tour);
   color: var(--color-on-surface-variant);
-  font-size: 1rem;
-  line-height: 1.3;
+  font: var(--font-body);
   text-align: center;
   animation: enter var(--motion-surface-enter);
 
@@ -168,24 +168,24 @@ export default {
   &::before {
     content: "";
     position: absolute;
-    left: calc(var(--arrow) - 8px);
-    width: 16px;
-    height: 16px;
+    left: calc(var(--arrow) - var(--spacing-md) / 2);
+    width: var(--spacing-md);
+    height: var(--spacing-md);
     background: inherit;
     transform: rotate(45deg);
   }
 
   &.below::before {
-    top: -8px;
+    top: calc(var(--spacing-md) / -2);
   }
 
   &.above::before {
-    bottom: -8px;
+    bottom: calc(var(--spacing-md) / -2);
   }
 
   p {
     position: relative;
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--spacing-md);
     white-space: pre-line;
   }
 
@@ -193,16 +193,16 @@ export default {
     position: relative;
     display: flex;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--spacing-sm);
   }
 
   button {
-    padding: 0.5rem 1.5rem;
+    padding: var(--spacing-sm) var(--spacing-lg);
     border: none;
     border-radius: var(--rounded-sm);
     background: var(--color-secondary);
     color: var(--color-on-secondary);
-    font-weight: bold;
+    font: var(--font-body-strong);
     cursor: pointer;
 
     &:hover {
@@ -217,7 +217,7 @@ export default {
     &.secondary {
       background: var(--color-secondary-container);
       color: var(--color-on-secondary-container);
-      font-weight: normal;
+      font: var(--font-body);
 
       &:hover {
         background: var(--color-secondary-container-hover);

@@ -38,6 +38,8 @@ export default {
 
 <style lang="scss" scoped>
 .love {
+  // At the bottom also while the screen above it loads.
+  margin-top: auto;
   width: 100%;
   text-align: center;
   padding: var(--spacing-xs) 0;
@@ -49,20 +51,15 @@ export default {
   a {
     text-decoration: none;
     color: var(--color-on-background);
-    font-weight: bold;
-
-    &.fa-github {
-      font-size: 1.25em;
-    }
+    font: var(--font-body-strong);
 
     span {
-      margin-left: 3px;
-      font-size: 0.85em;
+      margin-left: var(--spacing-xs);
     }
   }
 
   .separator {
-    margin: 0 0.75em;
+    margin: 0 var(--spacing-sm);
   }
 }
 </style>

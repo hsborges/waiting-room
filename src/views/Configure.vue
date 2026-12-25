@@ -231,28 +231,22 @@ export default {
 
 <style lang="scss" scoped>
 .content {
-  font-family: "Waiting Room Text", sans-serif;
-  padding-top: 10vh;
-  padding-left: 30%;
   width: 40%;
+  margin: 0 auto;
+  padding-top: 10vh;
 
   .header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    font-size: 4em;
     text-align: center;
 
     h1 {
       margin: 0;
-      font: inherit;
+      font: var(--font-headline);
     }
 
     .separator {
+      display: block;
       border-bottom: var(--spacing-stroke) solid;
-      margin: var(--spacing-sm) 0 0.5em 0;
-      width: 100%;
+      margin: var(--spacing-sm) 0 var(--spacing-lg);
     }
   }
 
@@ -260,16 +254,17 @@ export default {
     .option {
       .label {
         display: block;
-        font-size: 1.5em;
+        margin-bottom: var(--spacing-xs);
+        font: var(--font-label);
       }
 
       .input {
         display: flex;
         align-items: center;
 
-        width: 100%;
+        box-sizing: border-box;
         border-radius: var(--rounded-sm);
-        height: var(--spacing-lg);
+        height: var(--spacing-control-height);
         background-color: var(--color-surface);
 
         &:focus-within {
@@ -279,40 +274,40 @@ export default {
 
         input,
         select {
-          padding-left: 2%;
+          box-sizing: border-box;
           flex-grow: 1;
-          height: 22px;
+          min-width: 0;
+          height: 100%;
+          padding: 0 var(--spacing-sm);
           background-color: transparent;
+          color: var(--color-on-surface);
           border: none;
+          // The ring goes around the whole field.
           outline: none;
-          font-size: 1em;
+          font: var(--font-body);
         }
 
         svg {
-          justify-self: flex-end;
-          font-size: 0.85em;
-          margin: 0 var(--spacing-sm);
-          color: var(--color-on-surface);
-          opacity: 0.75;
+          flex-shrink: 0;
+          margin-right: var(--spacing-sm);
+          font-size: var(--spacing-icon);
+          color: var(--color-on-surface-variant);
         }
       }
 
       .input.invalid {
-        box-sizing: border-box;
         border: var(--spacing-stroke) solid var(--color-error);
       }
 
       .error {
         margin-top: var(--spacing-xs);
-        font: var(--font-body);
       }
 
       .checkbox {
         display: flex;
         align-items: center;
         float: right;
-        font-size: 1.1em;
-        margin-top: var(--spacing-xs);
+        min-height: var(--spacing-control-height);
 
         input {
           width: var(--spacing-icon);
@@ -337,37 +332,41 @@ export default {
     margin: 0;
     padding-top: var(--spacing-lg);
     overflow-wrap: anywhere;
-    font: var(--font-body);
   }
 
   .buttons {
+    clear: both;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--spacing-lg);
-    margin-top: var(--spacing-2xl);
+    padding: var(--spacing-2xl) 0 var(--spacing-lg);
 
     .button {
       display: flex;
       align-items: center;
+      justify-content: center;
+      width: var(--spacing-button-width);
+      height: var(--spacing-control-height);
       padding: 0;
       border: none;
-      font: bold 1.5em "Waiting Room Text", sans-serif;
-      justify-content: center;
-      height: 40px;
-      width: var(--spacing-button-width);
-      background-color: white;
-      color: black;
-      opacity: 0.75;
-      border-radius: 7.5px;
+      border-radius: var(--rounded-lg);
+      background-color: var(--color-primary);
+      color: var(--color-on-primary);
+      font: var(--font-label);
       cursor: pointer;
 
       svg {
         margin-left: var(--spacing-sm);
-        font-size: 0.9em;
+        font-size: var(--spacing-icon);
+      }
+
+      &:hover {
+        background-color: var(--color-primary-hover);
       }
 
       &.disabled {
+        background-color: var(--color-primary-disabled);
         cursor: not-allowed;
       }
     }
@@ -376,20 +375,11 @@ export default {
 
 @media screen and (max-width: 600px) {
   .content {
-    padding-left: 10%;
     width: 80%;
-
-    .options .option .input svg {
-      font-size: 1.5em;
-    }
 
     .buttons {
       gap: var(--spacing-sm);
-      margin-top: var(--spacing-lg);
-
-      .button {
-        width: 120px;
-      }
+      padding-top: var(--spacing-lg);
     }
   }
 }

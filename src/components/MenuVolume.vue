@@ -109,7 +109,7 @@ export default {
   .value {
     visibility: hidden;
     opacity: 0;
-    transition: all var(--motion-surface-enter);
+    transition: opacity var(--motion-surface-enter);
   }
 
   .slider {
@@ -133,7 +133,7 @@ export default {
     &::-webkit-slider-thumb {
       @include handle;
       appearance: none;
-      margin-top: -5px;
+      margin-top: calc(-1 * var(--spacing-xs));
     }
 
     &::-moz-range-thumb {
@@ -156,11 +156,10 @@ export default {
 
   .value {
     position: absolute;
-    top: 32px;
+    top: calc(var(--spacing-control-height) - var(--spacing-sm));
     right: var(--spacing-xs);
     width: var(--spacing-xl);
-    font-size: 16px;
-    line-height: 1.3;
+    font: var(--font-body);
     text-align: center;
     pointer-events: none;
   }

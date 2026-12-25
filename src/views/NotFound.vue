@@ -30,8 +30,6 @@ export default { computed: mapState(useLanguageStore, ["texts"]) };
 
   p {
     margin: 0;
-    font-size: 16px;
-    line-height: 1.3;
   }
 
   a {
@@ -39,7 +37,8 @@ export default { computed: mapState(useLanguageStore, ["texts"]) };
     border-radius: var(--rounded-lg);
     background-color: var(--color-primary);
     color: var(--color-on-primary);
-    font: 400 24px / 44px "Waiting Room Text", sans-serif;
+    font: var(--font-label);
+    line-height: var(--spacing-control-height);
     text-decoration: none;
 
     &:hover {
@@ -49,14 +48,6 @@ export default { computed: mapState(useLanguageStore, ["texts"]) };
     &:focus-visible {
       outline: var(--spacing-stroke) solid var(--color-focus);
       outline-offset: var(--spacing-stroke);
-    }
-  }
-}
-
-@media screen and (max-width: 600px) {
-  .not-found {
-    a {
-      font-size: 20px;
     }
   }
 }

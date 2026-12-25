@@ -48,6 +48,8 @@
   --rounded-lg: 8px;
   --rounded-full: 9999px;
 
+  --shadow-tour: 0 1px 4px #00000033;
+
   --motion-state-change: 100ms linear;
   --motion-surface-enter: 200ms linear;
 }

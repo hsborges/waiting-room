@@ -107,8 +107,8 @@ export default {
 }
 
 .home {
-  height: 90%;
-  width: 100%;
+  // Room for the menu, when a long title fills the screen.
+  padding-top: var(--spacing-xl);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -121,13 +121,16 @@ export default {
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 4.5em;
+    box-sizing: border-box;
+    max-width: 100%;
     padding: var(--spacing-md);
 
+    > * {
+      max-width: 100%;
+    }
+
     .header {
-      font-family: "Bungee", sans-serif;
-      font-weight: bold;
-      font-size: inherit;
+      font: var(--font-display);
       margin: 0;
       padding-bottom: var(--spacing-md);
       border-bottom: var(--spacing-stroke) solid var(--color-on-background);
@@ -144,7 +147,7 @@ export default {
     }
 
     .subheader {
-      font-family: "Waiting Room Text", sans-serif;
+      font: var(--font-subtitle);
     }
   }
 
@@ -157,8 +160,12 @@ export default {
   }
 
   .timer {
-    font-size: 3.75em;
-    margin-top: var(--spacing-2xl);
+    // Up to 2xl, less in a short window, to leave room for the notice of a link.
+    margin-top: clamp(
+      var(--spacing-lg),
+      20vh - var(--spacing-2xl),
+      var(--spacing-2xl)
+    );
   }
 }
 

@@ -10,7 +10,7 @@ A waiting room for virtual meetings and classes. While people arrive, or during 
 
 **[Open the waiting room](https://hsborges.github.io/waiting-room/)**: a public instance, open to anyone. It runs in the browser, with nothing to install and no account.
 
-![Waiting room with the title "Welcome, everyone!", the subtitle "We will start in a few minutes" and the countdown at 04:59, in white on a dark background](screenshot.webp)
+![Waiting room with the title "Welcome, everyone!", the subtitle "We will start in a few minutes" and the countdown at 04:59, in white on a dark background](docs/screenshot.webp)
 
 ## Why it exists
 

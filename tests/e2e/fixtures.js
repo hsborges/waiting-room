@@ -32,7 +32,10 @@ function answer(route) {
   if (hostname === "www.youtube.com" && pathname === "/iframe_api") {
     return route.fulfill({ path: path.join(__dirname, "youtube-api.js") });
   }
-  if (hostname === "www.youtube.com" && pathname.startsWith("/embed/")) {
+  if (
+    hostname === "www.youtube-nocookie.com" &&
+    pathname.startsWith("/embed/")
+  ) {
     return route.fulfill({ contentType: "text/html", body: "" });
   }
   return route.abort();

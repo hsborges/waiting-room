@@ -107,6 +107,34 @@ export async function pressOnVolume(page, key, times = 1) {
   for (let i = 0; i < times; i++) await slider.press(key);
 }
 
+// WebKit keeps the volume in 32 bits: 0.7 becomes 0.699999988079071.
+export const expectVolume = (page, volume) =>
+  expect
+    .poll(() => page.locator("audio").evaluate(audio => audio.volume))
+    .toBeCloseTo(volume);
+
+// The last control of the page leaves the focus nowhere, because Playwright has
+// no toolbar to receive it. From there, Firefox goes on from the last text
+// cursor, and not from the top, as when the focus returns from the toolbar.
+export async function pressTab(page) {
+  await page.keyboard.press("Tab");
+  await page.evaluate(() => {
+    if (document.activeElement === document.body)
+      getSelection().removeAllRanges();
+  });
+}
+
+// Each engine refuses the permissions that it does not know. Firefox has none
+// for this: playwright.config.js lets it read the clipboard.
+const CLIPBOARD = {
+  chromium: ["clipboard-read", "clipboard-write"],
+  firefox: [],
+  webkit: ["clipboard-read"]
+};
+export const clipboard = {
+  permissions: ({ browserName }, use) => use(CLIPBOARD[browserName])
+};
+
 // A browser without the sharing of the system that does not let the page copy.
 export const denyCopy = page =>
   page.evaluate(() => {

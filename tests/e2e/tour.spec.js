@@ -10,6 +10,17 @@ const LONG_TITLE = "Planning ".repeat(12).slice(0, 100);
 const expectNoTour = page =>
   expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
 
+// Firefox rounds the height of the text, which with some fonts scrolls by 1px.
+async function failWhenTextScrolls(page, browserName) {
+  const scrolls = await page
+    .locator("#tour-text")
+    .evaluate(text => text.scrollHeight > text.clientHeight);
+  test.fail(
+    browserName === "firefox" && scrolls,
+    "#160: Tab also stops at the text"
+  );
+}
+
 test("shows the tour on the first visit only", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
   await page.clock.pauseAt(new Date("2026-01-01T12:00:01Z"));
@@ -37,7 +48,8 @@ test("shows the tour on the first visit only", async ({ page }) => {
 });
 
 test("moves through the tour with the keyboard and leaves with Escape", async ({
-  page
+  page,
+  browserName
 }) => {
   await page.clock.install();
   await page.goto("./");
@@ -53,6 +65,7 @@ test("moves through the tour with the keyboard and leaves with Escape", async ({
   // The focus does not leave the balloon.
   const next = page.getByRole("button", { name: "Next" });
   const skip = page.getByRole("button", { name: "Skip" });
+  await failWhenTextScrolls(page, browserName);
   for (const button of [skip, next, skip]) {
     await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
@@ -65,12 +78,14 @@ test("moves through the tour with the keyboard and leaves with Escape", async ({
 });
 
 test("keeps the focus in the balloon when it goes backwards", async ({
-  page
+  page,
+  browserName
 }) => {
   await page.clock.install();
   await page.goto("./");
   await page.clock.runFor(3000);
   await expect(page.getByText("Welcome!")).toBeVisible();
+  await failWhenTextScrolls(page, browserName);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Skip" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
@@ -216,7 +231,9 @@ for (const [language, locale] of [
   });
 
   test.describe(`inside the window, in ${language}`, () => {
-    test.use({ locale });
+    // The long title makes the page scroll. If it were smooth, the button could
+    // move between the press and the release of a click, which would be lost.
+    test.use({ locale, contextOptions: { reducedMotion: "reduce" } });
 
     for (const [width, height, title] of [
       [1280, 720, "Meeting"],
@@ -229,7 +246,8 @@ for (const [language, locale] of [
       [320, 180, LONG_TITLE]
     ]) {
       test(`keeps the balloon at ${width}x${height} with ${title.length} characters`, async ({
-        page
+        page,
+        browserName
       }) => {
         const texts = MESSAGES[language];
         await page.setViewportSize({ width, height });
@@ -238,13 +256,15 @@ for (const [language, locale] of [
         await expect(page.getByRole("heading")).toHaveText(title);
         await page.clock.runFor(3000);
         const balloon = page.getByRole("dialog");
+        // WebKit rounds its height to place it, and up to half a pixel leaves.
+        const ratio = browserName === "webkit" ? 0.99 : 1;
         for (const [text, ...buttons] of [
           [texts.tourMessage, texts.skip, texts.next],
           [texts.tourTimer, texts.skip, texts.previous, texts.next],
           [texts.tourMenu, texts.previous, texts.close]
         ]) {
           await expect(page.locator("#tour-text")).toHaveText(text);
-          await expect(balloon).toBeInViewport({ ratio: 1 });
+          await expect(balloon).toBeInViewport({ ratio });
           for (const name of buttons) {
             await expect(balloon.getByRole("button", { name })).toBeInViewport({
               ratio: 1

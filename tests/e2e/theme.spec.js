@@ -48,6 +48,16 @@ async function backgroundPixels(page) {
   await page.locator("#app").evaluate(app => {
     for (const child of app.children) child.style.display = "none";
   });
+  // To take it, Playwright adds an empty style to the page, only in WebKit.
+  if (page.context().browser().browserType().name() === "webkit") {
+    await page.evaluate(() =>
+      window.addEventListener(
+        "securitypolicyviolation",
+        event => event.stopPropagation(),
+        true
+      )
+    );
+  }
   const png = (await page.screenshot()).toString("base64");
   return page.evaluate(async base64 => {
     const image = await createImageBitmap(

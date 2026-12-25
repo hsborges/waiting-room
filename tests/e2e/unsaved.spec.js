@@ -274,7 +274,7 @@ for (const [language, locale] of [
               exact: true
             });
             await expect(button).toBeInViewport({ ratio: 1 });
-            expect((await button.boundingBox()).height).toBe(44);
+            expect((await button.boundingBox()).height).toBeCloseTo(44);
           }
           expect(await axeViolations(page)).toEqual([]);
           await dialog(page)

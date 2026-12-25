@@ -2,6 +2,8 @@ import {
   axeViolations,
   denyCopy,
   expect,
+  expectVolume,
+  pressTab,
   savedConfig,
   saveSong,
   setTimer,
@@ -40,7 +42,7 @@ const hasFocusRing = page =>
 // Reaches the control as a keyboard user does, with a visible focus on the way.
 async function tabTo(page, locator) {
   for (let i = 0; i < 20; i++) {
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     if (await locator.evaluate(element => element === document.activeElement)) {
       expect(await hasFocusRing(page)).toBe(true);
       return;
@@ -199,7 +201,7 @@ test("the start screen works with the keyboard alone", async ({ page }) => {
   await expect(button(page, "Sound")).toHaveAttribute("aria-pressed", "true");
   await tabTo(page, page.getByRole("slider", { name: "Volume" }));
   await page.keyboard.press("ArrowLeft");
-  await expect(page.locator("audio")).toHaveJSProperty("volume", 0.74);
+  await expectVolume(page, 0.74);
 
   await tabTo(page, page.getByRole("textbox", { name: "Title", exact: true }));
   await page.keyboard.press("ControlOrMeta+a");

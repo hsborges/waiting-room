@@ -119,7 +119,8 @@ export default {
     },
     onStateChange({ data }) {
       const { PLAYING, PAUSED, ENDED } = window.YT.PlayerState;
-      if (data === PLAYING) this.turnOn();
+      // Also on each repeat, when turning on would undo the silence.
+      if (data === PLAYING && !this.playing) this.turnOn();
       else if (data === PAUSED) this.turnOff();
       else if (data === ENDED) this.onEnded();
     },

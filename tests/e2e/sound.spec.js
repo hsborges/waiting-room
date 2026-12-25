@@ -11,8 +11,8 @@ import {
 
 const toggleSound = page => page.getByTestId("sound-toggle").click();
 
-const expectAudible = (page, audible, expectation = expect) =>
-  expectation
+const expectAudible = (page, audible) =>
+  expect
     .poll(() =>
       page
         .locator("audio")
@@ -89,9 +89,11 @@ test("silences with one click after changing screens", async ({ page }) => {
   await expect(page.getByText("Options")).toBeVisible();
   await expectAudible(page, true);
   await toggleSound(page);
+  await expectAudible(page, false);
 
-  test.fail(true, "#31: the first click has no effect");
-  await expectAudible(page, false, expectKnownBug);
+  await openHome(page);
+  await toggleSound(page);
+  await expectAudible(page, true);
 });
 
 test("turns the sound back on with one click after volume zero", async ({
@@ -99,12 +101,26 @@ test("turns the sound back on with one click after volume zero", async ({
 }) => {
   await page.goto("./");
   await toggleSound(page);
-  await pressOnVolume(page, "Home");
+  // In steps, like a drag: the last volume before zero is almost inaudible.
+  await pressOnVolume(page, "PageDown", 8);
   await expectAudible(page, false);
+  await expect(page.getByLabel("Volume")).toBeHidden();
   await toggleSound(page);
+  await expectAudible(page, true);
+  await expect(page.locator("audio")).toHaveJSProperty("volume", 0.75);
+  await expect(page.getByLabel("Volume")).toHaveValue("75");
+});
 
-  test.fail(true, "#31: the first click has no effect");
-  await expectAudible(page, true, expectKnownBug);
+test("turns the sound back on in another screen after volume zero", async ({
+  page
+}) => {
+  await page.goto("./");
+  await toggleSound(page);
+  await pressOnVolume(page, "Home");
+  await openConfig(page);
+  await expect(page.getByText("Options")).toBeVisible();
+  await toggleSound(page);
+  await expectAudible(page, true);
 });
 
 test.describe("YouTube", () => {
@@ -179,6 +195,23 @@ test.describe("YouTube", () => {
     await player.dispatchEvent("ended");
     await expect(player).toHaveAttribute("data-state", "playing");
     await expect(player).toHaveAttribute("data-index", "1");
+  });
+
+  test("keeps a silenced video silent when it repeats", async ({ page }) => {
+    const player = page.locator("iframe");
+
+    await page.goto("./");
+    await saveSong(page, VIDEO);
+    await toggleSound(page);
+    await expect(player).toHaveAttribute("data-muted", "false");
+    await toggleSound(page);
+    await expect(player).toHaveAttribute("data-muted", "true");
+    await player.dispatchEvent("ended");
+    await expect(player).toHaveAttribute("data-state", "playing");
+    await expect(player).toHaveAttribute("data-muted", "true");
+
+    await toggleSound(page);
+    await expect(player).toHaveAttribute("data-muted", "false");
   });
 
   test("destroys the player when the song changes or is removed", async ({

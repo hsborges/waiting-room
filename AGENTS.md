@@ -10,7 +10,7 @@ Meeting Waiting Room is a waiting room for virtual meetings and classes: title, 
 
 Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 
-- `index.html`: the entry point. The build replaces `<!-- metadata -->` with the metadata of each page.
+- `index.html`: the entry point. The build replaces `<!-- metadata -->` with the metadata of each page, and `<!-- policy -->` with its [Content Security Policy](SECURITY.md#content-security-policy).
 - `src/metadata.mjs`: the title, description and published address of each page, the only source for the HTML, the sitemap and the title of the tab.
 - `src/main.js`: loads Google Analytics (`src/analytics.js`) when the build has an ID, and mounts the app.
 - `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode. Any other route shows `views/NotFound.vue`.

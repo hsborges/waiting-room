@@ -45,8 +45,26 @@ function answer(route) {
 
 export const test = base.extend({
   storageState: { cookies: [TOUR_SEEN], origins: [] },
-  context: async ({ context }, use) => {
+  // What the Content Security Policy blocked. A test that expects a violation
+  // empties the list.
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a pattern
+  violations: async ({}, use) => {
+    const violations = [];
+    await use(violations);
+    expect(violations).toEqual([]);
+  },
+  context: async ({ context, violations }, use) => {
     await context.route("**/*", answer);
+    await context.exposeBinding("reportViolation", (_source, violation) =>
+      violations.push(violation)
+    );
+    await context.addInitScript(() =>
+      document.addEventListener(
+        "securitypolicyviolation",
+        ({ effectiveDirective, blockedURI }) =>
+          window.reportViolation(`${effectiveDirective} ${blockedURI}`)
+      )
+    );
     await use(context);
   }
 });

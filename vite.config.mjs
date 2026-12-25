@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
@@ -23,6 +24,35 @@ const webApplication = {
 // Numeric references are valid in both HTML and XML.
 const escapeMarkup = text =>
   text.replace(/[&<"]/g, char => `&#${char.charCodeAt(0)};`);
+
+// Only for the build: the development server injects inline styles. `analytics`
+// is the ID of Google Analytics, whose hosts are allowed only when there is one.
+export function renderPolicy(html, analytics) {
+  const hashes = [...html.matchAll(/<script\b[^>]*>(.*?)<\/script\b[^>]*>/gis)]
+    .filter(([, script]) => script)
+    .map(
+      ([, script]) =>
+        `'sha256-${createHash("sha256").update(script).digest("base64")}'`
+    );
+  const scripts = ["'self'", ...hashes, "https://www.youtube.com"];
+  const directives = [
+    "default-src 'self'",
+    "frame-src https://www.youtube-nocookie.com",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'"
+  ];
+  if (analytics) {
+    scripts.push("https://www.googletagmanager.com");
+    directives.push("connect-src 'self' https://*.google-analytics.com");
+  }
+  directives.push(`script-src ${scripts.join(" ")}`);
+  return html.replace(
+    "<!-- policy -->",
+    () =>
+      `<meta http-equiv="Content-Security-Policy" content="${directives.join("; ")}" />`
+  );
+}
 
 export function renderMetadata(html, page) {
   const { path } = page;
@@ -70,21 +100,28 @@ export function renderSitemap(pages) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("")}</urlset>\n`;
 }
 
+let analytics;
+
 // GitHub Pages only knows files: without its own file, /config answers 404 and
 // unknown routes show the page of GitHub.
 const pages = {
   name: "pages",
+  configResolved({ env }) {
+    analytics = env.VITE_ANALYTICS;
+  },
   transformIndexHtml: (html, { server }) =>
     server ? renderMetadata(html, PAGES.Home) : html,
   writeBundle({ dir }) {
     const html = readFileSync(`${dir}/index.html`, "utf8");
+    const write = (file, page) =>
+      writeFileSync(
+        `${dir}/${file}`,
+        renderPolicy(renderMetadata(html, page), analytics)
+      );
     mkdirSync(`${dir}/config`, { recursive: true });
-    writeFileSync(`${dir}/index.html`, renderMetadata(html, PAGES.Home));
-    writeFileSync(
-      `${dir}/config/index.html`,
-      renderMetadata(html, PAGES.Config)
-    );
-    writeFileSync(`${dir}/404.html`, renderMetadata(html, PAGES.NotFound));
+    write("index.html", PAGES.Home);
+    write("config/index.html", PAGES.Config);
+    write("404.html", PAGES.NotFound);
 
     writeFileSync(`${dir}/sitemap.xml`, renderSitemap(Object.values(PAGES)));
   }

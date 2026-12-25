@@ -6,6 +6,7 @@
         'fa-volume-up': !muted && volume !== 0,
         'fa-volume-mute': muted || volume === 0
       }"
+      data-testid="sound-toggle"
       @click.prevent="enabled = !enabled"
     ></i>
     <VueSlider

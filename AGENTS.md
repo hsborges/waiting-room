@@ -28,9 +28,11 @@ Use Yarn 1; the lockfile is `yarn.lock`.
 | `yarn serve` | Development server; `--port <port>` changes the port |
 | `yarn lint --no-fix` | Check without changing files. Without `--no-fix`, lint fixes and rewrites the files |
 | `yarn build` | Generate the production version in `dist/` |
-| `yarn run check` | Validate everything, the same locally and in CI: lint without fixes, which also fails on warnings, and build. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
+| `yarn playwright install --only-shell chromium` | Download the browser used by the E2E tests. Run it once, before the first `yarn run check`, and again whenever the Playwright version changes |
+| `yarn test:e2e` | Build and run the E2E tests. To run them again on the current `dist/`, use `yarn playwright test` |
+| `yarn run check` | Validate everything, the same locally and in CI: lint without fixes, which also fails on warnings, build and E2E tests. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
 
-There are no automated tests yet (#14 and #28).
+The E2E tests are in `tests/e2e/` and run against the production build, without a server or network access: `fixtures.js` serves `dist/` and simulates YouTube. A known bug is a test that calls `test.fail` with the issue number right before asserting the correct behavior; the PR that fixes the bug removes that call. There are no unit tests yet (#28).
 
 ## Conventions
 

@@ -9,19 +9,19 @@
       <div class="option">
         <div class="label">Title</div>
         <div class="input">
-          <input type="text" v-model="config.title" />
+          <input type="text" data-testid="title" v-model="config.title" />
         </div>
       </div>
       <div class="option">
         <div class="label">Subtitle</div>
         <div class="input">
-          <input type="text" v-model="config.subtitle" />
+          <input type="text" data-testid="subtitle" v-model="config.subtitle" />
         </div>
       </div>
       <div class="option">
         <div class="label">Song</div>
         <div class="input">
-          <input type="url" v-model="config.song" />
+          <input type="url" data-testid="song" v-model="config.song" />
           <i class="fab fa-youtube"></i>
         </div>
         <div class="checkbox">

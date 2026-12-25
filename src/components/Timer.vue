@@ -2,7 +2,11 @@
   <div class="timer">
     <div v-if="showPicker" class="time-picker">
       <VueTimepicker v-model="timePicker" format="mm:ss" lazy />
-      <i class="fas fa-check" @click="showPicker = !showPicker"></i>
+      <i
+        class="fas fa-check"
+        data-testid="timer-confirm"
+        @click="showPicker = !showPicker"
+      ></i>
     </div>
     <div v-else class="display">
       <VueCountdown
@@ -18,11 +22,16 @@
         </template>
       </VueCountdown>
       <div class="controls" :class="{ visible: !hasTimeLeft }">
-        <i class="fas fa-cog" @click="showPicker = !showPicker"></i>
+        <i
+          class="fas fa-cog"
+          data-testid="timer-settings"
+          @click="showPicker = !showPicker"
+        ></i>
         <i
           v-if="hasTimeLeft"
           class="fas"
           :class="{ 'fa-pause': !paused, 'fa-play': paused }"
+          data-testid="timer-toggle"
           @click="paused = !paused"
         ></i>
       </div>

@@ -110,4 +110,25 @@ test("works without a storage that can be read or written", async () => {
   await nextTick();
   expect(config.title).toBe("Algorithms");
   expect(warn).toHaveBeenCalledOnce();
+  expect((await import("@/store")).configSaved).toBe(false);
+});
+
+test("tells whether the last change was stored", async () => {
+  vi.spyOn(console, "warn").mockReturnValue();
+  save("vuex", CUSTOM);
+  const { setItem } = localStorage;
+  localStorage.setItem = () => {
+    throw new DOMException("Full", "QuotaExceededError");
+  };
+
+  const config = await loadConfig();
+  const store = await import("@/store");
+  // Only the conversion failed: the old key still has everything.
+  expect(store.configSaved).toBe(true);
+  config.$patch({ title: "Databases" });
+  expect(store.configSaved).toBe(false);
+
+  localStorage.setItem = setItem;
+  config.$patch({ title: "Databases" });
+  expect(store.configSaved).toBe(true);
 });

@@ -9,13 +9,23 @@
       <div class="option">
         <div class="label">Title</div>
         <div class="input">
-          <input type="text" data-testid="title" v-model="config.title" />
+          <input
+            type="text"
+            data-testid="title"
+            v-model="config.title"
+            :maxlength="MAX_TEXT_LENGTH"
+          />
         </div>
       </div>
       <div class="option">
         <div class="label">Subtitle</div>
         <div class="input">
-          <input type="text" data-testid="subtitle" v-model="config.subtitle" />
+          <input
+            type="text"
+            data-testid="subtitle"
+            v-model="config.subtitle"
+            :maxlength="MAX_TEXT_LENGTH"
+          />
         </div>
       </div>
       <div class="option">
@@ -40,6 +50,7 @@
         </div>
       </div>
     </div>
+    <SaveError v-if="saveFailed" />
     <div class="buttons">
       <div
         class="button"
@@ -67,21 +78,27 @@
 <script>
 import { mapActions, mapState } from "pinia";
 import Menu from "@/components/Menu.vue";
+import SaveError from "@/components/SaveError.vue";
+import { configSaved } from "@/store";
 import { useConfigStore } from "@/store/modules/config";
 import { usePlayerStore } from "@/store/modules/player";
+import { MAX_TEXT_LENGTH } from "@/text";
 import { parseYoutubeLink } from "@/youtube";
 
 const isInvalid = song => Boolean(song) && !parseYoutubeLink(song);
 
 export default {
-  components: { Menu },
+  components: { Menu, SaveError },
   data() {
     return {
       config: { ...useConfigStore().$state },
       // From the start when an earlier version saved an invalid link.
       songError: isInvalid(useConfigStore().song),
+      // From the start when the start screen could not save an edit.
+      saveFailed: !configSaved,
       saved: false,
-      restored: false
+      restored: false,
+      MAX_TEXT_LENGTH
     };
   },
   computed: {
@@ -94,8 +111,7 @@ export default {
       if (this.songError) return;
       if (this.config.song !== this.song) this.turnOff();
       useConfigStore().$patch(this.config);
-      this.saved = true;
-      setTimeout(() => (this.saved = false), 2000);
+      this.confirm("saved");
     },
     restore() {
       const config = useConfigStore();
@@ -103,8 +119,12 @@ export default {
       config.$reset();
       this.config = { ...config.$state };
       this.songError = false;
-      this.restored = true;
-      setTimeout(() => (this.restored = false), 2000);
+      this.confirm("restored");
+    },
+    confirm(result) {
+      this.saveFailed = !configSaved;
+      this[result] = configSaved;
+      setTimeout(() => (this[result] = false), 2000);
     }
   }
 };
@@ -193,6 +213,11 @@ export default {
         margin-bottom: 25px;
       }
     }
+  }
+
+  .save-error {
+    clear: both;
+    padding-top: 25px;
   }
 
   .buttons {

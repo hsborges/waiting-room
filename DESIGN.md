@@ -361,7 +361,8 @@ Every control visible only on hover also appears on focus and touch.
 | **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message |
 | **Tour** | `tour`, `tour-button`, `tour-button-secondary` | `-hover` variations | same as hover | none | none |
 
-- **Title and subtitle** are editable in place. Focus uses the default ring.
+- **Title and subtitle** are editable in place. Focus uses the default ring. If the browser does not store
+  the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
 - **Checkbox and radio:** native, with the label in `body`. **Footer:** `body`, links in `body-strong`.
 
 ### Iconography

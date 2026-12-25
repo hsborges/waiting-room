@@ -1,12 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import {
-  expect,
-  openConfig,
-  savedConfig,
-  saveSong,
-  setTimer,
-  test
-} from "./fixtures";
+import { expect, savedConfig, saveSong, setTimer, test } from "./fixtures";
 
 const VIDEO = "https://youtu.be/aaaaaaaaaaa";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -198,6 +191,37 @@ test("the start screen works with the keyboard alone", async ({ page }) => {
   await expect(settings).toBeFocused();
 });
 
+test("the volume at zero gives the focus to the sound button", async ({
+  page
+}) => {
+  await page.goto("./");
+  const sound = button(page, "Sound");
+  const slider = page.getByRole("slider", { name: "Volume" });
+
+  await tabTo(page, sound);
+  await page.keyboard.press("Space");
+  await tabTo(page, slider);
+  await page.keyboard.press("Home");
+  await expect(slider).toBeHidden();
+  await expect(sound).toBeFocused();
+  expect(await hasFocusRing(page)).toBe(true);
+  await page.keyboard.press("Space");
+  await tabTo(page, slider);
+  await expect(slider).toHaveValue("75");
+
+  // With the mouse, the focus moves without showing a ring.
+  await page.mouse.click(300, 600);
+  await sound.hover();
+  const { x, y, width, height } = await slider.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x - 20, y + height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(slider).toBeHidden();
+  await expect(sound).toBeFocused();
+  expect(await hasFocusRing(page)).toBe(false);
+});
+
 test("the settings work with the keyboard alone", async ({ page }) => {
   await page.goto("./");
   await tabTo(page, page.getByRole("link", { name: "Options" }));
@@ -246,7 +270,7 @@ for (const name of ["Save", "Close"]) {
 test.describe("with the player window", () => {
   test.use({ storageState: savedConfig({ song: VIDEO, showPlayer: true }) });
 
-  test("moves, resizes and closes it with the keyboard", async ({ page }) => {
+  test("moves, resizes and hides it with the keyboard", async ({ page }) => {
     await page.goto("./");
     const player = page.locator("iframe");
     const { x, y, width } = await player.boundingBox();
@@ -266,11 +290,13 @@ test.describe("with the player window", () => {
       .poll(() => player.boundingBox())
       .toMatchObject({ x: x + 20, y: y - 20, width: width + 20 });
 
-    await page.keyboard.press("Escape");
+    await tabTo(page, page.getByRole("link", { name: "Options" }));
+    await page.keyboard.press("Enter");
+    await tabTo(page, page.getByLabel("Show player"));
+    await page.keyboard.press("Space");
+    await tabTo(page, button(page, "Save"));
+    await page.keyboard.press("Enter");
     await expect(player).toBeHidden();
-    await expect(page.getByRole("main")).toBeFocused();
-    await openConfig(page);
-    await expect(page.getByLabel("Show player")).not.toBeChecked();
   });
 });
 

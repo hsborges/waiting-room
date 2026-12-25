@@ -5,7 +5,6 @@
     :style="{ translate: `${left}px ${top}px`, width: `${width}px` }"
     @pointerdown.left="startDrag"
     @pointermove="drag"
-    @keydown.esc="close"
   >
     <button
       type="button"
@@ -111,11 +110,6 @@ export default {
       event.preventDefault();
       this.left += step[0];
       this.top += step[1];
-    },
-    // Unchecks "Show player" in the settings, where the user can check it again.
-    close() {
-      useConfigStore().$patch({ showPlayer: false });
-      document.querySelector("main").focus();
     },
     async createPlayer() {
       const YT = await loadApi();

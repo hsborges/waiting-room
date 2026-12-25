@@ -1,6 +1,7 @@
 <template>
   <div class="volume-control" :class="{ playing: !muted }">
     <button
+      ref="toggle"
       type="button"
       aria-label="Sound"
       :aria-pressed="!muted && volume > 0"
@@ -35,7 +36,10 @@ export default {
       },
       set(value) {
         this.setVolume(value / 100);
-        if (value === 0) this.mute();
+        if (value > 0) return;
+        this.mute();
+        // The slider, which has the focus, leaves the screen.
+        this.$refs.toggle.focus();
       }
     }
   },

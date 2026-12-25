@@ -368,8 +368,8 @@ Every control visible only on hover also appears on focus and touch.
   the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
 - **Link notice:** below the timer, when a link has just been opened: problems and the offer to save in
   `body`, and `button`s "Save" and "Close". It stays until the user answers and does not return on a reload.
-- **Player with the keyboard:** the arrow keys move it or change its width, from its two handles. Esc hides it, the
-  same as unchecking "Show player".
+- **Player with the keyboard:** the arrow keys move it or change its width, from its two handles. Only
+  "Show player", in the settings, hides it.
 - **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.
 - **Checkbox and radio:** native, with the label in `body`. **Footer:** `body`, links in `body-strong`.
 

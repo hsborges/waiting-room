@@ -10,17 +10,6 @@ const LONG_TITLE = "Planning ".repeat(12).slice(0, 100);
 const expectNoTour = page =>
   expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
 
-// Firefox rounds the height of the text, which with some fonts scrolls by 1px.
-async function failWhenTextScrolls(page, browserName) {
-  const scrolls = await page
-    .locator("#tour-text")
-    .evaluate(text => text.scrollHeight > text.clientHeight);
-  test.fail(
-    browserName === "firefox" && scrolls,
-    "#160: Tab also stops at the text"
-  );
-}
-
 test("shows the tour on the first visit only", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
   await page.clock.pauseAt(new Date("2026-01-01T12:00:01Z"));
@@ -48,8 +37,7 @@ test("shows the tour on the first visit only", async ({ page }) => {
 });
 
 test("moves through the tour with the keyboard and leaves with Escape", async ({
-  page,
-  browserName
+  page
 }) => {
   await page.clock.install();
   await page.goto("./");
@@ -65,7 +53,6 @@ test("moves through the tour with the keyboard and leaves with Escape", async ({
   // The focus does not leave the balloon.
   const next = page.getByRole("button", { name: "Next" });
   const skip = page.getByRole("button", { name: "Skip" });
-  await failWhenTextScrolls(page, browserName);
   for (const button of [skip, next, skip]) {
     await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
@@ -78,18 +65,46 @@ test("moves through the tour with the keyboard and leaves with Escape", async ({
 });
 
 test("keeps the focus in the balloon when it goes backwards", async ({
-  page,
-  browserName
+  page
 }) => {
   await page.clock.install();
   await page.goto("./");
   await page.clock.runFor(3000);
   await expect(page.getByText("Welcome!")).toBeVisible();
-  await failWhenTextScrolls(page, browserName);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Skip" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("button", { name: "Next" })).toBeFocused();
+});
+
+test("stops at the text when it scrolls, without leaving the balloon", async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 320, height: 180 });
+  await page.clock.install();
+  await page.goto("./");
+  await page.clock.runFor(3000);
+  const text = page.locator("#tour-text");
+  const skip = page.getByRole("button", { name: "Skip" });
+  const next = page.getByRole("button", { name: "Next" });
+  await expect(text).toBeVisible();
+  for (const [key, stop] of [
+    ["Tab", text],
+    ["Shift+Tab", next],
+    ["Tab", text],
+    ["Tab", skip],
+    ["Tab", next],
+    ["Tab", text],
+    ["Tab", skip],
+    ["Shift+Tab", text]
+  ]) {
+    await page.keyboard.press(key);
+    await expect(stop).toBeFocused();
+  }
+  await page.keyboard.press("ArrowDown");
+  await expect
+    .poll(() => text.evaluate(element => element.scrollTop))
+    .toBeGreaterThan(0);
 });
 
 test("counts as skipped when the user leaves the screen", async ({ page }) => {

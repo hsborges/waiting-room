@@ -1,0 +1,32 @@
+name: Melhoria
+description: Propor um recurso novo ou a melhoria de um existente.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Contexto
+      description: O problema ou a necessidade, e quem é afetado.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Escopo
+      description: O que deve mudar, em itens curtos.
+      placeholder: "- Item do escopo"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Critérios de aceite
+      description: Condições verificáveis que definem quando a issue está pronta.
+      placeholder: "- [ ] Condição verificável"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Dependências
+      description: 'Uma linha "- Bloqueada por #N" para cada issue que precisa ser fechada antes, ou "Nenhuma".'
+      placeholder: "- Bloqueada por #N"
+    validations:
+      required: true

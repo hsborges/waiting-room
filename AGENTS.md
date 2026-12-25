@@ -64,7 +64,7 @@ A medição no CI, a linha de base e as metas são da #15.
 - Todo PR tem `Closes #N`, resumo, como foi validado (comandos e resultados reais), impacto em SEO/Lighthouse, verificação de segurança, cliente e modelo do autor, pendências e registro de revisões.
 - Seção que não se aplica fica no texto, com o motivo.
 
-Os templates são da #5. Até lá, escreva essas seções à mão.
+Use os templates: os formulários de `.github/ISSUE_TEMPLATE/` e `.github/pull_request_template.md`. O `gh` com `--body` ou `--body-file` não os aplica: copie as seções.
 
 ### 4. Revisão por agente distinto
 

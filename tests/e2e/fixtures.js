@@ -83,11 +83,7 @@ export async function setTimer(page, minutes, seconds) {
   await page.getByTestId("timer-confirm").click();
 }
 
-// --- Fields whose component will be replaced: only these helpers change. ---
-
-// vue-slider-component (#24)
 export async function pressOnVolume(page, key, times = 1) {
-  await page.getByTestId("sound-toggle").hover();
-  await page.getByRole("slider").click();
-  for (let i = 0; i < times; i++) await page.keyboard.press(key);
+  const slider = page.getByRole("slider", { name: "Volume" });
+  for (let i = 0; i < times; i++) await slider.press(key);
 }

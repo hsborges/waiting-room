@@ -60,8 +60,7 @@ test("starts the audio at the volume of the slider", async ({ page }) => {
   await toggleSound(page);
   await expectAudible(page, true);
 
-  test.fail(true, "#32: the audio starts at 100%");
-  await expectKnownBug(page.locator("audio")).toHaveJSProperty("volume", 0.75);
+  await expect(page.locator("audio")).toHaveJSProperty("volume", 0.75);
 });
 
 test("silences with one click after changing screens", async ({ page }) => {

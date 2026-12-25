@@ -10,7 +10,7 @@ import { mapState } from "vuex";
 export default {
   mounted() {
     this.player.muted = this.muted;
-    this.player.volume = this.volume * 100;
+    this.player.volume = this.volume;
   },
   methods: {
     play() {

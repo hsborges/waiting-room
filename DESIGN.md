@@ -146,6 +146,18 @@ components:
   button-disabled:
     backgroundColor: "{colors.primary-disabled}"
     textColor: "{colors.on-primary}"
+  button-secondary:
+    textColor: "{colors.on-background}"
+    typography: "{typography.label}"
+    rounded: "{rounded.lg}"
+    height: "{spacing.control-height}"
+    width: "{spacing.button-width}"
+  button-secondary-border:
+    backgroundColor: "{colors.on-background}"
+    width: "{spacing.stroke}"
+  button-secondary-hover:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.on-secondary}"
   focus-ring:
     backgroundColor: "{colors.focus}"
     width: "{spacing.stroke}"
@@ -255,7 +267,8 @@ original. New backgrounds must be dark, low in detail and pass the same contrast
 - **`on-background`**: all text, icons and dividers over the background.
 - **`primary`** and variations: configuration buttons. `#CACBCC` is opaque, so its
   contrast does not depend on the background.
-- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour and of the dialog. `secondary` is also the background of the tooltip.
+- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour and of the dialog. `secondary` is also the background of the tooltip
+  and the hover of the secondary button of the configuration.
 - **`surface`**, **`on-surface`**, **`on-surface-variant`**: fields, tour balloon and dialog.
 - **`outline`**: volume rail and hover of the editable texts. **`error`**: border of an invalid field, only over `surface`.
 - **`overlay`**: darkens the screen during the tour and behind the dialog.
@@ -302,6 +315,8 @@ any position, the rule uses the worst pixel for all text over the image.
 | Button on hover | 21.00 |
 | Disabled button | 6.64 |
 | Button over the lightest pixel (graphical) | 4.47 |
+| Secondary button: text and border over the lightest pixel | 7.26 |
+| Secondary button on hover | 9.91 |
 | Field: icon over white | 10.37 |
 | Field: error border over white | 5.81 |
 | Tour: text over white | 10.37 |
@@ -400,6 +415,7 @@ Every control visible only on hover also appears on focus and touch.
 | Component | Normal | Hover | Active | Disabled | Error |
 |---|---|---|---|---|---|
 | **Button** | `button` | `button-hover` | `button-active` | `button-disabled`, `not-allowed` cursor; applies during "Saved" | not applicable; the error stays on the field |
+| **Secondary button** | `button-secondary`: no fill, with `button-secondary-border` | `button-secondary-hover`, with the border | same as hover | none | not applicable |
 | **Field** | `field`, label in `label` above | no change | focused: ring | `primary-disabled` background | `field-error-border` and a message in `body` with an icon, below the field |
 | **Theme** | native `select` in a `field`; applies on "Save" | no change | focused: ring | none | none |
 | **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen, or shares the room | none | none |
@@ -434,6 +450,9 @@ Every control visible only on hover also appears on focus and touch.
   The balloon goes above or below its target, on the side with more room, and always stays inside the window: without
   room, it covers part of the target. In a window shorter than the balloon, its text scrolls and the buttons stay visible.
 - **Language selector:** first in the settings, a native select in the shape of the **Field**. It applies at once, without "Save".
+- **Defaults:** a secondary button, so that its shape tells it from "Save". It applies at once, without a dialog, and becomes "Undo",
+  with an icon, in the same place and with the focus. "Undo" brings back the saved options and what was typed and not saved, which stays unsaved.
+  It stays until the fields change, a "Save" or leaving the configuration. It does not turn the sound on again.
 - **New version:** a message in `body` and an "Update" `button`, only in the configuration, which the audience does not see.
 - **Unsaved changes:** a native modal `dialog` in the colors and width of the tour, without animation, only when leaving the configuration, or updating, with changes.
   "Save" (`tour-button`), "Discard" and "Keep editing" (`tour-button-secondary`) are one below the other, `control-height` tall. The focus starts on "Keep editing", which Esc also chooses.

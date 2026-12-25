@@ -102,17 +102,16 @@
     <div class="buttons">
       <button
         type="button"
-        class="button"
-        :class="{ disabled: saved || restored }"
-        @click="restore"
+        class="button secondary"
+        @click="undoable ? undo() : restore()"
       >
-        {{ texts.defaults }}
-        <Icon :name="restored ? 'check' : 'undo'" />
+        {{ undoable ? texts.undo : texts.defaults }}
+        <Icon v-if="undoable" name="undo" />
       </button>
       <button
         type="button"
         class="button"
-        :class="{ disabled: saved || restored }"
+        :class="{ disabled: saved }"
         @click="save"
       >
         {{ saved ? texts.saved : texts.save }}
@@ -132,9 +131,11 @@
           ? texts.settingsSaved
           : restored
             ? texts.defaultsRestored
-            : copied
-              ? texts.linkCopied
-              : ""
+            : undone
+              ? texts.defaultsUndone
+              : copied
+                ? texts.linkCopied
+                : ""
       }}
     </p>
     <UnsavedDialog v-if="leave" @choose="choose" />
@@ -178,6 +179,10 @@ export default {
       saveFailed: !configSaved,
       saved: false,
       restored: false,
+      undone: false,
+      // What the defaults replaced: the settings of the room and of the fields.
+      erased: null as { room: ConfigState; fields: ConfigState } | null,
+      confirmTimeout: undefined as number | undefined,
       copied: false,
       // The link that the browser did not let the page copy.
       uncopied: "",
@@ -203,6 +208,10 @@ export default {
           song: config.song ?? ""
         });
       return shown(this.config) !== shown(useConfigStore().$state);
+    },
+    // Not after a change, which it would erase.
+    undoable() {
+      return Boolean(this.erased) && !this.changed;
     }
   },
   watch: {
@@ -250,15 +259,27 @@ export default {
       if (this.config.song !== this.song) this.turnOff();
       useLinkStore().accept();
       useConfigStore().$patch(this.config);
+      this.erased = null;
       this.confirm("saved");
     },
     restore() {
       const config = useConfigStore();
+      this.erased = { room: { ...config.$state }, fields: this.config };
       this.turnOff();
       config.$reset();
       this.config = { ...config.$state };
       this.songError = false;
       this.confirm("restored");
+    },
+    undo() {
+      if (!this.erased) return;
+      const { room, fields } = this.erased;
+      if (room.song !== this.song) this.turnOff();
+      useConfigStore().$patch(room);
+      this.config = fields;
+      this.songError = isInvalid(fields.song);
+      this.erased = null;
+      this.confirm("undone");
     },
     async copyLink() {
       this.songError = isInvalid(this.config.song);
@@ -269,12 +290,15 @@ export default {
       if (this.copied) setTimeout(() => (this.copied = false), 2000);
       else this.uncopied = link;
     },
-    confirm(result: "saved" | "restored") {
+    confirm(result: "saved" | "restored" | "undone") {
       this.saveFailed = !configSaved;
       this.saved = false;
       this.restored = false;
+      this.undone = false;
       this[result] = configSaved;
-      setTimeout(() => (this[result] = false), 2000);
+      // The one of an earlier result would hide this one too soon.
+      clearTimeout(this.confirmTimeout);
+      this.confirmTimeout = setTimeout(() => (this[result] = false), 2000);
     }
   },
   // After the methods, or their types are missing here.
@@ -434,6 +458,17 @@ export default {
       &.disabled {
         background-color: var(--color-primary-disabled);
         cursor: not-allowed;
+      }
+
+      &.secondary {
+        border: var(--spacing-stroke) solid;
+        background-color: transparent;
+        color: var(--color-on-background);
+
+        &:hover {
+          background-color: var(--color-secondary);
+          color: var(--color-on-secondary);
+        }
       }
     }
   }

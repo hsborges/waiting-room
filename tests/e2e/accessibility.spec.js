@@ -295,8 +295,14 @@ test("the settings work with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Shift+Tab");
   await expect(button(page, "Defaults")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("status")).toHaveText("Defaults restored.");
+  await expect(page.getByRole("status")).toHaveText(/^Defaults restored\./);
   await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(button(page, "Undo")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toHaveText(/^Previous options/);
+  await expect(page.locator("iframe")).toBeVisible();
+  await expect(button(page, "Defaults")).toBeFocused();
+  await page.keyboard.press("Enter");
 
   await page.reload();
   await tabTo(page, page.getByRole("link", { name: "Home" }));

@@ -41,7 +41,10 @@ const LANGUAGES = {
     songError: "Invalid link. Paste a YouTube video URL.",
     showPlayer: "Show player",
     defaults: "Defaults",
-    defaultsRestored: "Defaults restored.",
+    defaultsRestored:
+      "Defaults restored. Undo brings back the previous options.",
+    undo: "Undo",
+    defaultsUndone: "Previous options are back.",
     save: "Save",
     saved: "Saved",
     settingsSaved: "Settings saved.",
@@ -151,7 +154,10 @@ const LANGUAGES = {
     songError: "Link inválido. Cole o endereço de um vídeo do YouTube.",
     showPlayer: "Mostrar player",
     defaults: "Padrões",
-    defaultsRestored: "Padrões restaurados.",
+    defaultsRestored:
+      "Padrões restaurados. Desfazer traz de volta as opções anteriores.",
+    undo: "Desfazer",
+    defaultsUndone: "As opções anteriores voltaram.",
     save: "Salvar",
     saved: "Salvo",
     settingsSaved: "Configurações salvas.",

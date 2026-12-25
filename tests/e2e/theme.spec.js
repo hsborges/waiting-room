@@ -192,11 +192,77 @@ for (const theme of THEMES) {
   });
 }
 
-test("changes with a Save and stays after a reload", async ({ page }) => {
+// Also the bar of the installed app, which has the color of the background.
+async function expectTheme(page, theme) {
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  const [r, g, b] = await token(page, "background");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+    "content",
+    `rgb(${r}, ${g}, ${b})`
+  );
+}
+
+for (const url of ["./config", "./?title=Algorithms"]) {
+  test.describe(`the preview from ${url}`, () => {
+    test.use({ storageState: withTheme("ocean") });
+
+    test("changes the screen, and nothing else", async ({ page }) => {
+      const storage = () =>
+        page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+      const theme = page.getByLabel("Theme");
+      const open = async () => {
+        await page.goto(url);
+        if (url !== "./config") await openConfig(page);
+        await expectTheme(page, "ocean");
+      };
+      await open();
+      const before = await storage();
+      await theme.selectOption("Forest");
+      await expectTheme(page, "forest");
+      await theme.selectOption("Weave");
+      await expectTheme(page, "weave");
+      expect(await storage()).toBe(before);
+
+      // Every way out without a Save.
+      await openHome(page);
+      await button(page, "Discard").click();
+      await expect(page).toHaveURL(/\/waiting-room\/$/);
+      await expectTheme(page, "ocean");
+      await openConfig(page);
+      await theme.selectOption("Forest");
+      await page.goBack();
+      await button(page, "Discard").click();
+      await expectTheme(page, "ocean");
+      await openConfig(page);
+      await theme.selectOption("Forest");
+      page.once("dialog", dialog => dialog.accept());
+      await page.reload();
+      await expectTheme(page, "ocean");
+      expect(await storage()).toBe(before);
+
+      await theme.selectOption("Forest");
+      await openHome(page);
+      await button(page, "Keep editing").click();
+      await expectTheme(page, "forest");
+      await button(page, "Defaults").click();
+      await expectTheme(page, "weave");
+      await button(page, "Undo").click();
+      await expectTheme(page, "forest");
+      await expect(theme).toHaveValue("forest");
+
+      await openHome(page);
+      await page.getByRole("dialog").getByText("Save", { exact: true }).click();
+      await expectTheme(page, "forest");
+      await page.reload();
+      await expectTheme(page, "forest");
+    });
+  });
+}
+
+test("stays with a Save after a reload", async ({ page }) => {
   await page.goto("./config");
   const initial = await background(page);
   await page.getByLabel("Theme").selectOption("Forest");
-  expect(await background(page)).toBe(initial);
   await button(page, "Save").click();
   const forest = await background(page);
   expect(forest).not.toBe(initial);

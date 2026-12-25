@@ -14,6 +14,7 @@ import MusicPlayer from "@/components/MusicPlayer.vue";
 import { isKeyOf } from "@/guards";
 import { useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
+import { useThemeStore } from "@/store/modules/theme";
 import { parseYoutubeLink } from "@/youtube";
 
 export default {
@@ -25,7 +26,8 @@ export default {
     )
   },
   computed: {
-    ...mapState(useConfigStore, ["song", "theme"]),
+    ...mapState(useConfigStore, ["song"]),
+    ...mapState(useThemeStore, ["theme"]),
     ...mapState(useLanguageStore, ["language", "texts"]),
     // Null also for an invalid link saved by an earlier version.
     video() {

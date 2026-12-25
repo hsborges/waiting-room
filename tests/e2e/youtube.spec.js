@@ -1,3 +1,4 @@
+import { MESSAGES } from "../../src/messages.ts";
 import {
   expect,
   openConfig,
@@ -9,7 +10,7 @@ import {
 
 const VIDEO = "aaaaaaaaaaa";
 const LIST = "PLaaaaaaaaaa";
-const ERROR = "Invalid link. Paste a YouTube video URL.";
+const { songError: ERROR, songHelp: HELP } = MESSAGES.en;
 
 test("shows an error tied to the field and saves nothing", async ({ page }) => {
   const song = page.getByTestId("song");
@@ -22,7 +23,7 @@ test("shows an error tied to the field and saves nothing", async ({ page }) => {
   await saveSong(page, `https://notyoutube.com/watch?v=${VIDEO}`);
   await expect(error).toHaveText(ERROR);
   await expect(song).toHaveAttribute("aria-invalid", "true");
-  await expect(song).toHaveAccessibleDescription(ERROR);
+  await expect(song).toHaveAccessibleDescription(`${ERROR} ${HELP}`);
   await expect(page.getByText("Save", { exact: true })).toBeVisible();
   await expect(page.locator("audio")).toHaveCount(1);
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
@@ -31,7 +32,7 @@ test("shows an error tied to the field and saves nothing", async ({ page }) => {
 
   await song.fill(`https://youtu.be/${VIDEO}`);
   await expect(error).toHaveCount(0);
-  await expect(song).toHaveAccessibleDescription("");
+  await expect(song).toHaveAccessibleDescription(HELP);
   await page.getByText("Save", { exact: true }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await expect(page.locator("iframe")).toHaveCount(1);
@@ -94,3 +95,41 @@ for (const song of ["not a link", `https://example.com/?v=${VIDEO}`]) {
     });
   });
 }
+
+test.describe("with the player window saved", () => {
+  const saved = {
+    song: `https://youtu.be/${VIDEO}`,
+    showPlayer: true
+  };
+  test.use({ storageState: savedConfig(saved) });
+
+  test("offers it only with a link, and does not lose it", async ({ page }) => {
+    const checkbox = page.getByLabel("Show player");
+    const song = page.getByTestId("song");
+    const stored = () =>
+      page.evaluate(
+        () => JSON.parse(localStorage.getItem("waiting-room")).config
+      );
+    await page.goto("./config");
+    await expect(checkbox).toBeChecked();
+    await song.fill("not a link");
+    await expect(checkbox).toHaveCount(0);
+    await song.fill("");
+    await expect(checkbox).toHaveCount(0);
+    await page.getByText("Save", { exact: true }).click();
+    expect(await stored()).toMatchObject({ song: "", showPlayer: true });
+
+    // Without a link, a change of what is hidden is not a change.
+    await page.reload();
+    await song.fill(saved.song);
+    await checkbox.uncheck();
+    await song.fill("");
+    await expect(checkbox).toHaveCount(0);
+    await openHome(page);
+    await expect(page).toHaveURL(/\/waiting-room\/$/);
+
+    await openConfig(page);
+    await song.fill(saved.song);
+    await expect(checkbox).toBeChecked();
+  });
+});

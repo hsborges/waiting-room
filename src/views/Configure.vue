@@ -74,7 +74,7 @@
             data-testid="song"
             v-model="config.song"
             :aria-invalid="songError"
-            :aria-describedby="songError ? 'song-error' : undefined"
+            :aria-describedby="songError ? 'song-error song-help' : 'song-help'"
             @input="songError = false"
           />
           <Icon name="youtube" />
@@ -83,10 +83,13 @@
           <Icon name="exclamation-circle" />
           {{ texts.songError }}
         </div>
-        <label class="checkbox">
-          <input type="checkbox" v-model="config.showPlayer" />
-          {{ texts.showPlayer }}
-        </label>
+        <div class="notes">
+          <span id="song-help" class="help">{{ texts.songHelp }}</span>
+          <label v-if="hasPlayer(config.song)" class="checkbox">
+            <input type="checkbox" v-model="config.showPlayer" />
+            {{ texts.showPlayer }}
+          </label>
+        </div>
       </div>
     </div>
     <SaveError v-if="saveFailed" />
@@ -102,17 +105,16 @@
     <div class="buttons">
       <button
         type="button"
-        class="button"
-        :class="{ disabled: saved || restored }"
-        @click="restore"
+        class="button secondary"
+        @click="undoable ? undo() : restore()"
       >
-        {{ texts.defaults }}
-        <Icon :name="restored ? 'check' : 'undo'" />
+        {{ undoable ? texts.undo : texts.defaults }}
+        <Icon v-if="undoable" name="undo" />
       </button>
       <button
         type="button"
         class="button"
-        :class="{ disabled: saved || restored }"
+        :class="{ disabled: saved }"
         @click="save"
       >
         {{ saved ? texts.saved : texts.save }}
@@ -132,9 +134,11 @@
           ? texts.settingsSaved
           : restored
             ? texts.defaultsRestored
-            : copied
-              ? texts.linkCopied
-              : ""
+            : undone
+              ? texts.defaultsUndone
+              : copied
+                ? texts.linkCopied
+                : ""
       }}
     </p>
     <UnsavedDialog v-if="leave" @choose="choose" />
@@ -155,14 +159,18 @@ import { type ConfigState, useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
 import { usePlayerStore } from "@/store/modules/player";
+import { useThemeStore } from "@/store/modules/theme";
 import { useUpdateStore } from "@/store/modules/update";
-import { MAX_TEXT_LENGTH } from "@/text";
+import { filledTitle, MAX_TEXT_LENGTH } from "@/text";
 import { THEMES } from "@/themes";
 import { applyUpdate } from "@/updates";
 import { parseYoutubeLink } from "@/youtube";
 
 const isInvalid = (song: string | null) =>
   Boolean(song) && !parseYoutubeLink(song);
+
+// "Show player" has an effect, and appears, only with a link.
+const hasPlayer = (song: string | null) => Boolean(parseYoutubeLink(song));
 
 // The browser asks with its own text before it closes or reloads the page.
 const askToStay = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -178,6 +186,10 @@ export default {
       saveFailed: !configSaved,
       saved: false,
       restored: false,
+      undone: false,
+      // What the defaults replaced: the settings of the room and of the fields.
+      erased: null as { room: ConfigState; fields: ConfigState } | null,
+      confirmTimeout: undefined as number | undefined,
       copied: false,
       // The link that the browser did not let the page copy.
       uncopied: "",
@@ -198,14 +210,22 @@ export default {
       const shown = (config: ConfigState) =>
         JSON.stringify({
           ...config,
-          title: config.title ?? this.texts.defaultTitle,
+          title: filledTitle(config.title) ?? this.texts.defaultTitle,
           subtitle: config.subtitle ?? this.texts.defaultSubtitle,
-          song: config.song ?? ""
+          song: config.song ?? "",
+          showPlayer: hasPlayer(config.song) && config.showPlayer
         });
       return shown(this.config) !== shown(useConfigStore().$state);
+    },
+    // Not after a change, which it would erase.
+    undoable() {
+      return Boolean(this.erased) && !this.changed;
     }
   },
   watch: {
+    "config.theme"(preview) {
+      useThemeStore().$patch({ preview });
+    },
     // Only while needed: it may keep the page out of the back/forward cache.
     changed(changed) {
       if (changed) window.addEventListener("beforeunload", askToStay);
@@ -213,10 +233,12 @@ export default {
     }
   },
   beforeUnmount() {
+    useThemeStore().$patch({ preview: null });
     window.removeEventListener("beforeunload", askToStay);
   },
   methods: {
     ...mapActions(usePlayerStore, ["turnOff"]),
+    hasPlayer,
     canLeave() {
       if (!this.changed) return true;
       // The back button works with the dialog open: the last request counts.
@@ -248,17 +270,30 @@ export default {
       this.songError = isInvalid(this.config.song);
       if (this.songError) return;
       if (this.config.song !== this.song) this.turnOff();
+      this.config.title = filledTitle(this.config.title);
       useLinkStore().accept();
       useConfigStore().$patch(this.config);
+      this.erased = null;
       this.confirm("saved");
     },
     restore() {
       const config = useConfigStore();
+      this.erased = { room: { ...config.$state }, fields: this.config };
       this.turnOff();
       config.$reset();
       this.config = { ...config.$state };
       this.songError = false;
       this.confirm("restored");
+    },
+    undo() {
+      if (!this.erased) return;
+      const { room, fields } = this.erased;
+      if (room.song !== this.song) this.turnOff();
+      useConfigStore().$patch(room);
+      this.config = fields;
+      this.songError = isInvalid(fields.song);
+      this.erased = null;
+      this.confirm("undone");
     },
     async copyLink() {
       this.songError = isInvalid(this.config.song);
@@ -269,12 +304,15 @@ export default {
       if (this.copied) setTimeout(() => (this.copied = false), 2000);
       else this.uncopied = link;
     },
-    confirm(result: "saved" | "restored") {
+    confirm(result: "saved" | "restored" | "undone") {
       this.saveFailed = !configSaved;
       this.saved = false;
       this.restored = false;
+      this.undone = false;
       this[result] = configSaved;
-      setTimeout(() => (this[result] = false), 2000);
+      // The one of an earlier result would hide this one too soon.
+      clearTimeout(this.confirmTimeout);
+      this.confirmTimeout = setTimeout(() => (this[result] = false), 2000);
     }
   },
   // After the methods, or their types are missing here.
@@ -373,10 +411,29 @@ export default {
         margin-top: var(--spacing-xs);
       }
 
+      // As tall as the checkbox also without it, so that the buttons do not move.
+      .notes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        column-gap: var(--spacing-md);
+        min-height: var(--spacing-control-height);
+        padding-top: var(--spacing-xs);
+      }
+
+      // It has no checkbox, and the buttons have to fit in 1280x720.
+      .error + .notes {
+        min-height: 0;
+      }
+
+      .help {
+        flex: 1 1 calc(1.5 * var(--spacing-button-width));
+      }
+
       .checkbox {
         display: flex;
         align-items: center;
-        float: right;
         min-height: var(--spacing-control-height);
 
         input {
@@ -389,19 +446,16 @@ export default {
   }
 
   .save-error {
-    clear: both;
     padding-top: var(--spacing-lg);
   }
 
   .message {
-    clear: both;
     margin: 0;
     padding-top: var(--spacing-lg);
     overflow-wrap: anywhere;
   }
 
   .buttons {
-    clear: both;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -434,6 +488,17 @@ export default {
       &.disabled {
         background-color: var(--color-primary-disabled);
         cursor: not-allowed;
+      }
+
+      &.secondary {
+        border: var(--spacing-stroke) solid;
+        background-color: transparent;
+        color: var(--color-on-background);
+
+        &:hover {
+          background-color: var(--color-secondary);
+          color: var(--color-on-secondary);
+        }
       }
     }
   }

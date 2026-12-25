@@ -18,6 +18,7 @@
         />
       </h1>
       <EditableText
+        v-if="(subtitle ?? texts.defaultSubtitle).trim()"
         class="subheader"
         :label="texts.subtitle"
         :value="subtitle ?? texts.defaultSubtitle"

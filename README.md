@@ -37,7 +37,7 @@ A waiting room for virtual meetings and classes. People who arrive early see, on
 Good to know:
 
 - In _Song_, paste the link of a YouTube video or playlist. The `watch`, `youtu.be`, `shorts`, `embed`, `live` and `playlist` formats work, with or without `https://`.
-- You can also click the title or subtitle and edit it in place. Enter or clicking elsewhere saves the change, and Esc cancels it. To leave a text empty, use the settings.
+- You can also click the title or subtitle and edit it in place. Enter or clicking elsewhere saves the change, and Esc cancels it. To leave the subtitle empty, or to fill it again, use the settings. An empty title becomes the default one.
 - Without a connection, everything works except YouTube; the track that comes with the app needs to have played once before. A new version never interrupts a countdown: when one is ready, _Update_ appears in the settings.
 - Reloading the page keeps the countdown, running or paused. Each tab has its own countdown, and closing the tab discards it.
 

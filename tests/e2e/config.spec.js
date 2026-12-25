@@ -74,6 +74,7 @@ test("saves the config and keeps it after a reload", async ({ page }) => {
   await expect(page.getByTestId("title")).toHaveValue(DEFAULTS.title);
   await page.getByTestId("title").fill(CUSTOM.title);
   await page.getByTestId("subtitle").fill(CUSTOM.subtitle);
+  await page.getByTestId("song").fill("https://youtu.be/aaaaaaaaaaa");
   await page.getByRole("checkbox").check();
   await page.getByText("Save", { exact: true }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
@@ -125,7 +126,7 @@ test.describe("with a config saved by version 1.4.0", () => {
     await expect(page.getByTestId("title")).toHaveValue(DEFAULTS.title);
     await expect(page.getByTestId("subtitle")).toHaveValue(DEFAULTS.subtitle);
     await expect(page.getByTestId("song")).toHaveValue("");
-    await expect(page.getByRole("checkbox")).not.toBeChecked();
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
 
     await openHome(page);
     await page.reload();

@@ -2,6 +2,7 @@ import { createPinia, type StateTree } from "pinia";
 import { isKeyOf, isRecord } from "@/guards";
 import { parseLink } from "@/link";
 import { MESSAGES } from "@/messages";
+import { filledTitle } from "@/text";
 import { THEMES, type Theme } from "@/themes";
 import {
   endedRecently,
@@ -54,7 +55,7 @@ function read(storage: StorageName, key: string, module: string): unknown {
 }
 
 // Anyone can change the storage: keeps only known fields of the right type, and a
-// theme that exists.
+// theme that exists. Also for a link, which may have an empty title.
 function valid(saved: unknown) {
   const config: Partial<ConfigState> = {};
   if (!isRecord(saved)) return config;
@@ -65,6 +66,7 @@ function valid(saved: unknown) {
   for (const field in CONFIG_TYPES) {
     if (isKeyOf(CONFIG_TYPES, field)) keep(field);
   }
+  if (config.title !== undefined) config.title = filledTitle(config.title);
   return config;
 }
 
@@ -156,7 +158,7 @@ if (opened) {
   const active = Object.keys(opened.config).length > 0;
   forgetLink();
   link.$patch({ active, open: active || problems.length > 0, problems });
-  if (active) config.$patch(opened.config);
+  if (active) config.$patch(valid(opened.config));
 }
 
 const language = useLanguageStore(pinia);

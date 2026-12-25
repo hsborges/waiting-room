@@ -146,6 +146,18 @@ components:
   button-disabled:
     backgroundColor: "{colors.primary-disabled}"
     textColor: "{colors.on-primary}"
+  button-secondary:
+    textColor: "{colors.on-background}"
+    typography: "{typography.label}"
+    rounded: "{rounded.lg}"
+    height: "{spacing.control-height}"
+    width: "{spacing.button-width}"
+  button-secondary-border:
+    backgroundColor: "{colors.on-background}"
+    width: "{spacing.stroke}"
+  button-secondary-hover:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.on-secondary}"
   focus-ring:
     backgroundColor: "{colors.focus}"
     width: "{spacing.stroke}"
@@ -255,7 +267,8 @@ original. New backgrounds must be dark, low in detail and pass the same contrast
 - **`on-background`**: all text, icons and dividers over the background.
 - **`primary`** and variations: configuration buttons. `#CACBCC` is opaque, so its
   contrast does not depend on the background.
-- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour and of the dialog. `secondary` is also the background of the tooltip.
+- **`secondary`** and **`secondary-container`**: main and secondary buttons of the tour and of the dialog. `secondary` is also the background of the tooltip
+  and the hover of the secondary button of the configuration.
 - **`surface`**, **`on-surface`**, **`on-surface-variant`**: fields, tour balloon and dialog.
 - **`outline`**: volume rail and hover of the editable texts. **`error`**: border of an invalid field, only over `surface`.
 - **`overlay`**: darkens the screen during the tour and behind the dialog.
@@ -302,6 +315,8 @@ any position, the rule uses the worst pixel for all text over the image.
 | Button on hover | 21.00 |
 | Disabled button | 6.64 |
 | Button over the lightest pixel (graphical) | 4.47 |
+| Secondary button: text and border over the lightest pixel | 7.26 |
+| Secondary button on hover | 9.91 |
 | Field: icon over white | 10.37 |
 | Field: error border over white | 5.81 |
 | Tour: text over white | 10.37 |
@@ -385,7 +400,7 @@ volume. Dividers use `stroke`.
   capitals; do not write the text in all caps.
 - **Terms:** "meeting", "timer", "song", "options". One term per concept.
 - **Buttons:** verb or result: "Save", "Next". The confirmation changes the label: "Saved".
-- **Errors:** say what happened and what to do: "Invalid link. Paste a YouTube video URL."
+- **Errors:** say what happened and what to do: "Invalid link. Paste a YouTube video or playlist URL."
 - **Time:** `mm:ss`, or `hh:mm:ss` from one hour on, always with two digits.
 - **Language:** English and Portuguese, under the same rules, in `src/messages.ts`. In Portuguese, the terms are
   "reunião", "contagem", "música" and "opções". The default title and subtitle follow the language; what the user
@@ -400,8 +415,9 @@ Every control visible only on hover also appears on focus and touch.
 | Component | Normal | Hover | Active | Disabled | Error |
 |---|---|---|---|---|---|
 | **Button** | `button` | `button-hover` | `button-active` | `button-disabled`, `not-allowed` cursor; applies during "Saved" | not applicable; the error stays on the field |
+| **Secondary button** | `button-secondary`: no fill, with `button-secondary-border` | `button-secondary-hover`, with the border | same as hover | none | not applicable |
 | **Field** | `field`, label in `label` above | no change | focused: ring | `primary-disabled` background | `field-error-border` and a message in `body` with an icon, below the field |
-| **Theme** | native `select` in a `field`; applies on "Save" | no change | focused: ring | none | none |
+| **Theme** | native `select` in a `field`; previews the choice on the whole screen at once, and keeps it only on "Save" | no change | focused: ring | none | none |
 | **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen, or shares the room | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
 | **Timer** | digits; the stopwatch only stays visible at `00:00`; at the end, a message in `subtitle` instead of the digits | shows stopwatch and pause | editing: native radios for duration or start time, their `field`s and confirm, and `button`s as wide as a field for 5, 10 and 15 minutes; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field; above the limit, also a message in `body` with an icon, below the fields |
@@ -412,6 +428,7 @@ Every control visible only on hover also appears on focus and touch.
   offset of the focus ring, which is solid and replaces it. Touch has no hover: a tap focuses the text and shows the
   ring. Without interaction nothing says that they are editable, because the audience sees the screen. If the browser does not store
   the change, a message in `body` with an icon says so for 10s, because the audience also sees it.
+  An empty title shows the default one. An empty subtitle takes no space, and the settings fill it again.
 - **End of the countdown:** "Starting now" takes the place of the digits, because `00:00` is also a timer
   that never started, and one text reads better from a distance than two. It does not move, blink or
   sound, and stays until a new countdown, for up to 6 hours. A link whose time has passed has only its notice.
@@ -433,7 +450,12 @@ Every control visible only on hover also appears on focus and touch.
   work wherever the focus is, except in a control that uses them, such as the highlighted text.
   The balloon goes above or below its target, on the side with more room, and always stays inside the window: without
   room, it covers part of the target. In a window shorter than the balloon, its text scrolls and the buttons stay visible.
+- **Song:** below the field, a help in `body` that is there also with an error, and "Show player" beside it, only with a valid link.
+  The row is as tall as the checkbox without it, so that the buttons do not move; not with an error, to keep them visible.
 - **Language selector:** first in the settings, a native select in the shape of the **Field**. It applies at once, without "Save".
+- **Defaults:** a secondary button, so that its shape tells it from "Save". It applies at once, without a dialog, and becomes "Undo",
+  with an icon, in the same place and with the focus. "Undo" brings back the saved options and what was typed and not saved, which stays unsaved.
+  It stays until the fields change, a "Save" or leaving the configuration. It does not turn the sound on again.
 - **New version:** a message in `body` and an "Update" `button`, only in the configuration, which the audience does not see.
 - **Unsaved changes:** a native modal `dialog` in the colors and width of the tour, without animation, only when leaving the configuration, or updating, with changes.
   "Save" (`tour-button`), "Discard" and "Keep editing" (`tour-button-secondary`) are one below the other, `control-height` tall. The focus starts on "Keep editing", which Esc also chooses.

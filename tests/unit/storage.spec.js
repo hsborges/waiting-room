@@ -144,10 +144,15 @@ describe.each(["waiting-room", "vuex"])("with the key %s", key => {
     expect((await loadConfig()).$state).toEqual(DEFAULTS);
   });
 
-  test("keeps empty and huge texts", async () => {
-    const texts = { title: "", subtitle: "a".repeat(100000) };
+  test("keeps an empty subtitle and a huge text", async () => {
+    const texts = { title: "a".repeat(100000), subtitle: "" };
     save(key, texts);
     expect((await loadConfig()).$state).toEqual({ ...DEFAULTS, ...texts });
+  });
+
+  test.each(["", " \n"])("uses the default title for %j", async title => {
+    save(key, { ...CUSTOM, title });
+    expect((await loadConfig()).$state).toEqual({ ...CUSTOM, title: null });
   });
 
   test("ignores unknown fields", async () => {

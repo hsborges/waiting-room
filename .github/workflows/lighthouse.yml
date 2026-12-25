@@ -2,9 +2,20 @@ name: lighthouse
 
 on:
   pull_request:
+    # Only what never reaches dist/ or the measurement. Any other path, also a new one, runs the job.
+    # Never do this in check.yml: a required check that does not run blocks the merge.
+    paths-ignore:
+      - "**.md"
+      - ".agents/**"
+      - "tests/**"
 
 permissions:
   contents: read
+
+# A new push to a PR cancels its previous run.
+concurrency:
+  group: lighthouse-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   lighthouse:

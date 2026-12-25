@@ -240,6 +240,18 @@ updateTest(
 );
 
 updateTest(
+  "applies a new version by itself in a tab open since the first visit",
+  async ({ page, site }) => {
+    await pretendUntouched(page);
+    // No reload: the page opened without a service worker.
+    await visit(page);
+    publish(site, "2");
+    await findUpdate(page);
+    await expect.poll(() => version(page)).toBe("2");
+  }
+);
+
+updateTest(
   "does not interrupt a countdown to apply a new version",
   async ({ page, site }) => {
     await pretendUntouched(page);

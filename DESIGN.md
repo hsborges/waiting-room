@@ -260,7 +260,7 @@ original. New backgrounds must be dark, low in detail and pass the same contrast
 The user chooses one in the settings, where it is saved with the rest. The front matter has the colors of
 the default, Weave. Each of the others is a block of `src/tokens.css` that changes only `background`,
 `primary`, `secondary`, `secondary-hover`, `focus-on-surface` and the background image (`--backdrop`), and
-has its identifier in `src/themes.js` and its name in `src/messages.js`. What it does not change stays as in Weave.
+has its identifier in `src/themes.ts` and its name in `src/messages.ts`. What it does not change stays as in Weave.
 
 | Theme | Background | White text at the lightest point | Button there (graphical) |
 |---|---|---|---|
@@ -271,7 +271,7 @@ has its identifier in `src/themes.js` and its name in `src/messages.js`. What it
 
 - A new theme is dark, with white text and a background made with CSS, or an image with its license
   recorded in [Licenses](#licenses). It does not need the `scrim` if it passes without it.
-- `tests/e2e/theme.spec.js` measures every theme of `src/themes.js` in the pixels of the background, at
+- `tests/e2e/theme.spec.js` measures every theme of `src/themes.ts` in the pixels of the background, at
   its worst point, with the targets below, and runs axe on its screens.
 - The theme is there from the first paint: a script in `index.html` reads it before the app starts. A saved
   theme that no longer exists becomes the default, so do not reuse the identifier of a removed one.
@@ -374,7 +374,7 @@ volume. Dividers use `stroke`.
 - **Buttons:** verb or result: "Save", "Next". The confirmation changes the label: "Saved".
 - **Errors:** say what happened and what to do: "Invalid link. Paste a YouTube video URL."
 - **Time:** `mm:ss`, or `hh:mm:ss` from one hour on, always with two digits.
-- **Language:** English and Portuguese, under the same rules, in `src/messages.js`. In Portuguese, the terms are
+- **Language:** English and Portuguese, under the same rules, in `src/messages.ts`. In Portuguese, the terms are
   "reunião", "contagem", "música" and "opções". The default title and subtitle follow the language; what the user
   typed is never translated.
 

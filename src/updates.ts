@@ -4,7 +4,7 @@ import { useLinkStore } from "@/store/modules/link";
 import { useTimerStore } from "@/store/modules/timer";
 import { useUpdateStore } from "@/store/modules/update";
 
-let registration;
+let registration: ServiceWorkerRegistration | undefined;
 let chosen = false;
 
 // Whether a reload now would go unnoticed: no countdown, no notice of a link,
@@ -14,18 +14,19 @@ function isIdle() {
   return (
     navigator.userActivation?.hasBeenActive === false &&
     !useLinkStore().open &&
-    !(useTimerStore().endsAt > Date.now())
+    !((useTimerStore().endsAt ?? 0) > Date.now())
   );
 }
 
 function check() {
   // Without an active version, the one that waits is the first.
-  const ready = Boolean(registration.waiting && registration.active);
+  const waiting = registration?.active && registration.waiting;
+  const ready = Boolean(waiting);
   useUpdateStore().$patch({ ready });
-  if (ready && isIdle()) registration.waiting.postMessage("idle");
+  if (waiting && isIdle()) waiting.postMessage("idle");
 }
 
-function follow(worker) {
+function follow(worker: ServiceWorker | null) {
   worker?.addEventListener("statechange", check);
 }
 
@@ -39,14 +40,15 @@ export async function registerServiceWorker() {
       controlled = true;
     });
 
-    registration = await serviceWorker.register(
+    const registered = await serviceWorker.register(
       `${import.meta.env.BASE_URL}sw.js`
     );
-    registration.addEventListener("updatefound", () =>
-      follow(registration.installing)
+    registration = registered;
+    registered.addEventListener("updatefound", () =>
+      follow(registered.installing)
     );
-    follow(registration.installing);
-    follow(registration.waiting);
+    follow(registered.installing);
+    follow(registered.waiting);
     check();
   } catch (error) {
     console.warn("The app will not open without a connection.", error);
@@ -56,5 +58,5 @@ export async function registerServiceWorker() {
 // By the user's choice, even during a countdown, which survives the reload.
 export function applyUpdate() {
   chosen = true;
-  registration.waiting?.postMessage("chosen");
+  registration?.waiting?.postMessage("chosen");
 }

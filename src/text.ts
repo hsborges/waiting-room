@@ -2,7 +2,7 @@
 export const MAX_TEXT_LENGTH = 100;
 
 // Typed or pasted text as a single line within the limit.
-export function cleanText(text) {
+export function cleanText(text: string) {
   return (
     text
       .replace(/\s+/g, " ")

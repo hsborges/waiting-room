@@ -6,7 +6,7 @@
   </main>
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from "pinia";
 import { useLanguageStore } from "@/store/modules/language";
 

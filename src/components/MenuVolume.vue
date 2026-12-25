@@ -21,7 +21,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
 import { useLanguageStore } from "@/store/modules/language";
@@ -33,15 +33,15 @@ export default {
     ...mapState(useLanguageStore, ["texts"]),
     ...mapState(usePlayerStore, ["muted", "volume"]),
     sliderValue: {
-      get() {
+      get(): number {
         return Math.round(this.volume * 100);
       },
-      set(value) {
+      set(value: number) {
         this.setVolume(value / 100);
         if (value > 0) return;
         this.mute();
         // The slider, which has the focus, leaves the screen.
-        this.$refs.toggle.focus();
+        (this.$refs.toggle as HTMLElement).focus();
       }
     }
   },

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "WebWorker"],
+    "types": [],
+    // The workers are not modules when published: they cannot import or export.
+    "moduleDetection": "force"
+  },
+  "include": ["src/service-worker*.ts"],
+  "exclude": []
+}

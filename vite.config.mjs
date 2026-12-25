@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
-import { defineConfig } from "vite";
-import { PAGES, SITE_NAME, SITE_URL } from "./src/metadata.mjs";
+import { defineConfig, transformWithOxc } from "vite";
+import { PAGES, SITE_NAME, SITE_URL } from "./src/metadata.mts";
 
 const IMAGE = `${SITE_URL}images/website-card.jpg`;
 
@@ -100,8 +100,8 @@ export function renderSitemap(pages) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("")}</urlset>\n`;
 }
 
-// In an emergency, src/service-worker-off.js: see docs/service-worker.md.
-const SERVICE_WORKER = "src/service-worker.js";
+// In an emergency, src/service-worker-off.ts: see docs/service-worker.md.
+const SERVICE_WORKER = "src/service-worker.ts";
 
 // A cache of the service worker: its files, each with its integrity, and a name
 // that changes with them.
@@ -115,7 +115,7 @@ function describeCache(dir, name, patterns) {
   return { name: `waiting-room:${name}:${hash(JSON.stringify(files))}`, files };
 }
 
-function renderServiceWorker(dir) {
+async function renderServiceWorker(dir) {
   const build = {
     // Everything that a screen needs, which the first visit stores.
     app: describeCache(dir, "app", [
@@ -128,7 +128,11 @@ function renderServiceWorker(dir) {
     // Stored after the first use.
     music: describeCache(dir, "music", ["audio/*"])
   };
-  const code = readFileSync(SERVICE_WORKER, "utf8");
+  // Browsers do not read types.
+  const { code } = await transformWithOxc(
+    readFileSync(SERVICE_WORKER, "utf8"),
+    SERVICE_WORKER
+  );
   return `self.BUILD = ${JSON.stringify(build)};\n${code}`;
 }
 
@@ -143,7 +147,7 @@ const pages = {
   },
   transformIndexHtml: (html, { server }) =>
     server ? renderMetadata(html, PAGES.Home) : html,
-  writeBundle({ dir }) {
+  async writeBundle({ dir }) {
     const html = readFileSync(`${dir}/index.html`, "utf8");
     const write = (file, page) =>
       writeFileSync(
@@ -157,7 +161,7 @@ const pages = {
 
     writeFileSync(`${dir}/sitemap.xml`, renderSitemap(Object.values(PAGES)));
     // Last, because it has the hash of the other files.
-    writeFileSync(`${dir}/sw.js`, renderServiceWorker(dir));
+    writeFileSync(`${dir}/sw.js`, await renderServiceWorker(dir));
   }
 };
 

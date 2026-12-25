@@ -78,7 +78,7 @@
   }
 }
 
-/* The themes of src/themes.js. An unknown one matches nothing: the default. */
+/* The themes of src/themes.ts. An unknown one matches nothing: the default. */
 :root[data-theme="ocean"] {
   --color-background: #11324d;
   --color-primary: #c5d3df;

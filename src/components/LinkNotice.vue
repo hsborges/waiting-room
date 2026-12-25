@@ -14,7 +14,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
 import { useLanguageStore } from "@/store/modules/language";
@@ -30,7 +30,7 @@ export default {
   watch: {
     // The button that had the focus left with the notice.
     open(open) {
-      if (!open) document.querySelector("main").focus();
+      if (!open) document.querySelector("main")?.focus();
     }
   },
   methods: { ...mapActions(useLinkStore, ["close"]) }

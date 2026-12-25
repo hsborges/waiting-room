@@ -1,9 +1,10 @@
 import { defineStore } from "pinia";
+import type { TimerState } from "@/time";
 
 export const useTimerStore = defineStore("timer", {
   // At most one is set: `endsAt` (timestamp) while the timer counts down, or
   // `remaining` (milliseconds) while it is paused.
-  state: () => ({
+  state: (): TimerState => ({
     endsAt: null,
     remaining: null
   }),
@@ -11,12 +12,12 @@ export const useTimerStore = defineStore("timer", {
     paused: state => state.remaining !== null
   },
   actions: {
-    start(remaining) {
+    start(remaining: number) {
       this.endsAt = Date.now() + remaining;
       this.remaining = null;
     },
 
-    pause(remaining) {
+    pause(remaining: number) {
       this.endsAt = null;
       this.remaining = remaining;
     }

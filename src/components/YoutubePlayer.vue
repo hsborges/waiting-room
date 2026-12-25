@@ -26,28 +26,59 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { mapActions, mapState } from "pinia";
+import { markRaw, type PropType } from "vue";
 import Icon from "@/components/Icon.vue";
+import { isRecord } from "@/guards";
 import { useConfigStore } from "@/store/modules/config";
 import { useLanguageStore } from "@/store/modules/language";
 import { usePlayerStore } from "@/store/modules/player";
+import type { YoutubeVideo } from "@/youtube";
 
 const MIN_WIDTH = 100;
 const STEP = 20;
-const MOVES = {
+const MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-STEP, 0],
   ArrowRight: [STEP, 0],
   ArrowUp: [0, -STEP],
   ArrowDown: [0, STEP]
 };
 
-let api;
+// The part of the API that this component uses, with the arguments of each command.
+// https://developers.google.com/youtube/iframe_api_reference
+interface Commands {
+  setLoop: [boolean];
+  setVolume: [number];
+  seekTo: [number];
+  playVideo: [];
+  nextVideo: [];
+  mute: [];
+  unMute: [];
+}
+type Remote = {
+  [Name in keyof Commands]: (...args: Commands[Name]) => void;
+};
+type Player = Remote & { getPlaylist(): unknown; destroy(): void };
+interface Api {
+  Player: new (target: HTMLElement, options: object) => Player;
+  PlayerState: Record<string, unknown>;
+}
+
+const isApi = (value: unknown): value is Api =>
+  isRecord(value) &&
+  typeof value.Player === "function" &&
+  isRecord(value.PlayerState);
+
+let api: Promise<Api> | null = null;
 
 function loadApi() {
   if (!api) {
     api = new Promise((resolve, reject) => {
-      window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+      window.onYouTubeIframeAPIReady = () => {
+        if (isApi(window.YT)) resolve(window.YT);
+        else reject(new Error("The YouTube API is not the expected one."));
+      };
       const script = document.createElement("script");
       script.src = "https://www.youtube.com/iframe_api";
       script.onerror = () => {
@@ -65,7 +96,7 @@ function loadApi() {
 export default {
   // Identifiers from parseYoutubeLink, never the typed address.
   components: { Icon },
-  props: { video: { type: Object, required: true } },
+  props: { video: { type: Object as PropType<YoutubeVideo>, required: true } },
   data() {
     return {
       left: 0,
@@ -73,7 +104,10 @@ export default {
       width: 200,
       STEP,
       offline: false,
-      failed: false
+      failed: false,
+      player: null as Player | null,
+      ready: false,
+      grab: { resizing: false, x: 0, y: 0 }
     };
   },
   mounted() {
@@ -103,17 +137,21 @@ export default {
   methods: {
     ...mapActions(usePlayerStore, ["turnOn", "turnOff"]),
     // With the capture, the moves arrive even over the iframe, until the release.
-    startDrag({ target, currentTarget, pointerId, clientX, clientY }) {
-      currentTarget.setPointerCapture(pointerId);
-      const resizing = this.$refs.resizer.contains(target);
+    startDrag(event: PointerEvent) {
+      const { clientX, clientY } = event;
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+      const resizer = this.$refs.resizer as HTMLElement;
+      const resizing = resizer.contains(event.target as Node);
       this.grab = {
         resizing,
         x: clientX - (resizing ? this.width : this.left),
         y: clientY - this.top
       };
     },
-    drag({ currentTarget, pointerId, clientX, clientY }) {
-      if (!currentTarget.hasPointerCapture(pointerId)) return;
+    drag(event: PointerEvent) {
+      const { clientX, clientY } = event;
+      const content = event.currentTarget as HTMLElement;
+      if (!content.hasPointerCapture(event.pointerId)) return;
       const { resizing, x, y } = this.grab;
       if (resizing) {
         this.resize(clientX - x);
@@ -122,10 +160,10 @@ export default {
         this.top = clientY - y;
       }
     },
-    resize(width) {
+    resize(width: number) {
       this.width = Math.max(MIN_WIDTH, width);
     },
-    move(event) {
+    move(event: KeyboardEvent) {
       const step = MOVES[event.key];
       if (!step) return;
       // The arrows would also scroll the page.
@@ -141,7 +179,7 @@ export default {
       this.createPlayer();
     },
     async createPlayer() {
-      let YT;
+      let YT: Api;
       try {
         YT = await loadApi();
         this.failed = false;
@@ -151,13 +189,14 @@ export default {
       }
       // While the API loaded, the component may have been destroyed or a newer
       // call may have created the player.
-      if (!this.$refs.container || this.player) return;
+      const container = this.$refs.container as HTMLElement | null;
+      if (!container || this.player) return;
 
       // The API replaces this element with the iframe.
       const target = document.createElement("div");
-      this.$refs.container.replaceChildren(target);
-      // Not in data(): Vue would make the whole API object reactive.
-      this.player = new YT.Player(target, {
+      container.replaceChildren(target);
+      // Otherwise, Vue would make the whole API object reactive.
+      const player = new YT.Player(target, {
         host: "https://www.youtube-nocookie.com",
         videoId: this.video.videoId,
         playerVars: this.playerVars,
@@ -166,6 +205,7 @@ export default {
           onStateChange: this.onStateChange
         }
       });
+      this.player = markRaw(player);
     },
     destroyPlayer() {
       if (this.player) this.player.destroy();
@@ -173,8 +213,9 @@ export default {
       this.ready = false;
     },
     // The player only accepts commands after onReady, which applies the state.
-    send(command, ...args) {
-      if (this.ready) this.player[command](...args);
+    send<Name extends keyof Commands>(command: Name, ...args: Commands[Name]) {
+      const player: Remote | null = this.player;
+      if (this.ready) player?.[command](...args);
     },
     onReady() {
       this.ready = true;
@@ -185,7 +226,8 @@ export default {
         if (this.muted) this.send("mute");
       }
     },
-    onStateChange({ data }) {
+    onStateChange({ data }: { data: unknown }) {
+      if (!isApi(window.YT)) return;
       const { PLAYING, PAUSED, ENDED } = window.YT.PlayerState;
       // Also on each repeat, when turning on would undo the silence.
       if (data === PLAYING && !this.playing) this.turnOn();
@@ -193,8 +235,8 @@ export default {
       else if (data === ENDED) this.onEnded();
     },
     onEnded() {
-      const list = this.player.getPlaylist();
-      if (list?.length) {
+      const list = this.player?.getPlaylist();
+      if (Array.isArray(list) && list.length) {
         this.send("nextVideo");
       } else {
         this.send("seekTo", 0);

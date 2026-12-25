@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import express from "express";
-import { MESSAGES } from "../../src/messages.js";
+import { transformWithOxc } from "vite";
+import { MESSAGES } from "../../src/messages.ts";
 import {
   expect,
   openConfig,
@@ -394,7 +395,11 @@ updateTest(
     await page.evaluate(() => caches.open("another-project"));
     let loads = 0;
     page.on("load", () => loads++);
-    const body = fs.readFileSync("src/service-worker-off.js", "utf8");
+    const file = "src/service-worker-off.ts";
+    const { code: body } = await transformWithOxc(
+      fs.readFileSync(file, "utf8"),
+      file
+    );
     site.changes["/sw.js"] = { type: "js", body };
     await page.reload();
     await expect

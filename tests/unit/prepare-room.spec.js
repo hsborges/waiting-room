@@ -1,15 +1,25 @@
 import { spawnSync } from "node:child_process";
-import { expect, test } from "vitest";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, expect, test } from "vitest";
 import { parseLink } from "@/link";
 
 const HOUR = 60 * 60 * 1000;
 const inHours = hours => new Date(Date.now() + hours * HOUR).toISOString();
 
+// The skill works in a clean copy of the repository, without node_modules.
+const cwd = mkdtempSync(join(tmpdir(), "prepare-room-"));
+for (const dir of [".agents", "src"]) {
+  cpSync(dir, join(cwd, dir), { recursive: true });
+}
+afterAll(() => rmSync(cwd, { recursive: true }));
+
 function run(input) {
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     [".agents/skills/prepare-room/build-link.mjs"],
-    { input: JSON.stringify(input), encoding: "utf8" }
+    { cwd, input: JSON.stringify(input), encoding: "utf8" }
   );
   return { status, stderr, output: status === 0 ? JSON.parse(stdout) : null };
 }

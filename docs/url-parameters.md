@@ -1,6 +1,6 @@
 # URL parameters
 
-A link can open the waiting room already configured. This is the format, for people and for agents that create links. `src/link.js` implements it, and the tests open the examples below.
+A link can open the waiting room already configured. This is the format, for people and for agents that create links. `src/link.ts` implements it, and the tests open the examples below.
 
 > **Do not put personal or confidential data in a link.** Links stay in the browser history, in chat and e-mail messages and in the logs of the server that hosts the site. Leave out the names of participants, e-mail addresses, meeting links and passwords. Whoever has the link can read everything in it.
 

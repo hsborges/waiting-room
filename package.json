@@ -8,11 +8,12 @@
   "scripts": {
     "serve": "vite",
     "build": "vite build",
+    "type-check": "vue-tsc && tsc -p tsconfig.worker.json",
     "lint": "biome check --error-on-warnings",
     "test:unit": "vitest run",
     "test:e2e": "yarn build && playwright test",
     "audit:check": "node audit.mjs",
-    "check": "node .agents/skills/review-pr/check-record.mjs --self-check && node audit.mjs --self-check && yarn lint && yarn test:unit && yarn test:e2e",
+    "check": "node .agents/skills/review-pr/check-record.mjs --self-check && node audit.mjs --self-check && yarn lint && yarn type-check && yarn test:unit && yarn test:e2e",
     "lighthouse": "yarn build && lhci autorun"
   },
   "dependencies": {
@@ -29,7 +30,9 @@
     "compression": "^1.8.2",
     "express": "^4.22.3",
     "sass": "^2.3.0",
+    "typescript": "~6.0.3",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.4"
   }
 }

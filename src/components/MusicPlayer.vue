@@ -4,7 +4,7 @@
   </audio>
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from "pinia";
 import { usePlayerStore } from "@/store/modules/player";
 
@@ -30,7 +30,7 @@ export default {
   },
   computed: {
     player() {
-      return document.getElementById("player");
+      return document.getElementById("player") as HTMLAudioElement;
     },
     ...mapState(usePlayerStore, ["playing", "muted", "volume"])
   },

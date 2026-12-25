@@ -3,12 +3,13 @@
 import { registerHooks } from "node:module";
 import { json } from "node:stream/consumers";
 
-// The app imports its own files with "@/", which only Vite knows.
+// The app imports its own files with "@/", which only Vite knows. Node removes the
+// types by itself. Nothing here may need node_modules.
 registerHooks({
   resolve: (specifier, context, next) =>
     next(
       specifier.startsWith("@/")
-        ? new URL(`../../../src/${specifier.slice(2)}.js`, import.meta.url).href
+        ? new URL(`../../../src/${specifier.slice(2)}.ts`, import.meta.url).href
         : specifier,
       context
     )
@@ -16,7 +17,7 @@ registerHooks({
 const { buildLink, parseLink } = await import("@/link");
 const { MESSAGES } = await import("@/messages");
 const { MAX_TIME_LEFT } = await import("@/time");
-const { SITE_URL } = await import("../../../src/metadata.mjs");
+const { SITE_URL } = await import("../../../src/metadata.mts");
 
 // Any other field, such as the description of an event, is left out.
 const {

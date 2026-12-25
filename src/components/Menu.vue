@@ -6,7 +6,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import Config from "@/components/MenuConfig.vue";
 import Home from "@/components/MenuHome.vue";
 import Volume from "@/components/MenuVolume.vue";

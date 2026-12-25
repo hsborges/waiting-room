@@ -5,7 +5,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
 import { useLanguageStore } from "@/store/modules/language";

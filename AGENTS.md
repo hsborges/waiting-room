@@ -8,26 +8,27 @@ Meeting Waiting Room is a waiting room for virtual meetings and classes: title, 
 
 ## Architecture
 
-Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
+Vue 3 with Vite, Vue Router and Pinia, in TypeScript (strict) and SCSS. The tests and the Node scripts are in JavaScript.
 
 - `index.html`: the entry point. The build replaces `<!-- metadata -->` with the metadata of each page, and `<!-- policy -->` with its [Content Security Policy](SECURITY.md#content-security-policy).
-- `src/metadata.mjs`: the title, description and published address of each page, the only source for the HTML, which stays in English, and the sitemap.
-- `src/main.js`: loads Google Analytics (`src/analytics.js`) when the build has an ID, and mounts the app.
-- `src/messages.js`: every text of the interface, in English and Portuguese, and `detectLanguage`, which chooses one from the browser. Components read them from the `texts` of the `language` store, as `texts.save`; `src/App.vue` applies the language to `lang` and to the title of the tab.
-- `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode. Any other route shows `views/NotFound.vue`.
-- `src/store/modules/`: the Pinia stores `config` (texts, music and theme), `player` (sound), `language` and `timer` (end time while it counts down, or time left while paused). `config` is persisted in the `waiting-room` key of `localStorage`, and `timer` in the same key of `sessionStorage`, so each tab has its own. A chosen `language` stays in the `waiting-room-language` key of `localStorage`, also in the room of a link. `src/store/index.js` validates all of them, and converts the `vuex` key of the versions before Pinia without changing it. Its `configSaved` is false when the browser did not store the last change of `config` or a chosen language; check it before telling the user that something was saved.
+- `src/metadata.mts`: the title, description and published address of each page, the only source for the HTML, which stays in English, and the sitemap.
+- `src/main.ts`: loads Google Analytics (`src/analytics.ts`) when the build has an ID, and mounts the app.
+- `src/messages.ts`: every text of the interface, in English and Portuguese, and `detectLanguage`, which chooses one from the browser. Components read them from the `texts` of the `language` store, as `texts.save`; `src/App.vue` applies the language to `lang` and to the title of the tab.
+- `src/router/index.ts`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode. Any other route shows `views/NotFound.vue`.
+- `src/store/modules/`: the Pinia stores `config` (texts, music and theme), `player` (sound), `language` and `timer` (end time while it counts down, or time left while paused). `config` is persisted in the `waiting-room` key of `localStorage`, and `timer` in the same key of `sessionStorage`, so each tab has its own. A chosen `language` stays in the `waiting-room-language` key of `localStorage`, also in the room of a link. `src/store/index.ts` validates all of them, and converts the `vuex` key of the versions before Pinia without changing it. Its `configSaved` is false when the browser did not store the last change of `config` or a chosen language; check it before telling the user that something was saved.
 - `src/App.vue`: keeps the player outside the routes. Uses `YoutubePlayer` when `config.song` is a valid YouTube link; otherwise, `MusicPlayer`.
-- `src/youtube.js`: `parseYoutubeLink`, the only reader of YouTube links. The player receives only the identifiers it returns.
-- `src/link.js`: `parseLink`, the only reader of URL parameters, and `buildLink`, which creates the link. The format is in [`docs/url-parameters.md`](docs/url-parameters.md), whose examples the tests run. `src/store/index.js` takes the parameters out of the address before the router, Analytics and YouTube read it. The settings of a link stay in the `waiting-room-link` key of `sessionStorage` while the `link` store is `active`, and reach `localStorage` only after its `accept`.
-- `src/text.js`: `MAX_TEXT_LENGTH`, the limit of the title and subtitle on every screen, and `cleanText`, which turns typed or pasted text into a single line within it.
-- `src/tokens.css`: the tokens of `DESIGN.md` as CSS variables, and the colors and background of each theme. `src/themes.js` has the identifiers of the themes, whose names are in `src/messages.js`. `App.vue` applies the saved one, and the inline script of `index.html` does it before the first paint.
-- `src/time.js`: converts between milliseconds and the hours, minutes and seconds of the timer, and gives the timer state for a start time (`timerUntil`). It has the longest time the timer accepts.
-- `src/service-worker.js`, published as `sw.js`, and `src/updates.js`: offline use and updates that do not interrupt a countdown. [`docs/service-worker.md`](docs/service-worker.md) has the rules and how to turn the worker off in an emergency. Never delete `sw.js` from the site.
+- `src/youtube.ts`: `parseYoutubeLink`, the only reader of YouTube links. The player receives only the identifiers it returns.
+- `src/link.ts`: `parseLink`, the only reader of URL parameters, and `buildLink`, which creates the link. The format is in [`docs/url-parameters.md`](docs/url-parameters.md), whose examples the tests run. `src/store/index.ts` takes the parameters out of the address before the router, Analytics and YouTube read it. The settings of a link stay in the `waiting-room-link` key of `sessionStorage` while the `link` store is `active`, and reach `localStorage` only after its `accept`.
+- `src/text.ts`: `MAX_TEXT_LENGTH`, the limit of the title and subtitle on every screen, and `cleanText`, which turns typed or pasted text into a single line within it.
+- `src/tokens.css`: the tokens of `DESIGN.md` as CSS variables, and the colors and background of each theme. `src/themes.ts` has the identifiers of the themes, whose names are in `src/messages.ts`. `App.vue` applies the saved one, and the inline script of `index.html` does it before the first paint.
+- `src/time.ts`: converts between milliseconds and the hours, minutes and seconds of the timer, and gives the timer state for a start time (`timerUntil`). It has the longest time the timer accepts.
+- `src/guards.ts`: the type guards for what comes from outside the app.
+- `src/service-worker.ts`, published as `sw.js` without the types, and `src/updates.ts`: offline use and updates that do not interrupt a countdown. [`docs/service-worker.md`](docs/service-worker.md) has the rules and how to turn the worker off in an emergency. Never delete `sw.js` from the site.
 - `src/components/EditableText.vue`: the title and subtitle edited in place on the start screen, as plain text only.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `src/components/Icon.vue`: the only icons of the app, as SVG. A new one needs its path there.
 - `public/`: icons of the site, audio and fonts, copied to `dist/` as they are.
-- `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build writes `index.html`, `config/index.html`, so that GitHub Pages answers `/config` with 200, and `404.html`, each with its own metadata, and `sitemap.xml`. A new route needs its entry in `src/metadata.mjs` and its own file.
+- `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build writes `index.html`, `config/index.html`, so that GitHub Pages answers `/config` with 200, and `404.html`, each with its own metadata, and `sitemap.xml`. A new route needs its entry in `src/metadata.mts` and its own file.
 
 ## Commands
 
@@ -38,11 +39,12 @@ Use Yarn 1; the lockfile is `yarn.lock`.
 | `yarn install --frozen-lockfile` | Install without changing the lockfile |
 | `yarn serve` | Development server; `--port <port>` changes the port |
 | `yarn lint` | Check lint and formatting with Biome, without changing files. `yarn lint --write` fixes and rewrites the files |
+| `yarn type-check` | Check the types with `vue-tsc`: the app with `tsconfig.json`, and the service workers, which have other globals, with `tsconfig.worker.json` |
 | `yarn build` | Generate the production version in `dist/` |
 | `yarn playwright install --only-shell chromium` | Download the browser used by the E2E tests. Run it once, before the first `yarn run check`, and again whenever the Playwright version changes |
 | `yarn test:unit` | Run the unit tests, in about a second. `yarn vitest` runs them again on every change |
 | `yarn test:e2e` | Build and run the E2E tests. To run them again on the current `dist/`, use `yarn playwright test` |
-| `yarn run check` | Validate everything, the same locally and in CI: self-check of the review record and audit scripts, lint and formatting without fixes, which also fails on warnings, unit tests, build and E2E tests. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
+| `yarn run check` | Validate everything, the same locally and in CI: self-check of the review record and audit scripts, lint and formatting without fixes, which also fails on warnings, types, unit tests, build and E2E tests. Do not omit `run`: `yarn check` is a built-in Yarn 1 command and does not run the script |
 | `yarn audit:check` | Fail on a high or critical advisory without a valid exception. Needs network access, so it is not part of `yarn run check`; CI runs it when the dependencies change and every day. See [`SECURITY.md`](SECURITY.md#dependency-audit) |
 | `yarn lighthouse` | Build and measure `/` and `/config` with Lighthouse, the same as the `lighthouse` job in CI. Takes about two minutes and needs Chrome and port 4015 free, so it is not part of `yarn run check` |
 
@@ -53,13 +55,17 @@ The unit tests are in `tests/unit/` and run in Vitest with the configuration of 
 ## Conventions
 
 - Change the state of a store only through its actions, `$patch` or `$reset`, never by assigning to it from a component: Pinia does not report violations.
-- A new field of `config` needs its type in `CONFIG_TYPES` (`src/store/index.js`); without it, the saved value is ignored.
+- What comes from outside (storage, address of the page, YouTube API) enters as `unknown` and is narrowed with a check, never with `as`. Use `as` only for `as const`, for the type of a prop or of an empty field of `data()`, and for elements of the component's own template (`$refs`, events). An `any` needs a comment with the reason.
+- Components use `export default {}` without `defineComponent`: `vue-tsc` adds it only for the types.
+- `.agents/skills/prepare-room/build-link.mjs` runs `src/link.ts` and `src/messages.ts` in Node without `node_modules`: what they import, except with `import type`, cannot import a package. Node only removes types, so `enum`, `namespace` and similar syntax are errors in `tsconfig.json`.
+- `typescript` stays in version 6: `vue-tsc` 3 needs its JavaScript API, which TypeScript 7 does not have.
+- A new field of `config` needs its check in `CONFIG_TYPES` (`src/store/index.ts`); the type check fails without it.
 - The `title` and `subtitle` of `config` are null until the user changes them: show them as `title ?? texts.defaultTitle`, so that the default follows the language and a typed text is never translated.
 - Components use the variables of `src/tokens.css`, not loose colors, sizes or fonts. A change there also goes in `DESIGN.md`, and a unit test compares them.
 - In `index.html` and in templates, start the paths of files in `public/` with `/`: Vite adds the base.
 - `biome.json` enables rules of the `nursery` group by name, and support for `.vue` files is experimental. Both may change in any minor version, so a PR that updates Biome checks that those rules still exist and still report errors.
-- Agent instructions (such as this file, `DESIGN.md`, `SECURITY.md` and skills), identifiers and keys of `src/messages.js` in English; issues, commits and PRs in Portuguese.
-- Never write a text of the interface, or an accessible name, in a component: add its key to every language of `src/messages.js`. The unit tests fail on a key that is missing in a language or used without existing. A new text has to fit at 360px in both languages.
+- Agent instructions (such as this file, `DESIGN.md`, `SECURITY.md` and skills), identifiers and keys of `src/messages.ts` in English; issues, commits and PRs in Portuguese.
+- Never write a text of the interface, or an accessible name, in a component: add its key to every language of `src/messages.ts`. The type check fails on a key that is missing in a language or used without existing. A new text has to fit at 360px in both languages.
 - Skills live in `.agents/skills/<name>/`, which opencode and Antigravity load. For Claude Code, add a relative symlink: `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
 - Every visual change follows the tokens and guidance in [`DESIGN.md`](DESIGN.md).
 

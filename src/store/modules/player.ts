@@ -25,7 +25,7 @@ export const usePlayerStore = defineStore("player", {
       this.muted = false;
     },
 
-    setVolume(volume) {
+    setVolume(volume: number) {
       this.volume = volume;
     }
   }

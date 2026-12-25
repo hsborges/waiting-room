@@ -55,7 +55,9 @@
     </form>
     <div v-else class="display">
       <span role="timer"
-        >{{ hours > 0 ? `${hours}:` : "" }}{{ minutes }}:{{ seconds }}</span
+        >{{ Number(hours) > 0 ? `${hours}:` : "" }}{{ minutes }}:{{
+          seconds
+        }}</span
       >
       <div class="controls" :class="{ visible: !hasTimeLeft }">
         <button
@@ -83,7 +85,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { mapActions, mapState } from "pinia";
 import Icon from "@/components/Icon.vue";
 import { useLanguageStore } from "@/store/modules/language";
@@ -103,12 +105,14 @@ export default {
       showPicker: false,
       mode: "duration",
       maxHours: MAX_HOURS - 1,
-      hours: "00",
-      minutes: "00",
-      seconds: "00",
+      // Numbers after an edit in the fields.
+      hours: "00" as string | number,
+      minutes: "00" as string | number,
+      seconds: "00" as string | number,
       time: "",
-      startsAt: null,
-      announcement: ""
+      startsAt: null as number | null,
+      announcement: "",
+      interval: undefined as number | undefined
     };
   },
   created() {
@@ -121,7 +125,9 @@ export default {
     ...mapState(useLanguageStore, ["texts"]),
     ...mapState(useTimerStore, ["endsAt", "remaining", "paused"]),
     hasTimeLeft() {
-      return this.hours > 0 || this.minutes > 0 || this.seconds > 0;
+      return [this.hours, this.minutes, this.seconds].some(
+        part => Number(part) > 0
+      );
     },
     isTomorrow() {
       return (
@@ -138,23 +144,23 @@ export default {
   methods: {
     ...mapActions(useTimerStore, ["start", "pause"]),
     restore() {
-      if (this.paused) this.show(this.remaining);
-      else if (this.endsAt > Date.now()) this.count();
+      if (this.remaining !== null) this.show(this.remaining);
+      else if ((this.endsAt ?? 0) > Date.now()) this.count();
       else this.show(0);
     },
-    show(milliseconds) {
+    show(milliseconds: number) {
       Object.assign(this, toDisplay(milliseconds));
     },
     count() {
       // Reads the clock on every tick: browsers slow down hidden tabs.
       const tick = () => {
-        this.show(this.endsAt - Date.now());
+        this.show((this.endsAt ?? 0) - Date.now());
         if (this.hasTimeLeft) return;
         this.stop();
         this.announcement = this.texts.timeIsUp;
         // The button that leaves the screen now may have the focus.
         if (document.activeElement === this.$refs.toggle)
-          this.$refs.settings.focus();
+          (this.$refs.settings as HTMLElement).focus();
       };
 
       this.stop();
@@ -165,7 +171,7 @@ export default {
       clearInterval(this.interval);
     },
     togglePause() {
-      if (this.paused) {
+      if (this.remaining !== null) {
         this.start(this.remaining);
         this.count();
       } else {
@@ -180,13 +186,14 @@ export default {
       this.time = "";
       this.showPicker = true;
       await this.$nextTick();
-      this.$refs.minutes.focus();
-      this.$refs.minutes.select();
+      const minutes = this.$refs.minutes as HTMLInputElement;
+      minutes.focus();
+      minutes.select();
     },
     async closePicker() {
       this.showPicker = false;
       await this.$nextTick();
-      this.$refs.settings.focus();
+      (this.$refs.settings as HTMLElement).focus();
     },
     cancel() {
       this.restore();
@@ -200,7 +207,7 @@ export default {
           this.startsAt = startsAt;
           return;
         }
-        useTimerStore().$patch(timerUntil(startsAt));
+        useTimerStore().$patch(timerUntil(startsAt) ?? {});
       } else {
         this.start(toMilliseconds(this));
       }

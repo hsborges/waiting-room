@@ -31,7 +31,7 @@ router.afterEach(async (_to, from) => {
   // The link that had the focus left with the previous screen.
   if (!from.name) return;
   await nextTick();
-  document.querySelector("main").focus();
+  document.querySelector("main")?.focus();
 });
 
 export default router;

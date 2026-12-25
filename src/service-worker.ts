@@ -1,5 +1,13 @@
 // The build publishes this file as sw.js, after a line that defines self.BUILD.
 // How it works, and how to turn it off: docs/service-worker.md.
+interface Cached {
+  name: string;
+  files: Record<string, string>;
+}
+declare const self: ServiceWorkerGlobalScope & {
+  BUILD: { app: Cached; music: Cached };
+};
+
 const { app, music } = self.BUILD;
 const SCOPE = self.registration.scope;
 // Other sites on this origin have caches of their own.
@@ -7,7 +15,7 @@ const PREFIX = "waiting-room:";
 
 // The integrity refuses a file of another version, which a cache on the way may
 // still have in the minutes after a deploy.
-const freshRequest = ({ files }, path) =>
+const freshRequest = ({ files }: Cached, path: string) =>
   new Request(SCOPE + path, { cache: "no-cache", integrity: files[path] });
 
 async function install() {
@@ -33,7 +41,7 @@ async function activate() {
   }
 }
 
-async function find(path) {
+async function find(path: string) {
   const cache = await caches.open(app.name);
   // The other caches have the code of a tab open since the previous version.
   return (await cache.match(SCOPE + path)) ?? caches.match(SCOPE + path);
@@ -41,7 +49,7 @@ async function find(path) {
 
 // Only reads the cache, by the path: an address with the parameters of a link is
 // never stored.
-async function open(request, path) {
+async function open(request: Request, path: string) {
   const file = [path, `${path}index.html`, `${path}/index.html`].find(file =>
     Object.hasOwn(app.files, file)
   );
@@ -57,12 +65,15 @@ async function open(request, path) {
 }
 
 // Players ask for parts of the file, and Safari refuses a whole one as answer.
-async function part(range, response) {
-  const [, first, last] = /^bytes=(\d+)-(\d*)$/.exec(range) ?? [];
+async function part(range: string | null, response: Response) {
+  const [, first, last] = /^bytes=(\d+)-(\d*)$/.exec(range ?? "") ?? [];
   if (!first) return response;
   const file = await response.blob();
   const start = Number(first);
-  const end = Math.min(last || Number.POSITIVE_INFINITY, file.size - 1);
+  const end = Math.min(
+    last ? Number(last) : Number.POSITIVE_INFINITY,
+    file.size - 1
+  );
   if (start > end) {
     const headers = { "Content-Range": `bytes */${file.size}` };
     return new Response(null, { status: 416, headers });
@@ -70,16 +81,16 @@ async function part(range, response) {
   return new Response(file.slice(start, end + 1), {
     status: 206,
     headers: {
-      "Content-Length": end - start + 1,
+      "Content-Length": `${end - start + 1}`,
       "Content-Range": `bytes ${start}-${end}/${file.size}`,
-      "Content-Type": response.headers.get("Content-Type")
+      "Content-Type": response.headers.get("Content-Type") ?? ""
     }
   });
 }
 
-let storing;
+let storing: Promise<void> | null = null;
 
-async function play(event, path) {
+async function play(event: FetchEvent, path: string) {
   const cache = await caches.open(music.name);
   const cached = await cache.match(SCOPE + path);
   if (cached) return part(event.request.headers.get("Range"), cached);
@@ -114,9 +125,9 @@ self.addEventListener("fetch", event => {
   }
 });
 
-// From src/updates.js, while this version waits. Without the choice of the user,
+// From src/updates.ts, while this version waits. Without the choice of the user,
 // it takes over only if that does not reach another tab.
-async function update(chosen) {
+async function update(chosen: boolean) {
   if (chosen || (await tabs()).length <= 1) await self.skipWaiting();
 }
 

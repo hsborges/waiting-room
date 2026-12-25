@@ -37,8 +37,6 @@ Cliente: . Modelo: .
 
 ## Registro de revisões
 
-<!-- Preenchido pelo revisor, que não pode ser o autor. A aprovação vale só para o SHA revisado. Cada observação recebe um commit de correção ou uma justificativa. -->
+<!-- Não preencha: o revisor, que não pode ser o autor, publica cada revisão em um comentário. -->
 
-| Revisor (cliente e modelo) | SHA revisado | Veredito | Observações, com severidade, e respostas |
-|---|---|---|---|
-| | | | |
+Nos comentários deste PR, no formato do [protocolo de revisão](https://github.com/hsborges/waiting-room/blob/master/docs/agent-review.md).

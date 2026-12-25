@@ -70,12 +70,10 @@ Use the templates: the forms in `.github/ISSUE_TEMPLATE/` and `.github/pull_requ
 ### 4. Review by a different agent
 
 - No PR is merged without the approval of an agent that did not take part in the implementation, preferably with a client and model different from the author's. If that is not possible, the PR records the reason.
-- The review records in the PR: the reviewer's client and model, the reviewed SHA, the verdict and the findings with severity.
-- Each finding gets a fix commit or a justification, and the reviewer revalidates on the new SHA.
 - The approval is valid only for the reviewed SHA: a new commit requires a new review.
 - The author agent does not approve or merge its own PR.
 
-The full protocol belongs to #9, and its enforcement in CI, to #10.
+The review cycle, the record format, what to do on disagreement and the changes listed for the maintainer are in [`docs/agent-review.md`](docs/agent-review.md). The enforcement in CI belongs to #10.
 
 ### 5. Information security
 

@@ -83,6 +83,9 @@
     <p v-if="uncopied" class="message" role="alert">
       {{ texts.notCopied }} {{ uncopied }}
     </p>
+    <p v-if="updateReady" class="message" role="status">
+      {{ texts.updateReady }}
+    </p>
     <div class="buttons">
       <button
         type="button"
@@ -105,6 +108,14 @@
       <button type="button" class="button" @click="copyLink">
         {{ copied ? texts.copied : texts.copyLink }}
         <Icon :name="copied ? 'check' : 'link'" />
+      </button>
+      <button
+        v-if="updateReady"
+        type="button"
+        class="button"
+        @click="applyUpdate"
+      >
+        {{ texts.update }}
       </button>
     </div>
     <p class="visually-hidden" role="status">
@@ -134,7 +145,9 @@ import { useLanguageStore } from "@/store/modules/language";
 import { useLinkStore } from "@/store/modules/link";
 import { usePlayerStore } from "@/store/modules/player";
 import { useTimerStore } from "@/store/modules/timer";
+import { useUpdateStore } from "@/store/modules/update";
 import { MAX_TEXT_LENGTH } from "@/text";
+import { applyUpdate } from "@/updates";
 import { parseYoutubeLink } from "@/youtube";
 
 const isInvalid = song => Boolean(song) && !parseYoutubeLink(song);
@@ -160,10 +173,12 @@ export default {
   computed: {
     ...mapState(useConfigStore, ["song"]),
     ...mapState(useLanguageStore, ["language", "texts"]),
-    ...mapState(useLinkStore, ["active"])
+    ...mapState(useLinkStore, ["active"]),
+    ...mapState(useUpdateStore, { updateReady: "ready" })
   },
   methods: {
     ...mapActions(usePlayerStore, ["turnOff"]),
+    applyUpdate,
     setLanguage(language) {
       useLanguageStore().$patch({ language });
       this.saveFailed = !configSaved;

@@ -363,7 +363,7 @@ Every control visible only on hover also appears on focus and touch.
 | **Menu** | `menu-item`, icon only, with an accessible name | no change; hand cursor | navigates to the screen | none | none |
 | **Volume** | mute icon, no rail | with sound: shows rail and value | with sound: volume icon | muted or zero: rail hidden | none |
 | **Timer** | digits; the gear only stays visible at `00:00` | shows gear and pause | editing: native radios for duration or start time, their `field`s and confirm; a notice in `body` when the start time is tomorrow | no time: pause hidden | `field-error-border` on the field |
-| **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message |
+| **Player** | video without a border | shows `player-handle`: 44px target, icon in `icon` | dragging: no change | "Show player" unchecked: hidden | YouTube's own message; without a connection, a message in `body` with an icon above the footer, even when hidden |
 | **Tour** | `tour`, `tour-button`, `tour-button-secondary` | `-hover` variations | same as hover | none | none |
 
 - **Title and subtitle** are editable in place. Focus uses the default ring. If the browser does not store
@@ -374,6 +374,7 @@ Every control visible only on hover also appears on focus and touch.
   "Show player", in the settings, hides it.
 - **Focus:** a control that leaves the screen gives the focus to the one that opened it or, without one, to `main`.
 - **Language selector:** first in the settings, a native select in the shape of the **Field**. It applies at once, without "Save".
+- **New version:** a message in `body` and an "Update" `button`, only in the configuration, which the audience does not see.
 - **Checkbox and radio:** native, with the label in `body`. **Footer:** `body`, links in `body-strong`.
 
 ### Iconography
@@ -408,7 +409,6 @@ survive the application of the tokens.
 | `Avenir, Helvetica, Arial, sans-serif` | `#app` | `body`, `body-strong`, `timer` |
 | `white`, `black`, `transparent` | text, buttons, fields | `on-background`, `surface`, `on-surface`, `on-primary`; `transparent` stays |
 | `#3f434c`, `#2a2e34`, `#f1f2f3`, `#d6d9db`, `#404040` | tour (`Tour.vue`) | `secondary`, `secondary-hover`, `secondary-container`, `secondary-container-hover`, `on-surface-variant` |
-| `#ffffff` | `site.webmanifest`: `theme_color` and `background_color` | remove; use `background` |
 | `opacity: 0.75` | buttons, field icon | remove; `primary`, `on-surface-variant` |
 | `opacity: 0`, `opacity: 1` | hidden and visible controls | stay: they are states, not colors |
 | `4.5em` | title and subtitle (72px; 45px on phones) | `display`, `subtitle` |

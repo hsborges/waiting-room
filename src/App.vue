@@ -67,6 +67,8 @@ export default {
 body,
 html {
   margin: 0px;
+  // Below the image, when the content is taller than the window.
+  background-color: #2a2e34;
 }
 
 #app {
@@ -84,6 +86,11 @@ html {
   color: white;
   display: flex;
   flex-direction: column;
+
+  // After the notice of the YouTube player.
+  .footer {
+    order: 1;
+  }
 
   .content {
     flex-grow: 1;

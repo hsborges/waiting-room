@@ -1,5 +1,5 @@
 import { MESSAGES } from "../../src/messages.js";
-import { expect, openConfig, openHome, test } from "./fixtures";
+import { expect, openConfig, openHome, simulateUpdate, test } from "./fixtures";
 
 const { en, pt } = MESSAGES;
 const VIDEO = "https://youtu.be/aaaaaaaaaaa";
@@ -84,6 +84,26 @@ for (const [language, locale] of [
       await page.goto("./missing");
       await expect(page).toHaveTitle(texts.pageTitles.NotFound);
       await expect(page.getByRole("heading")).toHaveText(texts.pageNotFound);
+      await expectOnly(page, language);
+    });
+
+    test("announces a new version and a missing YouTube in its language", async ({
+      page
+    }) => {
+      await simulateUpdate(page);
+      await page.route("https://www.youtube.com/iframe_api", route =>
+        route.abort()
+      );
+      await page.goto("./config");
+      await page.getByTestId("song").fill(VIDEO);
+      await button(page, texts.save).click();
+      await expect(page.getByText(texts.youtubeUnavailable)).toBeVisible();
+      await expect(page.getByText(texts.updateReady)).toBeVisible();
+      // The notices do not cover the buttons, even in a short window.
+      await page.setViewportSize({ width: 360, height: 640 });
+      for (const name of ["defaults", "save", "copyLink", "update"]) {
+        await button(page, texts[name]).click({ trial: true });
+      }
       await expectOnly(page, language);
     });
 

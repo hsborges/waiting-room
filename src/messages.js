@@ -41,6 +41,9 @@ export const MESSAGES = {
     notCopied: "Could not copy. Select and copy this link:",
     notSaved:
       "Not saved. Your changes last only until you close or reload this page. Allow this site to store data or free up space, then try again.",
+    updateReady:
+      "A new version is ready. Updating reloads this page: the countdown continues, but the sound stops and unsaved options are lost.",
+    update: "Update",
 
     linkInSettings:
       "This room came from a link. Save replaces your saved settings with it.",
@@ -74,6 +77,8 @@ export const MESSAGES = {
     timerCleared: "Timer cleared",
     timeIsUp: "Time is up",
 
+    youtubeUnavailable:
+      "YouTube is not available. Check your internet connection.",
     movePlayer: "Move player with the arrow keys",
     resizePlayer: "Resize player with the left and right arrow keys",
 
@@ -132,6 +137,9 @@ export const MESSAGES = {
     notCopied: "Não foi possível copiar. Selecione e copie este link:",
     notSaved:
       "Não foi salvo. As mudanças duram só até você fechar ou recarregar esta página. Permita que este site guarde dados ou libere espaço e tente de novo.",
+    updateReady:
+      "Uma nova versão está pronta. Atualizar recarrega esta página: a contagem continua, mas o som para e as opções não salvas se perdem.",
+    update: "Atualizar",
 
     linkInSettings:
       "Esta sala veio de um link. Salvar substitui as suas configurações salvas pelas dela.",
@@ -165,6 +173,8 @@ export const MESSAGES = {
     timerCleared: "Contagem zerada",
     timeIsUp: "Tempo esgotado",
 
+    youtubeUnavailable:
+      "O YouTube não está disponível. Verifique sua conexão com a internet.",
     movePlayer: "Mover o player com as setas do teclado",
     resizePlayer:
       "Redimensionar o player com as setas para a esquerda e para a direita",

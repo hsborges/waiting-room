@@ -78,6 +78,8 @@ The `lighthouse` job measures `/` and `/config` in every PR, with the mobile pro
 - A PR that improves a score raises the baseline, using the values from CI. Lowering a score or raising a tolerance requires a justification in the PR.
 - `lighthouse-server.js` answers `/config` with `index.html`. The published site still returns 404 when it is opened directly (#34).
 
+To measure, compare with CI, prioritize and fix, use the [`lighthouse`](.agents/skills/lighthouse/SKILL.md) skill.
+
 ### 3. Issue and PR templates
 
 - Every issue has context, scope, acceptance criteria and dependencies ("Bloqueada por #N" (blocked by) or "Nenhuma" (none)).

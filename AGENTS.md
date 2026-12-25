@@ -10,7 +10,8 @@ Meeting Waiting Room is a waiting room for virtual meetings and classes: title, 
 
 Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 
-- `index.html`: the entry point, with the metadata.
+- `index.html`: the entry point. The build replaces `<!-- metadata -->` with the metadata of each page.
+- `src/metadata.mjs`: the title, description and published address of each page, the only source for the HTML, the sitemap and the title of the tab.
 - `src/main.js`: loads Google Analytics (`src/analytics.js`) when the build has an ID, and mounts the app.
 - `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode. Any other route shows `views/NotFound.vue`.
 - `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (end time while it counts down, or time left while paused). `config` is persisted in the `waiting-room` key of `localStorage`, and `timer` in the same key of `sessionStorage`, so each tab has its own. `src/store/index.js` validates both, and converts the `vuex` key of the versions before Pinia without changing it.
@@ -19,7 +20,7 @@ Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 - `src/time.js`: converts between milliseconds and the minutes and seconds of the timer.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `public/`: icons, audio and Font Awesome, copied to `dist/` as they are.
-- `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build copies `index.html` to `config/index.html`, so that GitHub Pages answers `/config` with 200, and to `404.html`. A new route needs its own copy.
+- `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build writes `index.html`, `config/index.html`, so that GitHub Pages answers `/config` with 200, and `404.html`, each with its own metadata, and `sitemap.xml`. A new route needs its entry in `src/metadata.mjs` and its own file.
 
 ## Commands
 

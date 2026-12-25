@@ -134,6 +134,10 @@ export default {
     }
   }
 
+  .save-error {
+    padding: 0 15px;
+  }
+
   .timer {
     font-size: 3.75em;
     margin-top: 75px;

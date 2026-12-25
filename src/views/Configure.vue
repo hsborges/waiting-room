@@ -50,7 +50,7 @@
         </div>
       </div>
     </div>
-    <SaveError v-if="saveFailed" class="save-error" />
+    <SaveError v-if="saveFailed" />
     <div class="buttons">
       <div
         class="button"

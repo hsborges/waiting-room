@@ -13,9 +13,8 @@ async function type(page, name, text) {
 const stored = page =>
   page.evaluate(() => JSON.parse(localStorage.getItem("waiting-room")));
 
-// A real clipboard or drag event cannot carry HTML in a headless browser
-// without permissions, so the content is copied from a page element.
-async function copyHtml(page, html) {
+// Puts both formats in the clipboard, as a copy from another page does.
+async function copy(page, formats) {
   await page.evaluate(content => {
     document.addEventListener(
       "copy",
@@ -27,7 +26,7 @@ async function copyHtml(page, html) {
       { once: true }
     );
     document.execCommand("copy");
-  }, html);
+  }, formats);
 }
 
 test.beforeEach(({ page }) => page.goto("./"));
@@ -92,7 +91,7 @@ test("can be edited again after it was left empty in the settings", async ({
 });
 
 test("pastes only the plain text", async ({ page }) => {
-  await copyHtml(page, {
+  await copy(page, {
     html: '<b>Algorithms</b><br><img src="x" onerror="window.hacked = true">',
     text: "<b>Algorithms</b>\nand data"
   });

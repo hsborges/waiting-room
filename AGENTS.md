@@ -14,10 +14,12 @@ Vue 3 with Vite, Vue Router and Pinia, in JavaScript and SCSS.
 - `src/metadata.mjs`: the title, description and published address of each page, the only source for the HTML, the sitemap and the title of the tab.
 - `src/main.js`: loads Google Analytics (`src/analytics.js`) when the build has an ID, and mounts the app.
 - `src/router/index.js`: routes `/` (`views/Home.vue`) and `/config` (`views/Configure.vue`, loaded on demand), in `history` mode. Any other route shows `views/NotFound.vue`.
-- `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (end time while it counts down, or time left while paused). `config` is persisted in the `waiting-room` key of `localStorage`, and `timer` in the same key of `sessionStorage`, so each tab has its own. `src/store/index.js` validates both, and converts the `vuex` key of the versions before Pinia without changing it.
+- `src/store/modules/`: the Pinia stores `config` (texts and music), `player` (sound) and `timer` (end time while it counts down, or time left while paused). `config` is persisted in the `waiting-room` key of `localStorage`, and `timer` in the same key of `sessionStorage`, so each tab has its own. `src/store/index.js` validates both, and converts the `vuex` key of the versions before Pinia without changing it. Its `configSaved` is false when the browser did not store the last change of `config`; check it before telling the user that something was saved.
 - `src/App.vue`: keeps the player outside the routes. Uses `YoutubePlayer` when `config.song` is a valid YouTube link; otherwise, `MusicPlayer`.
 - `src/youtube.js`: `parseYoutubeLink`, the only reader of YouTube links. The player receives only the identifiers it returns.
+- `src/text.js`: `MAX_TEXT_LENGTH`, the limit of the title and subtitle on every screen, and `cleanText`, which turns typed or pasted text into a single line within it.
 - `src/time.js`: converts between milliseconds and the hours, minutes and seconds of the timer, and gives the timer state for a start time (`timerUntil`). It has the longest time the timer accepts.
+- `src/components/EditableText.vue`: the title and subtitle edited in place on the start screen, as plain text only.
 - `src/components/Tour.vue`: the tour of the first visit. `Home.vue` has its steps and the `tour` cookie.
 - `public/`: icons, audio and Font Awesome, copied to `dist/` as they are.
 - `vite.config.mjs`: the base is `/waiting-room/` in production and `/` in development. The build writes `index.html`, `config/index.html`, so that GitHub Pages answers `/config` with 200, and `404.html`, each with its own metadata, and `sitemap.xml`. A new route needs its entry in `src/metadata.mjs` and its own file.

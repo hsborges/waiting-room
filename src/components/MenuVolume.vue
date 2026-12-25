@@ -9,22 +9,21 @@
       data-testid="sound-toggle"
       @click.prevent="enabled = !enabled"
     ></i>
-    <VueSlider
-      v-model="sliderValue"
-      direction="ltr"
-      tooltipPlacement="bottom"
+    <input
+      v-model.number="sliderValue"
+      type="range"
+      aria-label="Volume"
       class="slider"
+      :style="{ '--volume': `${sliderValue}%` }"
     />
+    <span class="value" aria-hidden="true">{{ sliderValue }}</span>
   </div>
 </template>
 
 <script>
 import { mapState, mapMutations } from "vuex";
-import VueSlider from "vue-slider-component";
-import "vue-slider-component/theme/antd.css";
 
 export default {
-  components: { VueSlider },
   data() {
     return {
       enabled: false,
@@ -32,7 +31,7 @@ export default {
     };
   },
   mounted() {
-    this.sliderValue = this.volume * 100;
+    this.sliderValue = Math.round(this.volume * 100);
   },
   computed: {
     ...mapState("player", ["playing", "muted", "volume"])
@@ -54,25 +53,122 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@mixin rail {
+  height: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, white var(--volume), #8e9196 0);
+}
+
+@mixin handle {
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  border: none;
+  border-radius: 9999px;
+  background: white;
+}
+
+@mixin focus-ring {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+@mixin revealed {
+  .slider,
+  .value {
+    opacity: 1;
+  }
+
+  .slider {
+    width: 50px;
+    margin-right: 5px;
+    pointer-events: auto;
+  }
+}
+
 .volume-control {
+  position: relative;
+
   i {
     cursor: pointer;
     margin-right: 5px;
   }
 
-  .slider {
+  .slider,
+  .value {
     visibility: hidden;
     opacity: 0;
-    width: 0px !important;
     transition: all 0.2s linear;
   }
 
-  &.playing:hover {
-    .slider {
+  .slider {
+    appearance: none;
+    width: 0;
+    height: 44px;
+    // Keeps the 44px touch target from making the menu taller.
+    margin: -22px 0;
+    background: transparent;
+    cursor: pointer;
+    // Even with no width, the handle would cover the icon.
+    pointer-events: none;
+
+    &::-webkit-slider-runnable-track {
+      @include rail;
+    }
+
+    &::-moz-range-track {
+      @include rail;
+    }
+
+    &::-webkit-slider-thumb {
+      @include handle;
+      appearance: none;
+      margin-top: -5px;
+    }
+
+    &::-moz-range-thumb {
+      @include handle;
+    }
+
+    // The ring goes on the handle: around the input, the window would cut it.
+    &:focus-visible {
+      outline: none;
+
+      &::-webkit-slider-thumb {
+        @include focus-ring;
+      }
+
+      &::-moz-range-thumb {
+        @include focus-ring;
+      }
+    }
+  }
+
+  .value {
+    position: absolute;
+    top: 100%;
+    right: 5px;
+    width: 50px;
+    font-size: 16px;
+    line-height: 1.3;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  // Transparent but not hidden, so that the keyboard can reach the slider.
+  &.playing {
+    .slider,
+    .value {
       visibility: visible;
-      opacity: 1;
-      width: 50px !important;
-      margin-right: 5px;
+    }
+
+    &:hover,
+    &:focus-within {
+      @include revealed;
+    }
+
+    @media (hover: none) {
+      @include revealed;
     }
   }
 }

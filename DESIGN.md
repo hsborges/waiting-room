@@ -276,7 +276,7 @@ any position, the rule uses the worst pixel for all text over the image.
 | Tour: secondary button on hover | 8.50 | 7.31 |
 | Timer picker: active item | **2.50, fails** | removed with #22 |
 | Timer picker: `mm`/`ss` header | **2.46, fails** | removed with #22 |
-| Volume: fill over the rail (graphical) | **1.44, fails** | 3.16 |
+| Volume: fill over the rail (graphical) | 3.16 | 3.16 |
 | Focus over a light surface (graphical) | no focus style of its own | 9.91 |
 
 The volume rail against the lightest pixel of the background, with `scrim`, is at 2.30:1. This is
@@ -444,8 +444,6 @@ ones that remain valid are in the tokens.
 | `shepherd.css` | `.3s`, `.5s`; browser default font, 13.33px on buttons | remove; `surface-enter`, `state-change`, `body` |
 | `VueTimepicker.css` | `#c03` | `error` |
 | `VueTimepicker.css` | `#fff`, `#161616`, `#d2d2d2`, `#797979`, `#a5a5a5`, `#41b883`, `rgba(0,0,0,.08)`, `rgba(0,0,0,.15)` | remove with #22; `field` |
-| `antd.css` | `#fff`, `whitesmoke`, `#e1e1e1`, `#e8e8e8`, `#ddd`, `#a7a7a7`, `#9cd5ff`, `#69c0ff`, `#36abff`, `rgba(54, 171, 255, 0.2)` | remove with #24; `volume-rail`, `volume-fill` |
-| `antd.css` | `rgba(0, 0, 0, 0.75)`, `rgba(0, 0, 0, 0.15)`, `14px`, `0.3s` | remove with #24; value in `body` |
 | `VueDraggableResizable.css` | `#000`, `#eee`, `#333`, `768px` | remove; only `player-handle` |
 
 ## Licenses

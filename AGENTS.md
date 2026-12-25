@@ -45,11 +45,12 @@ There are no automated tests yet (#14 and #28).
 
 - Each PR resolves one issue, comes from a branch created from `master` and goes back to it. There is no direct push to `master`.
 - Branch: `<type>/<N>-short-description`, for example `feat/12-short-description`.
-- Commits and PR title: `<type>: description`, with type `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci` or `chore`.
-- Effect on the version: `fix` produces a patch, `feat` produces a minor and `BREAKING CHANGE` in the footer produces a major.
+- Commits and PR title: `<type>: description` or `<type>(scope): description`, with type `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci` or `chore`. The scope is optional and lowercase.
+- Effect on the version: `fix` produces a patch, `feat` produces a minor, and `!` before the colon (`feat!: description`) or `BREAKING CHANGE` in the footer produces a major with any type. The other types do not change the version.
+- Merge only with passing checks and the approval of section 4, always by squash merge: the PR title becomes the commit on `master`, and the branch is deleted.
 - An issue PR does not change `version` in `package.json` or create a tag or release: pushing a tag triggers the deploy.
 
-The CI check and `CONTRIBUTING.md` belong to #8.
+The [`pr-title`](.github/workflows/pr-title.yml) workflow checks the PR title in CI, and [`CONTRIBUTING.md`](CONTRIBUTING.md) explains the flow step by step.
 
 ### 2. SEO and Lighthouse
 

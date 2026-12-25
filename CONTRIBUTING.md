@@ -1,0 +1,27 @@
+# Contributing
+
+Pull requests are welcome. This page walks you through the flow; the rules themselves (branch names, commit types, versioning, review and security) are in [`AGENTS.md`](AGENTS.md) and apply to people and agents alike.
+
+Found a security flaw? Do not open an issue or PR: follow [`SECURITY.md`](SECURITY.md).
+
+## From issue to merge
+
+1. **Pick or open an issue.** Each PR resolves one, so discuss the change there first. Check that the issues blocking it are closed.
+2. **Create a short-lived branch** from an up-to-date `master`, in your fork if you do not have write access. Section 1 of `AGENTS.md` has the naming pattern.
+3. **Make the change**, only within the scope of the issue. The [README](README.md#development) shows how to run the project, and `AGENTS.md` lists the commands and conventions.
+4. **Validate** with `yarn run check`, the same command that CI runs.
+5. **Open the PR** against `master` and fill in every section of the template.
+6. **Respond to the review** until the last commit is approved. Section 4 of `AGENTS.md` explains who can review and what an approval covers.
+7. **Merge.** With the checks passing and the review approved, the PR is squashed into a single commit and its branch is deleted.
+
+## The PR title
+
+The title becomes the commit on `master`, and the version of the next release is calculated from those commits. That is why the `pr-title` check fails when the title does not follow the pattern in section 1 of `AGENTS.md`. Some valid titles:
+
+| Title | When |
+|---|---|
+| `fix: corrigir o volume inicial` | Most PRs |
+| `feat(player): aceitar playlists` | The optional scope helps to locate the change |
+| `feat(config)!: trocar o formato salvo` | The `!` marks a breaking change |
+
+If the check fails, edit the title: it runs again by itself, with no new commit.

@@ -17,7 +17,7 @@ When the ID is empty, nothing is loaded from or sent to Google Analytics. When i
 
 ## Contributing
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the flow, from the issue to the merge.
 
 ## License
 

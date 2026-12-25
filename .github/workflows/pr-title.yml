@@ -1,0 +1,22 @@
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      # The title is untrusted input: read it only through env, never with an expression inside `run`.
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # Types from section 1 of AGENTS.md; change both together.
+          pattern='^(feat|fix|docs|refactor|perf|test|build|ci|chore)(\([a-z0-9._/-]+\))?!?: [^ ]'
+          if [[ ! $TITLE =~ $pattern ]]; then
+            echo '::error::The PR title must be "type: description" or "type(scope): description". See section 1 of AGENTS.md for the types.'
+            exit 1
+          fi

@@ -28,8 +28,9 @@ Use Yarn 1; o lockfile é o `yarn.lock`.
 | `yarn serve` | Servidor de desenvolvimento; `--port <porta>` troca a porta |
 | `yarn lint --no-fix` | Verificar sem alterar arquivos. Sem `--no-fix`, o lint corrige e regrava os arquivos |
 | `yarn build` | Gerar a versão de produção em `dist/` |
+| `yarn run check` | Validar tudo, igual no local e no CI: lint sem correção, que falha também com avisos, e build. Não omita o `run`: `yarn check` é um comando embutido do Yarn 1 e não executa o script |
 
-Ainda não há testes automatizados (#14 e #28) nem um comando único de validação (#7).
+Ainda não há testes automatizados (#14 e #28).
 
 ## Convenções
 
@@ -92,6 +93,6 @@ O canal privado de reporte e a lista de verificação são da #4.
 1. Escolha uma issue aberta cujas dependências ("Bloqueada por") estejam todas fechadas e leia-a por inteiro.
 2. Crie a branch a partir da `origin/master` atualizada.
 3. Implemente só o escopo da issue, com o menor diff que a atende. Proponha o restante em outra issue. Se a decisão for do mantenedor, pergunte.
-4. Faça rebase em `origin/master` e valide: `yarn lint --no-fix` sem erros nem avisos, `yarn build` concluído e cada critério de aceite conferido.
+4. Faça rebase em `origin/master` e valide: `yarn run check` concluído com sucesso e cada critério de aceite conferido.
 5. Abra o PR contra `master` e declare o que não foi verificado.
 6. Responda à revisão até a aprovação do SHA final.

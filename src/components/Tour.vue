@@ -85,26 +85,19 @@ export default {
         Math.max(0, center - balloonWidth / 2),
         clientWidth - balloonWidth
       );
-      const style = {
-        left: `${left}px`,
-        width: `${balloonWidth}px`,
-        "--arrow": `${center - left}px`
-      };
+      const below = clientHeight - bottom >= top;
+      const y = below ? `${bottom + DISTANCE}px` : `${top - DISTANCE}px - 100%`;
 
-      return clientHeight - bottom >= top
-        ? {
-            side: "below",
-            style: {
-              ...style,
-              top: `${bottom + DISTANCE}px`,
-              // Up when it does not fit, or a short window would cut the buttons.
-              translate: `0 min(0px, ${clientHeight - bottom - DISTANCE}px - 100%)`
-            }
-          }
-        : {
-            side: "above",
-            style: { ...style, bottom: `${clientHeight - top + DISTANCE}px` }
-          };
+      return {
+        side: below ? "below" : "above",
+        style: {
+          left: `${left}px`,
+          width: `${balloonWidth}px`,
+          // Over the target when it does not fit, or the window would cut it.
+          translate: `0 clamp(0px, ${y}, ${clientHeight}px - 100%)`,
+          "--arrow": `${center - left}px`
+        }
+      };
     }
   },
   watch: {
@@ -197,8 +190,12 @@ export default {
 
 .tour {
   position: fixed;
+  top: 0;
   z-index: 9999;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
+  max-height: 100%;
   padding: var(--spacing-md);
   border-radius: var(--rounded-md);
   background: var(--color-surface);
@@ -233,6 +230,8 @@ export default {
   p {
     position: relative;
     margin: 0 0 var(--spacing-md);
+    // In a window shorter than the balloon, only the text scrolls.
+    overflow-y: auto;
     white-space: pre-line;
   }
 

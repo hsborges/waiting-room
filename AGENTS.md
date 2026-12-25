@@ -36,7 +36,7 @@ Ainda não há testes automatizados (#14 e #28) nem um comando único de valida�
 - Altere o estado do Vuex somente por mutations: o modo `strict` acusa o contrário em desenvolvimento.
 - Em `public/index.html`, use `<%= BASE_URL %>` nos caminhos locais, para funcionar nas duas bases.
 - Interface e identificadores em inglês; documentação, issues, commits e PRs em português.
-- A identidade visual será definida na #51, que precede qualquer mudança visual.
+- Toda mudança visual segue os tokens e as orientações de [`DESIGN.md`](DESIGN.md).
 
 ## Princípios
 
